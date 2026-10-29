@@ -1014,25 +1014,25 @@ ul {
     --container-padding: clamp(1em, 5vw, 2em);
     --section-padding: clamp(4em, 10vh, 6em);
   }
-  
+
   .works-title {
     font-size: clamp(32px, 8vw, 60px) !important;
   }
-  
+
   .contact-title {
     font-size: clamp(40px, 10vw, 80px) !important;
   }
-  
+
   .works-card {
     padding: 16px !important;
   }
-  
+
   .nav-bar {
     padding: 20px var(--container-padding) !important;
     flex-direction: column;
     gap: 15px;
   }
-  
+
   .nav-links-right {
     gap: 15px !important;
     flex-wrap: wrap;
@@ -1054,13 +1054,13 @@ ul {
   .cert-grid-responsive > div {
     height: 100% !important;
   }
-  
+
   .cert-card-responsive {
     padding: 20px !important;
     height: 100% !important;
     gap: 16px !important;
   }
-  
+
   .cert-card-responsive > div:first-child {
     width: 100px !important; /* Scale down the image slightly */
   }
@@ -1082,13 +1082,12 @@ ul {
     flex-direction: column;
     align-items: flex-start;
   }
-  
+
   .contact-layout {
     margin-top: 60px !important;
   }
-  
+
   .footer-btn-wrap {
     flex-wrap: wrap;
   }
 }
-

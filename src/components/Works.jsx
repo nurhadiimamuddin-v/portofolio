@@ -45,7 +45,7 @@ const projects = [
     desc: "An Application for Data Management and Installation Official Reports of New Customers at PT Telkom Akses Malang Region.",
     tech: ["PHP", "MySQL", "Bootstrap", "Python"],
     image: "/images/efidiii.png",
-    link: "https://efidi.montaklo.id/",
+    link: "https://idaman.montaklo.id/",
     year: "2025",
     category: "Web Application",
   },

@@ -34,7 +34,16 @@ function ExpBlock({ categoryTitle, items, delay, onOpenModal, style }) {
       </ScrollReveal>
       {items.map((item, i) => (
         <ScrollReveal delay={delay + i * 0.1} key={i}>
-          <div className="services-row" style={{ alignItems: "center", borderTop: "none", paddingTop: 0, borderBottom: "1px solid rgba(28,29,32,0.1)", paddingBottom: "40px" }}>
+          <div
+            className="services-row"
+            style={{
+              alignItems: "center",
+              borderTop: "none",
+              paddingTop: 0,
+              borderBottom: "1px solid rgba(28,29,32,0.1)",
+              paddingBottom: "40px",
+            }}
+          >
             <div
               className="services-title"
               style={{ display: "flex", flexDirection: "column", gap: "10px" }}
@@ -87,14 +96,21 @@ function ExpBlock({ categoryTitle, items, delay, onOpenModal, style }) {
                   </span>
                 )}
               </h4>
-              <p style={{ margin: 0, display: "flex", alignItems: "center", gap: "4px" }}>
+              <p
+                style={{
+                  margin: 0,
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "4px",
+                }}
+              >
                 {item.org}
                 {item.image && (
-                  <span 
-                    style={{ 
-                      fontSize: "12px", 
-                      lineHeight: 1, 
-                      cursor: "pointer", 
+                  <span
+                    style={{
+                      fontSize: "12px",
+                      lineHeight: 1,
+                      cursor: "pointer",
                       color: "#fff",
                       backgroundColor: "var(--color-blue)",
                       width: "20px",
@@ -103,8 +119,8 @@ function ExpBlock({ categoryTitle, items, delay, onOpenModal, style }) {
                       display: "inline-flex",
                       alignItems: "center",
                       justifyContent: "center",
-                      marginLeft: "4px"
-                    }} 
+                      marginLeft: "4px",
+                    }}
                     onClick={() => onOpenModal(item.image)}
                     title="View Image"
                   >
@@ -193,6 +209,24 @@ export default function Experience() {
     .grad-overlay-right {
       right: 0;
       background: linear-gradient(to left, var(--color-light) 0%, transparent 100%);
+    }
+    @media (max-width: 992px) {
+      .cert-grid-responsive {
+        grid-template-columns: 1fr !important;
+      }
+      .cert-card-responsive {
+        height: auto !important;
+        flex-direction: column !important;
+        text-align: center !important;
+        align-items: center !important;
+      }
+      .cert-card-responsive > div:first-child {
+        width: 100% !important;
+        height: 180px !important;
+      }
+      .cert-card-responsive p {
+        justify-content: center !important;
+      }
     }
   `;
 
@@ -338,8 +372,6 @@ export default function Experience() {
             </div>
           </div>
         </div>
-
-
       </div>
 
       {mounted &&
