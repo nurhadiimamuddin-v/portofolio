@@ -71,8 +71,8 @@ function Overview({ site, posts, messages, user }) {
           <h1 id="welcome-title">{user.isOwner ? `Hello, ${site.profile.accent}` : "Welcome back"}<span>.</span></h1>
           <p>Manage your portfolio, articles, and messages.</p>
           <div className={ui.welcomeActions}>
-            <Link href="/studio?edit=new"><PlusIcon aria-hidden />New article</Link>
-            <Link href={urlFor("profile")}><Pencil1Icon aria-hidden />Edit profile</Link>
+            <Link className={styles.primary} href="/studio?edit=new"><PlusIcon aria-hidden />New article</Link>
+            <Link className={styles.secondary} href={urlFor("profile")}><Pencil1Icon aria-hidden />Edit profile</Link>
           </div>
         </div>
         <OverviewArt projects={site.projects.length} articles={published} />

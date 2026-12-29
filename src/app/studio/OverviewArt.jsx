@@ -9,46 +9,47 @@ import ui from "./studio.module.css";
 const width = 448;
 const height = 236;
 const scale = 3;
+const blue = "#99baff", green = "#7de7b3", yellow = "#ffdb79";
 
 function siteCode(projects, articles) {
-  const keyword = "#ff91ba", name = "#8eeaff", string = "#ffda90", number = "#86f6bd";
   return [
-    [["const ", keyword], ["site", name], [" = {"]],
-    [["  name", name], [": "], ['"Hadverse"', string], [","]],
-    [["  projects", name], [": "], [String(projects), number], [","]],
-    [["  articles", name], [": "], [String(articles), number]],
+    [["const ", blue], ["site = {"]],
+    [["  name: "], ['"Hadverse"', yellow], [","]],
+    [["  projects: "], [String(projects), green], [","]],
+    [["  articles: "], [String(articles), green]],
     [["}"]],
     [],
-    [["render", keyword], ["("], ["site", name], [")"]],
+    [["render", blue], ["(site)"]],
   ];
 }
 
-function drawScreen(ctx, program, time, reduced) {
+function drawScreen(ctx, program, time, reduced, fontFamily) {
   // Begin partway through a line so the first frame already looks like an editor.
   const phase = (time + 3.6) % 14;
   ctx.textBaseline = "middle";
   if (!reduced && phase >= 10.5) {
-    ctx.font = 'bold 23px "Courier New", monospace';
-    ctx.fillStyle = "#83f8dc";
-    ctx.fillText("<", 271, 104);
-    ctx.fillText(">", 299, 104);
-    ctx.fillStyle = "#ffcd87";
-    ctx.fillText("/", 285, 104);
+    ctx.font = `700 24px ${fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.fillStyle = blue;
+    ctx.fillText("<", 278, 104);
+    ctx.fillText(">", 306, 104);
+    ctx.fillStyle = yellow;
+    ctx.fillText("/", 292, 104);
+    ctx.textAlign = "left";
     return;
   }
 
-  ctx.font = 'bold 6.8px "Courier New", monospace';
-  const advance = ctx.measureText("0").width;
+  ctx.font = `700 7.5px ${fontFamily}`;
   let remaining = reduced ? Infinity : Math.floor(phase * 13);
   let x, y;
   for (const [index, line] of program.entries()) {
     x = 254;
-    y = 82 + 7.6 * index;
-    for (const [text, color = "#e2eaff"] of line) {
+    y = 81 + 8.2 * index;
+    for (const [text, color = "#f6f7f9"] of line) {
       const part = text.slice(0, remaining);
       ctx.fillStyle = color;
       ctx.fillText(part, x, y);
-      x += part.length * advance;
+      x += ctx.measureText(part).width;
       remaining -= part.length;
       if (!remaining) break;
     }
@@ -56,22 +57,32 @@ function drawScreen(ctx, program, time, reduced) {
     remaining -= 3;
   }
   if (reduced || phase < 7.4 || phase % 1 < .55) {
-    ctx.fillStyle = "#87ffe7";
-    ctx.fillRect(x + .25, y - 3, 3, 6);
+    ctx.fillStyle = green;
+    ctx.fillRect(x + .5, y - 3, 1, 7);
   }
 }
 
-const stars = [[125, 54], [169, 79], [228, 58], [366, 74], [404, 53]];
-
-function drawNight(ctx, time) {
-  ctx.fillStyle = "#fff5ce";
-  for (const [x, y] of stars) {
-    ctx.globalAlpha = (.5 + .5 * Math.sin(time * 2 + x)) ** 4;
-    ctx.fillRect(x - 3, y, 7, 1);
-    ctx.fillRect(x, y - 3, 1, 7);
+function drawMorning(ctx, time) {
+  // A pair of birds glides across the open sky above the city.
+  const flight = (time + 4) % 18;
+  if (flight < 12) {
+    ctx.fillStyle = "#365176";
+    ctx.globalAlpha = Math.min(1, flight, 12 - flight);
+    for (let i = 0; i < 2; i++) {
+      const x = Math.round(216 - flight * 8 - i * 12);
+      const y = Math.round(59 + i * 6 + 2 * Math.sin(flight + i));
+      const wing = Math.round(Math.sin(time * 4 + i));
+      ctx.fillRect(x, y + 1, 1, 1);
+      for (const side of [-1, 1]) {
+        ctx.fillRect(x + side, y, 1, 1);
+        ctx.fillRect(x + 2 * side, y - 1, 1, 1);
+        ctx.fillRect(x + 3 * side, y - 1 - wing, 1, 1);
+      }
+    }
   }
 
   // Two wisps drift from the cup and fade as they rise.
+  ctx.fillStyle = "#fff";
   for (let i = 0; i < 2; i++) {
     for (let j = 0; j < 18; j++) {
       const wave = Math.sin(j * .46 - time * 3 + i * 2);
@@ -82,6 +93,7 @@ function drawNight(ctx, time) {
 
   const sleep = (time % 5) / 3;
   if (sleep < 1) {
+    ctx.fillStyle = "#fffbe0";
     ctx.globalAlpha = .9 * Math.sin(sleep * Math.PI);
     const x = 359 + Math.round(sleep * 8);
     const y = 130 - Math.round(sleep * 14);
@@ -102,14 +114,15 @@ export default function OverviewArt({ projects, articles }) {
     const ctx = element.getContext("2d");
     if (!ctx) return;
     const program = siteCode(projects, articles);
+    const fontFamily = getComputedStyle(element).fontFamily;
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame, last, visible = false;
     function draw() {
       ctx.clearRect(0, 0, width, height);
       const time = reduced.matches ? 0 : elapsed.current;
-      drawScreen(ctx, program, time, reduced.matches);
-      drawNight(ctx, time);
+      drawScreen(ctx, program, time, reduced.matches, fontFamily);
+      drawMorning(ctx, time);
     }
     function tick(now) {
       if (now - last >= 60) {
@@ -133,10 +146,12 @@ export default function OverviewArt({ projects, articles }) {
       update();
     });
     observer.observe(element);
+    document.fonts.addEventListener("loadingdone", update);
     reduced.addEventListener("change", update);
     document.addEventListener("visibilitychange", update);
     return () => {
       observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", update);
       reduced.removeEventListener("change", update);
       document.removeEventListener("visibilitychange", update);
       cancelAnimationFrame(frame);
@@ -146,8 +161,8 @@ export default function OverviewArt({ projects, articles }) {
   return (
     <>
       <div className={ui.welcomeArt} aria-hidden="true">
-        <div className={ui.nightScene}>
-          <Image src="/studio/night-shift.png" alt="" fill loading="eager" unoptimized />
+        <div className={ui.deskScene}>
+          <Image src="/studio/day-shift.png" alt="" fill loading="eager" unoptimized />
           <canvas ref={canvas} width={width * scale} height={height * scale} />
         </div>
       </div>

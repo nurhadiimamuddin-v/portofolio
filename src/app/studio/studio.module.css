@@ -88,70 +88,57 @@
 .welcome {
   --scene-height: min(54cqi, 268px);
   position: relative; isolation: isolate; overflow: hidden; container-type: inline-size;
-  border-radius: 20px; color: white; background: #101338;
-  box-shadow: 0 2px 4px #1312310a, 0 10px 24px -12px #1e205959;
+  border: var(--rule); border-radius: 16px; background: var(--accent-soft);
+  box-shadow: var(--panel-shadow);
 }
 .welcomeArt {
   position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  container-type: size; overflow: hidden; background: linear-gradient(110deg, #101338, #21205b);
+  container-type: size; overflow: hidden;
 }
-.nightScene {
+.deskScene {
   position: absolute; right: 0; top: 50%; transform: translateY(-50%);
   width: clamp(70cqw, 312cqh, 94cqw);
-  mask-image: linear-gradient(to right, transparent, #0001 12%, #0007 32%, black 44%);
+  mask-image: linear-gradient(to right, transparent, #0001 14%, #0005 29%, black 44%);
 }
-.nightScene img { image-rendering: pixelated; }
-.nightScene canvas { position: relative; display: block; width: 100%; height: auto; }
-.greeting { padding: clamp(38px, 4.3cqi, 62px) clamp(28px, 4.4cqi, 64px); }
+.deskScene img { image-rendering: pixelated; }
+.deskScene canvas { position: relative; display: block; width: 100%; height: auto; }
+.greeting { padding: clamp(38px, 4.6cqi, 62px) clamp(28px, 4.4cqi, 64px); }
 .studio .greeting h1 {
-  max-width: 46%; line-height: 1.1; letter-spacing: -.045em;
-  font-size: clamp(38px, 4.7cqi, 56px); text-wrap: balance;
+  max-width: 46%; font-size: clamp(34px, 4cqi, 46px); text-wrap: balance;
 }
-.greeting h1 span { color: #ffbd83; }
+.greeting h1 span { color: var(--blue); }
 .greeting p {
-  color: #e2eafa; max-width: 42%; margin-top: 10px; text-wrap: balance;
-  font-size: clamp(16px, 1.65cqi, 18px); text-shadow: 0 1px 4px #07183380;
+  color: color-mix(in srgb, var(--muted) 65%, var(--ink));
+  max-width: 42%; margin-top: 7px; text-wrap: balance;
 }
-.welcomeActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.welcomeActions a {
-  padding: 0 18px; color: white; font-size: 15px; font-weight: 700; line-height: 1.3;
-  border-radius: 10px; border: 1px solid #ffffff61; background: #ffffff12;
-  backdrop-filter: blur(10px);
-}
-.welcomeActions a:first-child {
-  color: #171536; background: #ffca91; border-color: #ffdbad;
-  box-shadow: 0 2px 4px #06143333, 0 4px 18px #ffba6914;
-}
-.welcomeActions a:first-child:hover { background: #ffe1b6; color: #071532; }
-.studio .welcomeActions a:last-child:hover { background: #ffffff26; border-color: #ffffffa8; color: white; }
-.welcomeActions a:focus-visible, .welcome .motionToggle:focus-visible { outline-color: white; }
+.welcomeActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
 .welcome .motionToggle {
   position: absolute; right: 8px; bottom: 8px; width: 44px; height: 44px;
-  color: white; border-radius: 50%;
+  color: var(--color-blue-dark); border-radius: 50%;
 }
 .welcome .motionToggle svg {
   width: 32px; height: 32px; padding: 7px; border-radius: 50%;
-  border: 1px solid #ffffff52; background: #101338b8; backdrop-filter: blur(8px);
+  border: var(--rule); background: white; box-shadow: var(--panel-shadow);
 }
-.welcome .motionToggle:hover svg { background: #101338; }
+.welcome .motionToggle:hover svg { background: var(--accent-soft); }
 @media (prefers-reduced-motion: reduce) {
   .welcome .motionToggle { display: none; }
 }
 @container (width < 900px) {
-  .nightScene { mask-image: linear-gradient(to right, transparent, #0003 29%, black 45%); }
+  .deskScene { mask-image: linear-gradient(to right, transparent, #0002 29%, black 45%); }
   .welcome .motionToggle { top: 4px; right: 4px; bottom: auto; }
 }
 @container (width < 760px) {
-  .nightScene { right: -3%; }
+  .deskScene { right: -3%; }
   .welcomeActions { gap: 9px; }
-  .welcomeActions a { padding-inline: 10px; font-size: 14px; gap: 6px; }
+  .studio .welcomeActions a { padding-inline: 10px; font-size: 14px; gap: 6px; }
 }
 @container (width < 620px) {
   .welcomeArt { height: var(--scene-height); mask-image: linear-gradient(black 89%, transparent); }
-  .nightScene { width: min(162cqw, 310cqh); mask-image: none; }
+  .deskScene { width: min(162cqw, 310cqh); mask-image: none; }
   .greeting { padding: calc(var(--scene-height) + 10px) 22px 24px; }
   .studio .greeting h1 { max-width: none; font-size: clamp(32px, 9.5cqi, 40px); }
-  .greeting p { font-size: 15px; margin-top: 7px; max-width: none; }
+  .greeting p { font-size: 15px; max-width: none; }
   .welcomeActions { margin-top: 20px; }
   .welcomeActions a { flex: 1 0 auto; }
 }
