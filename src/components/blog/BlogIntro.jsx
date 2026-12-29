@@ -18,7 +18,7 @@ export default function BlogIntro({ profile, preview = false }) {
         {blogAccent && <> <span className={styles.highlight} style={{ backgroundColor: blogColor, color: foreground(blogColor) }}>{blogAccent}</span></>}
         {blogEnd && ` ${blogEnd}`}
       </Heading>
-      <p lang="id">{blogDescription}</p>
+      <p>{blogDescription}</p>
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 ## Blog dan CMS
 
-- `/blog` menampilkan satu artikel perkenalan saat pertama dibuka. Pencarian judul atau ringkasan muncul ketika ada lebih dari satu artikel terbit.
+- `/blog` menampilkan tiga artikel berbahasa Inggris saat pertama dibuka. Pencarian judul atau ringkasan muncul ketika ada lebih dari satu artikel terbit.
 - `/blog/[slug]` menampilkan artikel lengkap. Draf dan alamat yang tidak ditemukan menghasilkan 404.
 - `/cv` menampilkan CV publik dengan pembaca PDF, kontrol zoom, dan mode teks. `/cv/pdf` menyajikan PDF dan `/cv/pdf?download=1` mengunduhnya.
 - `/studio` adalah CMS untuk satu pengelola. Sesi berlaku delapan jam.
@@ -40,7 +40,7 @@ Pembuat PDF mengatur ulang baris dan halaman secara otomatis, dengan batas 12 ha
 
 **Ganti perangkat atau kunci.** Jika masih punya kunci yang sama, jalankan kembali `npm run cms:qr` untuk memindai ulang. Jika perangkat hilang atau kunci bocor, hapus hanya baris `CMS_TOTP_SECRET` dari `.env.local`, jalankan `npm run cms:setup` lalu `npm run cms:qr`, pasangkan perangkat baru, dan mulai ulang server. Ganti juga kunci pada lingkungan Vercel yang terdampak dan deploy ulang. Pergantian kunci menutup sesi lama. Kunci tidak ditampilkan melalui halaman web.
 
-Jika `posts.json` belum ada, blog memakai artikel terbit “Halo, saya Hadi” dari `src/data/posts.mjs`. Setelah disimpan, isi CMS menjadi acuan meskipun semua artikel ditarik atau dihapus. Data lokal tersimpan dalam folder `.blog/` yang diabaikan Git, termasuk `portfolio.json`, `posts.json`, `cv.json`, `messages.json`, `credentials.json`, `otp.json` dan folder `media/`. Untuk pengujian lokal terpisah, jalankan server dengan `CMS_LOCAL_PROFILE=qa` tanpa token Blob. Data lokal tidak disinkronkan ke Vercel. Untuk menghindari perubahan pada data produksi, jangan gunakan token penyimpanan produksi saat menguji di komputer sendiri.
+Jika `posts.json` belum ada, blog memakai tiga artikel dari `src/data/posts.mjs`. Setelah disimpan, isi CMS menjadi acuan meskipun semua artikel ditarik atau dihapus. Data lokal tersimpan dalam folder `.blog/` yang diabaikan Git, termasuk `portfolio.json`, `posts.json`, `cv.json`, `messages.json`, `credentials.json`, `otp.json` dan folder `media/`. Untuk pengujian lokal terpisah, jalankan server dengan `CMS_LOCAL_PROFILE=qa` tanpa token Blob. Data lokal tidak disinkronkan ke Vercel. Untuk menghindari perubahan pada data produksi, jangan gunakan token penyimpanan produksi saat menguji di komputer sendiri.
 
 ### Mengaktifkan pada proyek Vercel
 
@@ -61,7 +61,7 @@ Untuk peluncuran pertama, ikuti [daftar periksa Vercel](DEPLOY-VERCEL.md). Ada d
 | `EMAIL_USER`, `EMAIL_PASS` | Opsional untuk notifikasi Gmail. Gunakan alamat pengirim dan sandi aplikasi. Tujuan mengikuti email Profil. |
 | `CONTACT_EMAIL_DISABLED` | Setel ke `1` untuk menguji kotak masuk tanpa mengirim email. |
 
-4. Deploy ulang ke Production. Periksa `/blog/halo-saya-hadi` bila memakai penyimpanan baru. Data lokal tidak otomatis ikut pindah. Tanpa token Blob, CMS di Vercel tidak dapat menyimpan perubahan.
+4. Deploy ulang ke Production. Periksa `/blog/hello-from-east-java` bila memakai penyimpanan baru. Data lokal tidak otomatis ikut pindah. Tanpa token Blob, CMS di Vercel tidak dapat menyimpan perubahan.
 5. Buka **Schedules → Cron Jobs**. Pastikan `/api/maintenance` aktif sesuai `vercel.json` dengan jadwal `0 17 * * *` (17.00 UTC, sekitar 00.00 WIB). Gunakan **View Logs** untuk memastikan status 200. Pada Hobby eksekusi dapat terjadi kapan saja dalam jam terjadwal. Vercel mengirim token otorisasi otomatis. Akses langsung dari browser menghasilkan 401. Jika cron menghasilkan 401, periksa `CRON_SECRET` Production lalu deploy ulang. Status 503 menandakan penyimpanan belum terhubung. [Konfigurasi cron](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs) dan [ketepatan jadwal](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing).
 6. Uji satu draf, satu unggahan, perubahan proyek, pemulihan dan pesan pengujian. Muat ulang dan periksa hasil di tab privat. Pastikan draf tidak terlihat di blog atau sitemap, gambar termuat dan PDF CV bisa dibuka. Gunakan Preview dengan Blob terpisah untuk pengujian yang tidak boleh terlihat publik.
 

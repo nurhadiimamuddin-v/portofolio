@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import { connection } from "next/server";
 import { ArrowLeftIcon, ArrowRightIcon } from "@radix-ui/react-icons";
 import { getPublished } from "@/lib/blog/store";
@@ -13,6 +13,10 @@ async function entry(params) {
   const { slug } = await params;
   const posts = await getPublished();
   const index = posts.findIndex((post) => post.slug === slug);
+  if (index < 0 && slug === "halo-saya-hadi") {
+    const intro = posts.find((post) => post.id === "perkenalan");
+    if (intro) permanentRedirect(`/blog/${intro.slug}`);
+  }
   if (index < 0) notFound();
   const { profile } = await getPortfolio();
   return { post: posts[index], next: nextPosts(posts, index, profile.nextCount), label: profile.nextLabel };

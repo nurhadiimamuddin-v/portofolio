@@ -23,7 +23,7 @@ const components = {
 
 export default function Article({ post }) {
   return (
-    <article className={styles.article} lang="id">
+    <article className={styles.article} lang="en">
       <header>
         <h1>{post.title}</h1>
         <p>{post.excerpt}</p>

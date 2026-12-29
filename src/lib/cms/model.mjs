@@ -42,7 +42,7 @@ export const profileGroups = [
     text("articleButton", "Teks lihat semua artikel"),
   ]],
   ["Menu navigasi", [
-    text("navCv", "CV"), text("navProjects", "Proyek"), text("navCareers", "Karier"),
+    text("navHome", "Beranda"), text("navCv", "CV"), text("navProjects", "Proyek"), text("navCareers", "Karier"),
     text("navCertifications", "Sertifikasi"), text("navBlog", "Blog"), text("navContact", "Kontak"),
   ]],
   ["Hasil pencarian dan pratinjau tautan", [

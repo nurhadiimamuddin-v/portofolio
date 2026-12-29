@@ -73,21 +73,7 @@
 .card:hover img { transform: scale(1.04); }
 .cardText { margin-top: 20px; min-width: 0; }
 .cardTitle { font-weight: 600; letter-spacing: -.036em; font-size: clamp(22px, 1.8vw, 29px); line-height: 1.25; }
-.card p { font-size: 15px; line-height: 1.65; color: var(--muted); margin-top: 12px; }
-.card:only-child { grid-column: 1 / -1; }
-.card:only-child .cardTitle { font-size: clamp(28px, 3.2vw, 48px); }
-.card:only-child p { max-width: 43ch; font-size: clamp(16px, 1.4vw, 20px); }
-.read { display: inline-flex; align-items: center; gap: 10px; margin-top: 22px; font-weight: 600; }
-.read svg { width: 20px; height: 20px; }
-@media (min-width: 761px) {
-  .card:only-child {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    align-items: center;
-    gap: clamp(32px, 5vw, 86px);
-  }
-  .card:only-child .cardText { margin: 0; }
-}
+.card p { font-size: 16px; line-height: 1.6; color: var(--muted); margin-top: 12px; }
 .empty { padding: 64px 0; text-align: center; border-top: 1px solid var(--color-border); }
 .empty a, .empty button { display: inline-block; margin-top: 16px; color: var(--color-blue-dark); }
 .shell .back { margin: 24px 0 36px; font-size: 15px; }
@@ -115,7 +101,7 @@
 .next a { width: 100%; padding: 12px 0; justify-content: space-between; }
 .next a + a { border-top: 1px solid var(--color-border); }
 .next svg { width: 22px; height: 22px; flex-shrink: 0; }
-@media (max-width: 1024px) {
+@media (max-width: 960px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
@@ -131,6 +117,6 @@
 }
 
 .card, .intro, .next, .article { min-width: 0; overflow-wrap: anywhere; }
-.card:not(:only-child) :is(.cardTitle, p) { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 3; }
+.cardTitle, .card p { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; -webkit-line-clamp: 3; }
 .prose ol { list-style: decimal; }
 .prose hr { border: none; border-top: 1px solid var(--color-border); }

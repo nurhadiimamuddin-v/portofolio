@@ -32,7 +32,7 @@ Kosongkan `CMS_LOCAL_PROFILE` di Vercel. Gunakan `CONTACT_EMAIL_DISABLED=1` hany
 
 ## 4. Pilih konten awal
 
-**Mulai dari kode.** Dengan Blob kosong, situs memakai portofolio dan CV bawaan. Artikel perkenalan “Halo, saya Hadi” langsung terbit. Jika Blob sudah memiliki `portfolio/blog/posts.json`, situs mengikuti data tersebut.
+**Mulai dari kode.** Dengan Blob kosong, situs memakai portofolio dan CV bawaan. Tiga artikel berbahasa Inggris langsung terbit. Jika Blob sudah memiliki `portfolio/blog/posts.json`, situs mengikuti data tersebut.
 
 **Pertahankan suntingan lokal.** Sebelum penyimpanan Production pertama, hentikan penyuntingan sebentar lalu jalankan `npm run cms:export` di proyek lokal yang berisi data asli. Perintah membuat folder baru di `.blog/export-…/` tanpa menghubungi Vercel. Salinan hanya berisi versi aktif, termasuk draf, serta media lokal yang masih dirujuk. Pesan masuk, riwayat Sampah, sesi dan sandi tidak disalin.
 

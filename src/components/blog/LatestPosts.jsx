@@ -19,11 +19,9 @@ export default async function LatestPosts({ profile }) {
     <section className={`container ${styles.latest}`} id="blog">
       <div className={styles.row}>
         <h2 className="works-title">{profile.articleIntro} <span className={styles.highlight}>{profile.articleAccent}</span></h2>
-        {posts.length > 1 && (
-          <Link className="works-view-all-btn" href="/blog">
-            {profile.articleButton} <ArrowRightIcon aria-hidden />
-          </Link>
-        )}
+        <Link className="works-view-all-btn" href="/blog">
+          {profile.articleButton} <ArrowRightIcon aria-hidden />
+        </Link>
       </div>
       <PostGrid posts={posts.slice(0, Number(profile.latestCount)).map(summary)} />
     </section>

@@ -7,6 +7,7 @@ import { Cross2Icon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import styles from "./Navbar.module.css";
 
 const links = [
+  ["navHome", "/"],
   ["navCv", "/cv"],
   ["navProjects", "/#works"],
   ["navCareers", "/#experience"],
@@ -19,6 +20,11 @@ export default function Navbar({ profile }) {
   const dialog = useRef(null);
   const pathname = usePathname();
   const close = () => dialog.current?.close();
+
+  function navigate(href) {
+    close();
+    if (href === "/" && pathname === "/") window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   return (
     <>
@@ -34,7 +40,7 @@ export default function Navbar({ profile }) {
           </button>
           <nav aria-label="Main navigation">
             {links.map(([key, href]) => (
-              <Link key={href} href={href} onClick={close}
+              <Link key={href} href={href} onNavigate={() => navigate(href)}
                 aria-current={pathname === href || pathname.startsWith(href + "/") ? "page" : undefined}>
                 {profile[key]}
               </Link>

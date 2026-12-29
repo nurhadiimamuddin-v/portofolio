@@ -9,16 +9,20 @@ const later = "2026-09-02T00:00:00.000Z";
 const fields = { title: "Belajar IoT!", excerpt: "Ringkasan", body: "Isi", intent: "published" };
 const form = (values) => new URLSearchParams(values);
 
-test("a fresh blog opens with one editable introduction and a local cover", async () => {
+test("a fresh blog has three editable articles with distinct local covers", async () => {
   const posts = publishedPosts(initialPosts);
-  assert.deepEqual(posts.map(({ slug }) => slug), ["halo-saya-hadi"]);
-  const [intro] = posts;
-  assert.ok(intro.coverAlt);
-  assert.ok(validCover(intro.cover));
-  await access(new URL("../public" + intro.cover, import.meta.url));
-  assert.deepEqual(nextPosts(posts, 0, "1"), []);
-  const drafts = editPosts(posts, form({ ...intro, intent: "draft" }), "unused", intro.updatedAt);
-  assert.deepEqual(publishedPosts(drafts), []);
+  assert.deepEqual(posts.map(({ slug }) => slug), [
+    "hello-from-east-java", "my-turn-to-hit-publish", "waiting-for-the-click",
+  ]);
+  assert.equal(new Set(posts.map(({ cover }) => cover)).size, posts.length);
+  for (const [index, post] of posts.entries()) {
+    assert.ok(post.coverAlt && post.excerpt && post.body);
+    assert.ok(validCover(post.cover));
+    await access(new URL("../public" + post.cover, import.meta.url));
+    assert.equal(nextPosts(posts, index, "1")[0], posts[(index + 1) % posts.length]);
+    const edited = editPosts(posts, form({ ...post, intent: "draft" }), "unused", post.updatedAt);
+    assert.deepEqual(publishedPosts(edited), posts.filter(item => item.id !== post.id));
+  }
 });
 
 test("Read next wraps to the newest article and never includes the active article or duplicates", () => {
