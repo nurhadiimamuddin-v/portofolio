@@ -5,73 +5,94 @@ import { useEffect, useRef, useState } from "react";
 import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 import ui from "./studio.module.css";
 
-// The canvas shares the illustration's 3:1 frame, including when it is cropped.
-const width = 1086;
-const height = 362;
-const lanterns = [593, 641, 685, 704, 737, 781];
-const flock = [[0, 0, 1], [24, -9, .86], [41, -13, .72], [30, 11, .93], [59, 18, .7]];
+// Use the artwork's pixel grid, with extra resolution for the small CRT text.
+const width = 448;
+const height = 236;
+const scale = 3;
 
-function glow(ctx, x, y, radius, strength) {
-  const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
-  light.addColorStop(0, "#fffcdc");
-  light.addColorStop(.15, "#ffdd89dc");
-  light.addColorStop(1, "#ff9a3600");
-  ctx.globalAlpha = strength;
-  ctx.fillStyle = light;
-  ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+function siteCode(projects, articles) {
+  const keyword = "#ff91ba", name = "#8eeaff", string = "#ffda90", number = "#86f6bd";
+  return [
+    [["const ", keyword], ["site", name], [" = {"]],
+    [["  name", name], [": "], ['"Hadverse"', string], [","]],
+    [["  projects", name], [": "], [String(projects), number], [","]],
+    [["  articles", name], [": "], [String(articles), number]],
+    [["}"]],
+    [],
+    [["render", keyword], ["("], ["site", name], [")"]],
+  ];
 }
 
-function drawLake(ctx, time) {
-  for (const x of lanterns) {
-    glow(ctx, x, 249, 14, .42 + .14 * Math.sin(time * 2 + x));
+function drawScreen(ctx, program, time, reduced) {
+  // Begin partway through a line so the first frame already looks like an editor.
+  const phase = (time + 3.6) % 14;
+  ctx.textBaseline = "middle";
+  if (!reduced && phase >= 10.5) {
+    ctx.font = 'bold 23px "Courier New", monospace';
+    ctx.fillStyle = "#83f8dc";
+    ctx.fillText("<", 271, 104);
+    ctx.fillText(">", 299, 104);
+    ctx.fillStyle = "#ffcd87";
+    ctx.fillText("/", 285, 104);
+    return;
   }
-  // Short crests catch the light beneath the jetty and the studio windows.
-  for (let i = 0; i < 150; i++) {
-    const depth = (i * .618) % 1;
-    const phase = i * 13 + time * (1.8 + depth);
-    const ripple = Math.sin(phase);
-    const source = i < 60 ? lanterns[i % lanterns.length] : 842 + 46 * Math.sin(i * 17);
-    const x = source + (3 + depth * 8) * Math.sin(phase * .6);
-    const y = 282 + depth * 78 + ripple * 1.6;
-    ctx.fillStyle = i % 3 ? "#fff4b9" : "#642942";
-    ctx.globalAlpha = .32 * (1 + ripple);
-    ctx.beginPath();
-    ctx.ellipse(x, y, (2 + depth * 7) * (1 + .45 * ripple), .5 + depth * .5, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  for (let i = 0; i < 16; i++) {
-    const x = 661 + i * 25 + 16 * Math.sin(time * .53 + i);
-    const y = 215 + 57 * Math.sin(i * 9) + 14 * Math.cos(time * .81 + i);
-    glow(ctx, x, y, 5 + i % 5, (.5 + .5 * Math.sin(time * 1.45 + i * 4)) ** 2);
-  }
-}
 
-function drawBirds(ctx, time) {
-  const progress = ((time + 4) % 21) / 17;
-  if (progress > 1) return;
-  const x = 810 - 550 * progress;
-  const y = 54 + 74 * progress + 8 * Math.sin(progress * 8);
-  ctx.fillStyle = "#091c42";
-  ctx.globalAlpha = .9 * Math.min(1, progress * 8, (1 - progress) * 7);
-  for (const [dx, dy, size] of flock) {
-    const wing = Math.sin(time * (10 + size) + dx) * (.6 + .4 * Math.sin(time * 1.7 + dy));
-    const scale = size * (1.2 - .56 * progress);
-    ctx.save();
-    ctx.translate(x + dx, y + dy + 3 * Math.sin(time + dx));
-    ctx.scale(scale, scale);
-    ctx.rotate(.1 * Math.sin(time * .8 + dy));
-    ctx.beginPath();
-    ctx.moveTo(-9, -3 - wing * 5);
-    ctx.quadraticCurveTo(-4, -5 - wing * 2, 0, -1);
-    ctx.quadraticCurveTo(4, -5 - wing * 2, 9, -3 - wing * 5);
-    ctx.quadraticCurveTo(4, -3 - wing * 2, 0, 2);
-    ctx.quadraticCurveTo(-4, -3 - wing * 2, -9, -3 - wing * 5);
-    ctx.fill();
-    ctx.restore();
+  ctx.font = 'bold 6.8px "Courier New", monospace';
+  const advance = ctx.measureText("0").width;
+  let remaining = reduced ? Infinity : Math.floor(phase * 13);
+  let x, y;
+  for (const [index, line] of program.entries()) {
+    x = 254;
+    y = 82 + 7.6 * index;
+    for (const [text, color = "#e2eaff"] of line) {
+      const part = text.slice(0, remaining);
+      ctx.fillStyle = color;
+      ctx.fillText(part, x, y);
+      x += part.length * advance;
+      remaining -= part.length;
+      if (!remaining) break;
+    }
+    if (remaining < 3) break;
+    remaining -= 3;
+  }
+  if (reduced || phase < 7.4 || phase % 1 < .55) {
+    ctx.fillStyle = "#87ffe7";
+    ctx.fillRect(x + .25, y - 3, 3, 6);
   }
 }
 
-export default function OverviewArt() {
+const stars = [[125, 54], [169, 79], [228, 58], [366, 74], [404, 53]];
+
+function drawNight(ctx, time) {
+  ctx.fillStyle = "#fff5ce";
+  for (const [x, y] of stars) {
+    ctx.globalAlpha = (.5 + .5 * Math.sin(time * 2 + x)) ** 4;
+    ctx.fillRect(x - 3, y, 7, 1);
+    ctx.fillRect(x, y - 3, 1, 7);
+  }
+
+  // Two wisps drift from the cup and fade as they rise.
+  for (let i = 0; i < 2; i++) {
+    for (let j = 0; j < 18; j++) {
+      const wave = Math.sin(j * .46 - time * 3 + i * 2);
+      ctx.globalAlpha = (.4 + .24 * wave) * (1 - j / 18);
+      ctx.fillRect(211 + 8 * i + Math.round(wave * 1.8), 130 - j, 2, 1);
+    }
+  }
+
+  const sleep = (time % 5) / 3;
+  if (sleep < 1) {
+    ctx.globalAlpha = .9 * Math.sin(sleep * Math.PI);
+    const x = 359 + Math.round(sleep * 8);
+    const y = 130 - Math.round(sleep * 14);
+    ctx.fillRect(x, y, 5, 1);
+    ctx.fillRect(x, y + 4, 5, 1);
+    for (let i = 1; i < 4; i++) ctx.fillRect(x + 4 - i, y + i, 1, 1);
+  }
+  ctx.globalAlpha = 1;
+}
+
+export default function OverviewArt({ projects, articles }) {
   const canvas = useRef(null);
   const elapsed = useRef(0);
   const [paused, setPaused] = useState(false);
@@ -80,15 +101,18 @@ export default function OverviewArt() {
     const element = canvas.current;
     const ctx = element.getContext("2d");
     if (!ctx) return;
+    const program = siteCode(projects, articles);
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame, last, visible = false;
     function draw() {
       ctx.clearRect(0, 0, width, height);
-      drawLake(ctx, elapsed.current);
-      drawBirds(ctx, elapsed.current);
+      const time = reduced.matches ? 0 : elapsed.current;
+      drawScreen(ctx, program, time, reduced.matches);
+      drawNight(ctx, time);
     }
     function tick(now) {
-      if (now - last >= 32) {
+      if (now - last >= 60) {
         elapsed.current += Math.min(now - last, 100) / 1000;
         last = now;
         draw();
@@ -117,18 +141,18 @@ export default function OverviewArt() {
       document.removeEventListener("visibilitychange", update);
       cancelAnimationFrame(frame);
     };
-  }, [paused]);
+  }, [paused, projects, articles]);
 
   return (
     <>
       <div className={ui.welcomeArt} aria-hidden="true">
-        <div className={ui.panorama}>
-          <Image src="/studio/lakeside.webp" alt="" fill loading="eager" unoptimized />
-          <canvas ref={canvas} width={width} height={height} />
+        <div className={ui.nightScene}>
+          <Image src="/studio/night-shift.png" alt="" fill loading="eager" unoptimized />
+          <canvas ref={canvas} width={width * scale} height={height * scale} />
         </div>
       </div>
       <button type="button" className={ui.motionToggle} onClick={() => setPaused(value => !value)}
-        aria-label={paused ? "Play landscape animation" : "Pause landscape animation"}>
+        aria-label={paused ? "Play coding animation" : "Pause coding animation"}>
         {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
       </button>
     </>

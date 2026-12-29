@@ -57,10 +57,11 @@ const sections = navigation.flatMap(([, items]) => items);
 const urlFor = (key) => key === "overview" ? "/studio" : key === "cv" ? "/studio?edit=cv" : `/studio?tab=${key}`;
 
 function Overview({ site, posts, messages, user }) {
+  const published = posts.filter((post) => post.status === "published").length;
   const cards = [
     ["projects", "Projects", site.projects.length],
     ["certifications", "Certifications", site.certifications.length],
-    ["blog", "Published articles", posts.filter((post) => post.status === "published").length],
+    ["blog", "Published articles", published],
     ["messages", "Unread messages", messages.filter((item) => !item.read).length],
   ];
   return (
@@ -74,7 +75,7 @@ function Overview({ site, posts, messages, user }) {
             <Link href={urlFor("profile")}><Pencil1Icon aria-hidden />Edit profile</Link>
           </div>
         </div>
-        <OverviewArt />
+        <OverviewArt projects={site.projects.length} articles={published} />
       </section>
       {!local && !process.env.CRON_SECRET && <p role="alert" className={styles.error}>Set CRON_SECRET in Vercel and redeploy to empty the trash automatically.</p>}
       <div className={ui.stats}>
