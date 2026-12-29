@@ -68,6 +68,9 @@ export async function isAdmin() {
 }
 
 export async function loginStep(path) {
+  if (process.env.NODE_ENV === "development" && !turnstileSecret) {
+    return { unavailable: true, setupHint: "Set TURNSTILE_SECRET_KEY in .env.local and restart the server to verify codes." };
+  }
   if (!await trustedRequest()) return { unavailable: true };
   if (!isLoginPath(path)) return { expired: true };
   const { state, pending } = await accessState();

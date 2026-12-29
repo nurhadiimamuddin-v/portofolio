@@ -22,7 +22,7 @@
 .position { display: flex; align-items: center; gap: 5px; }
 .position strong { margin-right: auto; font-size: 14px; font-weight: 500; }
 .position button { min-width: 44px; border-radius: 7px; }
-.position button:hover { background: white; }
+.position button:last-child:hover { background: white; }
 .position button:last-child { color: var(--red); }
 .position button:disabled { cursor: default; opacity: .35; }
 .form > button, .content > button { justify-self: start; }

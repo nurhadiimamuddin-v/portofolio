@@ -36,8 +36,8 @@
   caret-color: var(--color-blue);
   box-shadow: 0 1px 3px #0000000a;
 }
-.digits input:disabled, .digits input:read-only:not(:disabled) { background: #fafafa; }
-.digits input:enabled:hover { border-color: var(--color-blue); }
+.digits input:read-only { background: #fafafa; }
+.digits input:hover { border-color: var(--color-blue); }
 .login button { cursor: pointer; font: inherit; border: 0; }
 .login :focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
 .digits input:focus { outline: 2px solid var(--color-blue); outline-offset: -2px; }
@@ -52,8 +52,12 @@
 @container (width < 300px) {
   .challenge > div { width: 150px; margin-inline: auto; }
 }
-.google { display: grid; align-items: center; min-height: 3.6em; }
-.google > div { min-width: 0; line-height: 0; }
+.google { display: grid; align-items: center; min-height: 3.6em; color-scheme: only light; }
+.google > div { min-width: 0; color: #000; background: #fff; }
+.google :is(button, [role="button"]), .google [role="button"] span {
+  color: #000;
+  -webkit-text-fill-color: #000;
+}
 .error, .login p[role=status] { font-size: .9em; margin-top: 12px; }
 .login p[role=status] { color: #50525b; }
 .error { color: #b3261e; }

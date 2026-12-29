@@ -1,4 +1,5 @@
 export class ContentError extends Error {}
+export class OrderConflict extends ContentError {}
 
 const text = (key, label, type = "text", optional = false) => ({ key, label, type, optional });
 const year = text("year", "Year or period");
@@ -116,7 +117,9 @@ export function validateFields(fields, input) {
 
 export function editPortfolio(state, change, newId) {
   const { group, intent, id, values, revision } = change;
-  if (revision !== state.revision) throw new ContentError("The data has changed. Reload the page to see the latest version.");
+  const moving = intent === "up" || intent === "down";
+  const checkNeighbor = moving && typeof change.neighborId === "string" && change.neighborId.length > 0;
+  if (!checkNeighbor && revision !== state.revision) throw new ContentError("The data has changed. Reload the page to see the latest version.");
   if ((group === "profile" || group === "blogSettings") && intent === "save") {
     const sections = group === "profile" ? profileGroups : blogGroups;
     const patch = validateFields(sections.flatMap(([, fields]) => fields), values);
@@ -128,6 +131,11 @@ export function editPortfolio(state, change, newId) {
   if (!Object.hasOwn(groups, group)) throw new ContentError("Invalid section.");
   const items = [...state[group]];
   const index = items.findIndex((item) => item.id === id);
+  const target = index + (intent === "up" ? -1 : 1);
+  // A move can use a newer revision only if it still swaps the same two entries.
+  if (checkNeighbor && (index < 0 || items[target]?.id !== change.neighborId)) {
+    throw new OrderConflict("The list changed. Review the latest order and try again.");
+  }
   if ((id || intent !== "save") && index < 0) throw new ContentError("Entry not found.");
   if (intent === "save") {
     const entry = { id: id || newId, ...validateFields(groups[group].fields, values) };
@@ -135,8 +143,7 @@ export function editPortfolio(state, change, newId) {
     else items[index] = entry;
   } else if (intent === "delete") {
     items.splice(index, 1);
-  } else if (intent === "up" || intent === "down") {
-    const target = index + (intent === "up" ? -1 : 1);
+  } else if (moving) {
     if (!items[target]) throw new ContentError("Invalid position.");
     [items[index], items[target]] = [items[target], items[index]];
   } else throw new ContentError("Invalid action.");

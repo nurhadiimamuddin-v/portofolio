@@ -120,7 +120,7 @@ function OtpStep({ path, siteKey, notice }) {
           <input key={index} ref={node => { inputs.current[index] = node; }}
             id={index === 0 ? "otp" : `otp-${index + 1}`} type="text" inputMode="numeric"
             aria-label={`Digit ${index + 1} of 6`} autoComplete={index === 0 ? "one-time-code" : "off"}
-            required pattern="[0-9]" value={digit} readOnly={pending} disabled={!siteKey}
+            required pattern="[0-9]" value={digit} readOnly={pending}
             onFocus={event => event.target.select()} onClick={event => event.target.select()}
             onKeyDown={event => navigate(event, index)}
             onChange={event => write(index, event.target.value)}
@@ -138,7 +138,7 @@ function OtpStep({ path, siteKey, notice }) {
         <input type="hidden" name="turnstile" value={token} />
       </>}
       {message && <p className={styles.error} role="alert">{message} {problem && <a href="/studio">Start over</a>}</p>}
-      {!message && (pending || code.length === 6) && (
+      {siteKey && !message && (pending || code.length === 6) && (
         <p role="status">{pending ? "Checking your code…" : "Waiting for Cloudflare verification…"}</p>
       )}
     </form>
@@ -221,10 +221,14 @@ export default function Login({ path, step, reason }) {
           height={google ? 105 : 144} />
         <h1 id="login-title">{google ? "Sign in to Hadverse" : "Verify your account"}</h1>
         <p className={styles.intro} id="login-intro">
-          {google ? "Use the Google account linked to your verification code."
+          {step.expired ? "Start a new sign-in to verify your account."
+            : step.unavailable ? "We can’t verify your code until sign-in is available."
+            : google ? "Use the Google account linked to your verification code."
             : "Enter the six-digit code from Google Authenticator to sign in to Hadverse."}
         </p>
-        {google ? <GoogleStep path={path} {...step} /> : <OtpStep path={path} siteKey={step.siteKey} notice={notice} />}
+        {google ? <GoogleStep path={path} {...step} /> : !step.expired && (
+          <OtpStep path={path} siteKey={step.siteKey} notice={notice} />
+        )}
         <div className={styles.note}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none">
             <circle cx="12" cy="12" r="12" fill="currentColor" />
@@ -236,7 +240,7 @@ export default function Login({ path, step, reason }) {
             <p>Enable cookies and <a href="/studio">start again</a> in this browser.</p>
           </div> : step.unavailable ? <div role="alert">
             <strong>Sign-in unavailable</strong>
-            <p>Check the Google and Cloudflare settings for this site.</p>
+            <p>{step.setupHint || "Check the Google and Cloudflare settings for this site."} <a href="/studio">Try again</a></p>
           </div> : google ? <div>
             <strong>Your code has been verified</strong>
             <p>You have five minutes to sign in with Google. Use a device you trust.</p>

@@ -2,7 +2,8 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { get, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { BlobPreconditionFailedError } from "@vercel/blob";
+import { readJsonBlob, writeJsonBlob } from "./cms/blob.mjs";
 
 const profile = process.env.CMS_LOCAL_PROFILE || "";
 export const directory = path.join(process.cwd(), ".blog", /^[a-z0-9-]+$/i.test(profile) ? profile : "");
@@ -21,8 +22,8 @@ export function jsonStore(name, initialValue) {
 
   async function snapshot() {
     if (remote) {
-      const file = await get(blobPath, { access: "private", useCache: false });
-      if (file) return { value: await new Response(file.stream).json(), etag: file.blob.etag };
+      const file = await readJsonBlob(blobPath);
+      if (file) return file;
     } else if (local) {
       try {
         return { value: JSON.parse(await readFile(filename, "utf8")) };
@@ -35,15 +36,12 @@ export function jsonStore(name, initialValue) {
 
   async function commit(change) {
     if (!writable) throw new StorageError("Connect private storage first.");
-    const { value, etag } = await snapshot();
-    const next = change(value);
+    const current = await snapshot();
+    const next = change(current.value);
     const content = JSON.stringify(next, null, 2);
     if (remote) {
       try {
-        await put(blobPath, content, {
-          access: "private", contentType: "application/json", addRandomSuffix: false,
-          allowOverwrite: Boolean(etag), ifMatch: etag,
-        });
+        await writeJsonBlob(blobPath, content, current);
       } catch (error) {
         if (error instanceof BlobPreconditionFailedError) {
           throw new StorageConflict("A newer version has been saved. Reload the page before editing.");

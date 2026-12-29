@@ -2,8 +2,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import {
-  groups, editPortfolio, contactMessage, editMessages, validateFields, ContentError,
+  groups, editPortfolio, contactMessage, editMessages, validateFields, ContentError, OrderConflict,
 } from "../src/lib/cms/model.mjs";
+import { BlobPreconditionFailedError } from "@vercel/blob";
+import { readJsonBlob, writeJsonBlob } from "../src/lib/cms/blob.mjs";
 import { generateKeyPair, SignJWT } from "jose";
 import { authenticator } from "../src/lib/cms/totp.mjs";
 import { entrySeconds, isLoginPath, newEntry, pendingForPath, validEntry } from "../src/lib/cms/login.mjs";
@@ -222,6 +224,63 @@ for (const group of Object.keys(groups)) {
     assert.throws(() => editPortfolio(removed, { ...change, intent: "delete", revision: "r5" }, "r6"), ContentError);
   });
 }
+
+test("successive moves use the saved order even if the download and write ETags differ", async () => {
+  let data = JSON.stringify({ revision: "0", projects: [{ id: "a" }, { id: "b" }, { id: "c" }] });
+  const api = {
+    async get(path, options) {
+      assert.equal(options.useCache, false);
+      return { stream: new Response(data).body, blob: { etag: "download-" + JSON.parse(data).revision } };
+    },
+    async head() { return { etag: "stored-" + JSON.parse(data).revision }; },
+    async put(path, text, options) {
+      assert.ok(options.allowOverwrite && options.ifMatch);
+      if (options.ifMatch !== "stored-" + JSON.parse(data).revision) throw new BlobPreconditionFailedError();
+      data = text;
+    },
+  };
+  async function move(intent, neighborId, revision) {
+    const snapshot = await readJsonBlob("portfolio.json", api);
+    const change = { group: "projects", id: "a", intent, neighborId, revision: snapshot.value.revision };
+    const next = editPortfolio(snapshot.value, change, revision);
+    await writeJsonBlob("portfolio.json", JSON.stringify(next), snapshot, api);
+    return JSON.parse(data).projects.map(item => item.id);
+  }
+  assert.deepEqual(await move("down", "b", "1"), ["b", "a", "c"]);
+  assert.deepEqual(await move("down", "c", "2"), ["b", "c", "a"]);
+  assert.deepEqual(await move("up", "c", "3"), ["b", "a", "c"]);
+});
+
+test("a Blob retry never writes over different content or drops the version check", async () => {
+  const snapshot = { text: "[]", etag: "old" };
+  const writes = [];
+  let text = "[1]";
+  const api = {
+    async head() { return { etag: "fresh" }; },
+    async get() { return { stream: new Response(text).body, blob: { etag: "download" } }; },
+    async put(path, data, options) {
+      writes.push(options.ifMatch);
+      throw new BlobPreconditionFailedError();
+    },
+  };
+  const save = () => writeJsonBlob("portfolio.json", "[2]", snapshot, api);
+  await assert.rejects(save, BlobPreconditionFailedError);
+  assert.deepEqual(writes, ["old"]);
+  text = snapshot.text;
+  await assert.rejects(save, BlobPreconditionFailedError);
+  assert.deepEqual(writes, ["old", "old", "fresh"]);
+});
+
+test("a stale move can swap only its original neighbors and keeps other edits", () => {
+  const latest = { revision: "2", projects: [{ id: "a", name: "Renamed" }, { id: "b" }, { id: "c" }] };
+  const move = { group: "projects", id: "a", neighborId: "b", intent: "down", revision: "1" };
+  const result = editPortfolio(latest, move, "3");
+  assert.deepEqual(result.projects, [{ id: "b" }, { id: "a", name: "Renamed" }, { id: "c" }]);
+  assert.throws(() => editPortfolio(result, move, "4"), OrderConflict);
+  assert.throws(() => editPortfolio(latest, { ...move, id: "deleted" }, "4"), OrderConflict);
+  assert.throws(() => editPortfolio(latest, { ...move, intent: "delete" }, "4"), /has changed/);
+  assert.throws(() => editPortfolio(latest, { ...move, intent: "save" }, "4"), /has changed/);
+});
 
 test("only valid public image paths, document types, and HTTPS links are allowed", () => {
   for (const image of ["", "/api/media/credentials.json", "/images/../private.jpg", values.certifications.pdf, "data:text/html,hi"]) {

@@ -3,9 +3,9 @@
 import { restoreItem } from "@/lib/cms/trash";
 import { revalidatePath } from "next/cache";
 import { manageAccess, isAdmin } from "@/lib/blog/auth";
-import { savePortfolio } from "@/lib/cms/portfolio";
+import { getPortfolio, savePortfolio } from "@/lib/cms/portfolio";
 import { updateMessage } from "@/lib/cms/inbox";
-import { ContentError } from "@/lib/cms/model.mjs";
+import { ContentError, OrderConflict } from "@/lib/cms/model.mjs";
 import { StorageError } from "@/lib/storage";
 
 function failure(error) {
@@ -26,6 +26,10 @@ export async function manageContent(change) {
     revalidatePath("/studio");
     return { revision: result.revision, data: result[change.group === "blogSettings" ? "profile" : change.group] };
   } catch (error) {
+    if (error instanceof OrderConflict) {
+      const latest = await getPortfolio();
+      return { error: error.message, revision: latest.revision, data: latest[change.group] };
+    }
     return failure(error);
   }
 }

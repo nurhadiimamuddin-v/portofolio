@@ -15,7 +15,7 @@
   --bar: 76px;
   --pad: clamp(20px, 2.1vw, 32px);
   display: grid;
-  grid-template-columns: clamp(272px, 21vw, 316px) minmax(0, 1fr);
+  grid-template-columns: clamp(284px, 22vw, 328px) minmax(0, 1fr);
   min-height: 100dvh;
   color: var(--ink);
   background: #fff;
@@ -284,7 +284,7 @@
   .toggle svg:last-child { margin-left: auto; }
   .toggle[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
   .studio .side .mobileSite { display: flex; grid-column: 2; grid-row: 2; font-size: 14px; color: var(--blue); font-weight: 500; gap: 4px; }
-  .side nav { grid-column: 1/-1; gap: 18px; padding-block: 16px; overflow: visible; }
+  .side nav { grid-column: 1/-1; gap: 18px; padding: 16px 2px; overflow: visible; }
   .side nav[data-open=false] { display: none; }
   .side nav > div { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .side nav p { grid-column: 1 / -1; margin-left: 9px; margin-bottom: 3px; }

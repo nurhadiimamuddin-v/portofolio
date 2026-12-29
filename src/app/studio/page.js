@@ -1,12 +1,12 @@
 import { getTrash } from "@/lib/cms/trash";
 import Trash from "./Trash";
 import Guide from "./Guide";
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowTopRightIcon, PlusIcon, DashboardIcon, EnvelopeClosedIcon, PersonIcon, BackpackIcon,
+import { ArrowRightIcon, ArrowTopRightIcon, PlusIcon, DashboardIcon, EnvelopeClosedIcon, PersonIcon, BackpackIcon,
   LayersIcon, IdCardIcon, CheckCircledIcon, CodeIcon, FileTextIcon, ReaderIcon, MixerHorizontalIcon, TrashIcon,
   QuestionMarkCircledIcon, LockClosedIcon, ChevronRightIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import { redirect } from "next/navigation";
-import { defaultPortfolio } from "@/data/portfolio";
 import { studioUser, listAccounts } from "@/lib/blog/auth";
 import { getAllPosts } from "@/lib/blog/store";
 import { local, writable } from "@/lib/storage";
@@ -20,6 +20,7 @@ import Dashboard from "./Dashboard";
 import Editor from "./Editor";
 import ContentManager from "./ContentManager";
 import StudioNav from "./StudioNav";
+import OverviewArt from "./OverviewArt";
 import Thumbnail from "./Thumbnail";
 import { Inbox, Security } from "./Account";
 import styles from "./controls.module.css";
@@ -64,24 +65,25 @@ function Overview({ site, posts, messages, user }) {
   ];
   return (
     <>
-      <section className={ui.welcome}>
-        <div>
-          <h1>{user.isOwner ? <>Hello, <span>{site.profile.accent}.</span></> : "Welcome back."}</h1>
+      <section className={ui.welcome} aria-labelledby="welcome-title">
+        <OverviewArt />
+        <div className={ui.greeting}>
+          <h1 id="welcome-title">{user.isOwner ? `Hello, ${site.profile.accent}.` : "Welcome back."}</h1>
           <p>Manage your portfolio, articles, and messages.</p>
-        </div>
-        <div className={styles.controls}>
-          <Link href={urlFor("profile")} className={styles.secondary}><Pencil1Icon aria-hidden />Edit profile</Link>
-          <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> New article</Link>
+          <div className={ui.welcomeActions}>
+            <Link href="/studio?edit=new"><PlusIcon aria-hidden />New article</Link>
+            <Link href={urlFor("profile")}><Pencil1Icon aria-hidden />Edit profile</Link>
+          </div>
         </div>
       </section>
       {!local && !process.env.CRON_SECRET && <p role="alert" className={styles.error}>Set CRON_SECRET in Vercel and redeploy to empty the trash automatically.</p>}
       <div className={ui.stats}>
         {cards.map(([key, title, total]) => (
-          <Link href={urlFor(key)} key={key} prefetch={false}>
+          <Link href={urlFor(key)} key={key} data-metric={key} prefetch={false}>
             <span className={ui.metricIcon}><SectionIcon section={key} /></span>
             <ArrowTopRightIcon aria-hidden />
-            <span>{title}</span>
             <strong>{total}</strong>
+            <span>{title}</span>
           </Link>
         ))}
       </div>
@@ -89,7 +91,7 @@ function Overview({ site, posts, messages, user }) {
         <section>
           <div className={ui.blockHeading}>
             <h2>Featured projects</h2>
-            <Link href={urlFor("projects")}>Manage projects</Link>
+            <Link href={urlFor("projects")}>Manage projects<ArrowRightIcon aria-hidden /></Link>
           </div>
           <div className={ui.worklist}>
             {site.projects.slice(0, 3).map((project) => (
@@ -105,14 +107,16 @@ function Overview({ site, posts, messages, user }) {
         <section>
           <div className={ui.blockHeading}>
             <h2>Recent articles</h2>
-            <Link href={urlFor("blog")}>All articles</Link>
+            <Link href={urlFor("blog")}>All articles<ArrowRightIcon aria-hidden /></Link>
           </div>
           <div className={ui.writing}>
             {posts.slice(0, 3).map(post => (
               <Link key={post.id} href={`/studio?edit=${post.id}`} prefetch={false}>
                 <Thumbnail src={post.cover} width="96" height="70" />
-                <div><small data-published={post.status === "published"}>{post.status === "published" ? "Published" : "Draft"}</small>
-                  <strong>{post.title}</strong></div>
+                <div>
+                  <strong>{post.title}</strong>
+                  <small data-published={post.status === "published"}>{post.status === "published" ? "Published" : "Draft"}</small>
+                </div>
               </Link>
             ))}
             {!posts.length && <p className={styles.hint}>No articles yet.</p>}
@@ -121,12 +125,14 @@ function Overview({ site, posts, messages, user }) {
         {messages.length > 0 && <section className={ui.recent}>
           <div className={ui.blockHeading}>
             <h2>Recent messages</h2>
-            <Link href={urlFor("messages")}>View all</Link>
+            <Link href={urlFor("messages")}>View all<ArrowRightIcon aria-hidden /></Link>
           </div>
           <div className={ui.writing}>
             {messages.slice(0, 3).map(item => (
               <Link href={urlFor("messages")} key={item.id} prefetch={false}>
+                <span className={ui.initial} aria-hidden>{item.name[0].toUpperCase()}</span>
                 <div><strong>{item.name}</strong><small>{item.message.slice(0, 80)}</small></div>
+                {!item.read && <span className={ui.unread}>Unread</span>}
               </Link>
             ))}
           </div>
@@ -169,7 +175,6 @@ export default async function Admin({ searchParams }) {
   const query = await searchParams;
   const user = await studioUser().catch(() => null);
   if (!user) redirect("/studio?login=expired");
-  const { profile } = await getPortfolio().catch(() => defaultPortfolio);
   const selected = query.edit ? (query.edit === "cv" ? "cv" : "blog") : query.tab;
   const [section, label] = sections.find(([key]) => key === selected) || sections[0];
   let content;
@@ -183,7 +188,10 @@ export default async function Admin({ searchParams }) {
     <div className={`${styles.shell} ${ui.studio}`} data-section={section} lang="en">
       <ConfirmationProvider>
         <aside className={ui.side}>
-          <Link className={ui.brand} prefetch={false} href="/studio"><img className={ui.mark} alt="" width="40" height="40" src={profile.logo} />Hadverse</Link>
+          <Link className={ui.brand} prefetch={false} href="/studio">
+            <Image className={ui.mark} alt="" width={40} height={40} src="/favicon.ico" loading="eager" />
+            Hadverse
+          </Link>
           <Link className={ui.mobileSite} prefetch={false} href="/" target="_blank" rel="noopener noreferrer">View site <ArrowTopRightIcon aria-hidden /></Link>
           <StudioNav key={section} label={label}>
             {navigation.map(([group, items]) => (

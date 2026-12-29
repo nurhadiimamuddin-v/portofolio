@@ -56,10 +56,10 @@
 .records .actions .edit { min-width: 76px; border: var(--rule); font-size: 14px; margin-inline: 4px; color: var(--ink); font-weight: 500; background: white; }
 .records[data-gallery=false] td:last-child { padding-right: 16px; }
 .records .actions .remove { color: var(--red); }
-.records .actions > button:not(.edit, .remove) { background: var(--field); }
 .records .actions .edit { box-shadow: 0 1px 2px #141b3008; }
 .records .actions svg { width: 17px; height: 17px; }
-.records .actions :is(a,button):hover:not(:disabled), .pages nav button:hover:not(:disabled) { color: var(--blue); background: var(--accent-soft); }
+.records .actions button:hover:not(:disabled) { color: var(--blue); }
+.records .actions :is(a,.edit):hover:not(:disabled), .pages nav button:hover:not(:disabled) { color: var(--blue); background: var(--accent-soft); }
 .records .actions .remove:hover:not(:disabled) { color: #c42139; background: #fff1f2; }
 .records button:disabled, .pages nav button:disabled { opacity: .28; cursor: default; }
 .pages { padding: 14px 20px; font-variant-numeric: tabular-nums; }

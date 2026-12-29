@@ -63,16 +63,18 @@ export default function ContentManager({ group, initial, version }) {
     window.scrollTo(0, 0);
   }
 
-  async function save(intent, id, name) {
+  async function save(intent, id, name, neighborId) {
     if (busy || (intent === "delete" && !await confirm("Delete entry?", `“${name}” will move to Trash. You can restore it within 30 days.`, "Delete", "delete"))) return;
     setError("");
     setNotice("");
     start(async () => {
       try {
-        const result = await manageContent({ group, revision, id, intent, values: draft });
+        const result = await manageContent({ group, revision, id, intent, values: draft, neighborId });
+        if (result.data) {
+          setItems(result.data);
+          setRevision(result.revision);
+        }
         if (result.error) return setError(result.error);
-        setItems(result.data);
-        setRevision(result.revision);
         setDirty(false);
         setDraft(profile ? result.data : null);
         setNotice(intent === "delete" ? "Entry moved to Trash for 30 days." : "Changes saved.");
@@ -175,8 +177,8 @@ export default function ContentManager({ group, initial, version }) {
             </div></td>
             <td><span className={table.badge}>{item.year || (item.row === "1" ? "First" : "Second")}</span></td>
             <td><div className={table.actions}>
-              <button disabled={busy || index === 0} aria-label={`Move ${name} up`} title="Move up" onClick={() => save("up", item.id)}><ArrowUpIcon /></button>
-              <button disabled={busy || index === items.length - 1} aria-label={`Move ${name} down`} title="Move down" onClick={() => save("down", item.id)}><ArrowDownIcon /></button>
+              <button disabled={busy || index === 0} aria-label={`Move ${name} up`} title="Move up" onClick={() => save("up", item.id, name, items[index - 1].id)}><ArrowUpIcon /></button>
+              <button disabled={busy || index === items.length - 1} aria-label={`Move ${name} down`} title="Move down" onClick={() => save("down", item.id, name, items[index + 1].id)}><ArrowDownIcon /></button>
               <button className={table.edit} disabled={busy} aria-label={`Edit ${name}`} title="Edit" onClick={() => edit(item)}><Pencil1Icon />Edit</button>
               <button className={table.remove} disabled={busy} aria-label={`Delete ${name}`} title="Delete" onClick={() => save("delete", item.id, name)}><TrashIcon /></button>
             </div></td>
