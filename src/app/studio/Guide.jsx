@@ -25,7 +25,8 @@ const topics = [
   ["articles", "Writing, saving, and publishing articles", "/studio?edit=new", [
     "Choose New article, enter a title, and select Save draft to keep it private. The slug is the part of the address after /blog/. Leave it blank to generate it from the title, or use lowercase letters, numbers, and hyphens. Changing the slug breaks existing links.",
     "Add a summary and body before publishing. Choose a cover or upload your own. Add alt text if the image conveys information. Choose Preview to see the public layout, then Continue writing to return to the editor.",
-    "Publish adds the article to your blog and sitemap. Update saves revisions. Move to drafts hides it from readers. Articles follow their original publication dates. Delete article moves it to Trash.",
+    "Publish puts a new article at the top of the blog. Updating an article keeps its position. Move to drafts hides it from readers. Delete article moves it to Trash.",
+    "Use the up and down arrows in Articles to change the order. Choose Published to move articles without moving drafts. Search keeps the position numbers and arrows from the selected tab.",
   ]],
   ["format", "Formatting, colors, alignment, and spacing", "/studio?edit=new", [
     "Select text and choose Bold (Ctrl+B), Italic (Ctrl+I), Underline, or Strikethrough. On a Mac, use Command. The editor shows Markdown marks. For example, **important** appears in bold in the preview.",
@@ -41,8 +42,8 @@ const topics = [
   ]],
   ["blog", "Blog settings and Read next", "/studio?tab=blogSettings", [
     "Build your title from an opening, highlighted text, and an ending. For example, in Notes on design and code, highlight just design. Leave the highlight blank for a plain title. The description appears below it.",
-    "The homepage shows three recent articles by default. Choose any number from 0 to 12. The blog lists all published articles and shows search when more than one is available.",
-    "Read next suggests one other article by default. Set a count from 0 to 6 and customize the heading. The list wraps from the oldest article to the newest and skips drafts and the current article. Set the count to 0 to hide it.",
+    "The homepage shows the first three published articles by default. Choose any number from 0 to 12. The blog lists all published articles and shows search when more than one is available.",
+    "Read next follows the order in Articles and wraps from the last article to the first. It skips drafts and the current article. Set the count from 0 to 6 and customize the heading. Set the count to 0 to hide it.",
   ]],
   ["cv", "Editing and publishing your CV", "/studio?edit=cv", [
     "Your CV is separate from the homepage. Enter your personal details, then open a section. Use Text only for a summary or skills. Use List for education, experience, and certifications. Choose Add entry to expand a list.",

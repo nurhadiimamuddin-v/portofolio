@@ -27,9 +27,33 @@ export function validCover(value) {
   }
 }
 
+// Posts without an explicit position (including legacy data and new publications)
+// appear newest first, ahead of the last manually arranged list.
+export function orderedPosts(posts) {
+  return [...posts].sort((a, b) => (a.position ?? -1) - (b.position ?? -1)
+    || (b.publishedAt ?? b.updatedAt).localeCompare(a.publishedAt ?? a.updatedAt));
+}
+
 export function publishedPosts(posts) {
-  return posts.filter((post) => post.status === "published")
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  return orderedPosts(posts.filter((post) => post.status === "published"));
+}
+
+export function movePost(posts, id, direction, neighborId, filter = "all") {
+  if (!["up", "down"].includes(direction) || !["all", "draft", "published"].includes(filter)) {
+    throw new PostError("Invalid article move.");
+  }
+  const ordered = orderedPosts(posts);
+  const rows = filter === "all" ? ordered : ordered.filter(post => post.status === filter);
+  const index = rows.findIndex(post => post.id === id);
+  const neighbor = rows[index + (direction === "up" ? -1 : 1)];
+  if (index < 0 || !neighbor || neighbor.id !== neighborId) {
+    throw new PostError("The article list changed. Review the latest order and try again.");
+  }
+  // Swap only the two selected slots. Drafts stay put when sorting published articles.
+  const from = ordered.indexOf(rows[index]);
+  const to = ordered.indexOf(neighbor);
+  [ordered[from], ordered[to]] = [ordered[to], ordered[from]];
+  return ordered.map((post, position) => ({ ...post, position }));
 }
 
 export function summary({ title, slug, excerpt, cover, coverAlt }) {
@@ -84,5 +108,7 @@ export function editPosts(posts, form, id, now) {
     id: previous?.id ?? id, title, slug, excerpt, category, body, cover, coverAlt, status,
     updatedAt: now, publishedAt: previous?.publishedAt ?? (status === "published" ? now : null),
   };
-  return [post, ...posts.filter((item) => item !== previous)];
+  const firstPublication = status === "published" && !previous?.publishedAt;
+  if (previous?.position != null && !firstPublication) post.position = previous.position;
+  return orderedPosts([post, ...posts.filter((item) => item !== previous)]);
 }

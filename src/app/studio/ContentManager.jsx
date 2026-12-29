@@ -2,14 +2,14 @@
 
 import { useConfirm } from "./Confirm";
 import { useEffect, useState, useTransition } from "react";
-import { ArrowLeftIcon, ArrowUpIcon, ArrowDownIcon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
+import { ArrowLeftIcon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import { groups, profileGroups, blogGroups } from "@/lib/cms/model.mjs";
 import BlogIntro from "@/components/blog/BlogIntro";
 import Link from "next/link";
 import { manageContent } from "./manage";
 import MediaField from "./MediaField";
 import Thumbnail from "./Thumbnail";
-import { Records } from "./Records";
+import { MoveButtons, Records } from "./Records";
 import table from "./records.module.css";
 import admin from "./controls.module.css";
 import ui from "./studio.module.css";
@@ -122,7 +122,7 @@ export default function ContentManager({ group, initial, version }) {
                 {heading && <h2>{heading}</h2>}
                 {blog && <p className={admin.hint}>{i === 0
                   ? "Fill in at least one part of the title. Leave the highlight blank for plain text. Text color adjusts automatically for contrast."
-                  : "The blog lists all published articles. Read next follows publication order and wraps back to the newest article. Set a count to 0 to hide that section."}</p>}
+                  : "Use the arrows in Articles to set the order on the homepage and blog. Read next follows that order and wraps back to the first article. Set a count to 0 to hide that section."}</p>}
                 {!profile && <h2>{config.entry} details</h2>}
                 {group === "projects" && <p className={admin.hint}>Cards show the full image in a 4:3 frame and the first two lines of your description.</p>}
                 {group === "certifications" && <p className={admin.hint}>Visitors can open the full-size certificate.</p>}
@@ -177,8 +177,8 @@ export default function ContentManager({ group, initial, version }) {
             </div></td>
             <td><span className={table.badge}>{item.year || (item.row === "1" ? "First" : "Second")}</span></td>
             <td><div className={table.actions}>
-              <button disabled={busy || index === 0} aria-label={`Move ${name} up`} title="Move up" onClick={() => save("up", item.id, name, items[index - 1].id)}><ArrowUpIcon /></button>
-              <button disabled={busy || index === items.length - 1} aria-label={`Move ${name} down`} title="Move down" onClick={() => save("down", item.id, name, items[index + 1].id)}><ArrowDownIcon /></button>
+              <MoveButtons name={name} items={items} index={index} busy={busy}
+                onMove={(direction, neighborId) => save(direction, item.id, name, neighborId)} />
               <button className={table.edit} disabled={busy} aria-label={`Edit ${name}`} title="Edit" onClick={() => edit(item)}><Pencil1Icon />Edit</button>
               <button className={table.remove} disabled={busy} aria-label={`Delete ${name}`} title="Delete" onClick={() => save("delete", item.id, name)}><TrashIcon /></button>
             </div></td>

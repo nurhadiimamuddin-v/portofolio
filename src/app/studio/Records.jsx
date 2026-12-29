@@ -1,8 +1,17 @@
 "use client";
 
 import { Children, useState } from "react";
-import { MagnifyingGlassIcon, RowsIcon, ViewGridIcon, ChevronLeftIcon, ChevronRightIcon } from "@radix-ui/react-icons";
+import { MagnifyingGlassIcon, RowsIcon, ViewGridIcon, ChevronLeftIcon, ChevronRightIcon, ArrowUpIcon, ArrowDownIcon } from "@radix-ui/react-icons";
 import table from "./records.module.css";
+
+export function MoveButtons({ name, items, index, busy, onMove }) {
+  return <>
+    <button type="button" disabled={busy || index === 0} aria-label={`Move ${name} up`} title="Move up"
+      onClick={() => onMove("up", items[index - 1].id)}><ArrowUpIcon aria-hidden /></button>
+    <button type="button" disabled={busy || index === items.length - 1} aria-label={`Move ${name} down`} title="Move down"
+      onClick={() => onMove("down", items[index + 1].id)}><ArrowDownIcon aria-hidden /></button>
+  </>;
+}
 
 export function Search({ label, query, onChange }) {
   return (

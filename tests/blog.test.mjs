@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { access } from "node:fs/promises";
 import { initialPosts } from "../src/data/posts.mjs";
-import { editPosts, nextPosts, publishedPosts, slugify, summary, validCover, PostError } from "../src/lib/blog/posts.mjs";
+import { editPosts, movePost, nextPosts, orderedPosts, publishedPosts, slugify, summary, validCover, PostError } from "../src/lib/blog/posts.mjs";
 
 const first = "2026-09-01T00:00:00.000Z";
 const later = "2026-09-02T00:00:00.000Z";
@@ -25,11 +25,53 @@ test("a fresh blog has three editable articles with distinct local covers", asyn
   }
 });
 
-test("Read next wraps to the newest article and never includes the active article or duplicates", () => {
+test("Read next wraps to the first article and never includes the active article or duplicates", () => {
   assert.deepEqual(nextPosts(["a", "b", "c"], 1, "6"), ["c", "a"]);
   assert.deepEqual(nextPosts(["a", "b", "c"], 2, "1"), ["a"]);
   assert.deepEqual(nextPosts(["a"], 0, "1"), []);
   assert.deepEqual(nextPosts(["a", "b"], 0, "0"), []);
+});
+
+const ids = posts => posts.map(post => post.id);
+
+test("manual article order survives reload and edits, then new publications take the first slot", () => {
+  const [a, b, c] = initialPosts;
+  const legacy = [c, a, b];
+  assert.deepEqual(ids(orderedPosts(legacy)), [a.id, b.id, c.id]);
+  const moved = movePost(legacy, a.id, "down", b.id);
+  const reloaded = JSON.parse(JSON.stringify(moved));
+  assert.deepEqual(ids(orderedPosts(reloaded)), [b.id, a.id, c.id]);
+  assert.deepEqual(ids(publishedPosts(reloaded)), [b.id, a.id, c.id]);
+  assert.deepEqual(ids(nextPosts(publishedPosts(reloaded), 2, 1)), [b.id]);
+  assert.deepEqual(ids(movePost(moved, a.id, "up", b.id)), [a.id, b.id, c.id]);
+  assert.deepEqual(ids(legacy), [c.id, a.id, b.id]);
+  assert.equal(moved[1].updatedAt, a.updatedAt);
+  assert.equal(moved[1].publishedAt, a.publishedAt);
+
+  const edited = editPosts(reloaded, form({ ...a, intent: "published", title: "Updated" }), "unused", "2027-01-01");
+  assert.deepEqual(ids(publishedPosts(edited)), [b.id, a.id, c.id]);
+  const added = editPosts(edited, form(fields), "new", "2027-01-02");
+  assert.deepEqual(ids(publishedPosts(added)), ["new", b.id, a.id, c.id]);
+});
+
+test("published moves skip drafts, and first publication overrides a draft's manual position", () => {
+  const [a, b, c] = initialPosts;
+  const draft = { ...b, status: "draft", publishedAt: null, updatedAt: b.publishedAt };
+  const moved = movePost([a, draft, c], c.id, "up", a.id, "published");
+  assert.deepEqual(ids(orderedPosts(moved)), [c.id, draft.id, a.id]);
+  assert.deepEqual(ids(publishedPosts(moved)), [c.id, a.id]);
+  const published = editPosts(moved, form({ ...draft, intent: "published" }), "unused", "2027-01-01");
+  assert.deepEqual(ids(publishedPosts(published)), [b.id, c.id, a.id]);
+});
+
+test("article moves reject stale neighbors, missing articles, boundaries and invalid input", () => {
+  const [a, b, c] = ids(initialPosts);
+  const moved = movePost(initialPosts, a, "down", b);
+  for (const args of [[a, "down", b], [b, "up", a], [c, "down"], ["gone", "down", b],
+    [a, "sideways", c], [a, "down", c, "other"], [a, "down", c, "draft"]]) {
+    assert.throws(() => movePost(moved, ...args), PostError);
+  }
+  assert.deepEqual(ids(moved), [b, a, c]);
 });
 
 test("blog spacing survives publication, including zero gap", () => {

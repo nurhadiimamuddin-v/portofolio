@@ -4,15 +4,18 @@ import { randomUUID } from "node:crypto";
 import { cache } from "react";
 import { initialPosts } from "@/data/posts.mjs";
 import { jsonStore } from "@/lib/storage";
-import { editPosts, publishedPosts } from "./posts.mjs";
+import { editPosts, movePost, orderedPosts, publishedPosts } from "./posts.mjs";
 
 export const articles = recycledStore(jsonStore("posts.json", () => [...initialPosts]));
 
 export const getPublished = cache(async () => publishedPosts(await articles.read()));
 
 export async function getAllPosts() {
-  const posts = await articles.read();
-  return posts.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return orderedPosts(await articles.read());
+}
+
+export function reorderPosts(id, direction, neighborId, filter) {
+  return articles.update(posts => movePost(posts, id, direction, neighborId, filter));
 }
 
 export function savePosts(form) {

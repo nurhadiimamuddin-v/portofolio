@@ -54,6 +54,7 @@
   min-width: 44px; border-radius: 9px; min-height: 44px;
 }
 .records .actions .edit { min-width: 76px; border: var(--rule); font-size: 14px; margin-inline: 4px; color: var(--ink); font-weight: 500; background: white; }
+.records .actions a.edit { margin-left: auto; }
 .records[data-gallery=false] td:last-child { padding-right: 16px; }
 .records .actions .remove { color: var(--red); }
 .records .actions .edit { box-shadow: 0 1px 2px #141b3008; }

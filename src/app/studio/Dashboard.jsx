@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { PlusIcon, Pencil1Icon, ArrowTopRightIcon } from "@radix-ui/react-icons";
 import styles from "./controls.module.css";
-import { Records } from "./Records";
+import { moveArticle } from "./actions";
+import { MoveButtons, Records } from "./Records";
 import Thumbnail from "./Thumbnail";
 import table from "./records.module.css";
 
@@ -14,10 +15,29 @@ const messages = { published: "Article published.", draft: "Draft saved.", delet
 export default function Dashboard({ posts, saved }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
-  const visible = posts.filter((post) =>
-    (filter === "all" || filter === post.status) &&
-    post.title.toLowerCase().includes(query.trim().toLowerCase())
-  );
+  const [busy, startTransition] = useTransition();
+  const [error, setError] = useState("");
+  const savedMessage = Object.hasOwn(messages, saved) ? messages[saved] : "";
+  const [notice, setNotice] = useState("");
+  const hint = notice || savedMessage || "New articles start at the top. Use the arrows to reorder them.";
+  const items = filter === "all" ? posts : posts.filter(post => post.status === filter);
+  const search = query.trim().toLowerCase();
+  const visible = items.map((post, index) => ({ post, index }))
+    .filter(({ post }) => post.title.toLowerCase().includes(search));
+
+  function move(id, direction, neighborId) {
+    if (busy) return;
+    setError("");
+    startTransition(async () => {
+      try {
+        const failure = await moveArticle(id, direction, neighborId, filter);
+        if (!failure) setNotice("Article order saved.");
+        setError(failure);
+      } catch {
+        setError("Could not move the article. Check your connection and try again.");
+      }
+    });
+  }
 
   return (
     <>
@@ -28,7 +48,8 @@ export default function Dashboard({ posts, saved }) {
           <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> New article</Link>
         </div>
       </div>
-      {Object.hasOwn(messages, saved) && <p className={styles.success} role="status">{messages[saved]}</p>}
+      {error ? <p className={styles.error} role="alert">{error}</p> :
+        <p className={savedMessage ? styles.success : styles.hint} role="status">{busy ? "Saving order…" : hint}</p>}
       <Records title="Article title" detail="Status" empty={!visible.length && (posts.length ? "No matching articles. Try a different search or filter." : "No articles yet.")}
         query={query} onSearch={setQuery} searchLabel="Search article titles" filter={filter} toolbar={
         <div className={table.filters} role="group" aria-label="Filter by status">
@@ -39,7 +60,7 @@ export default function Dashboard({ posts, saved }) {
           ))}
         </div>
       }>
-        {visible.map((post, index) => (
+        {visible.map(({ post, index }) => (
           <tr key={post.id}>
             <td>{String(index + 1).padStart(2, "0")}</td>
             <td><Link prefetch={false} href={`/studio?edit=${post.id}`} className={table.identity}>
@@ -48,6 +69,8 @@ export default function Dashboard({ posts, saved }) {
             </Link></td>
             <td><span className={table.badge} data-status={post.status}>{labels[post.status]}</span></td>
             <td><div className={table.actions}>
+              <MoveButtons name={post.title} items={items} index={index} busy={busy}
+                onMove={(direction, neighborId) => move(post.id, direction, neighborId)} />
               {post.status === "published" && (
                 <Link prefetch={false} href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer"
                   aria-label={`View ${post.title}`} title="View article"><ArrowTopRightIcon aria-hidden /></Link>

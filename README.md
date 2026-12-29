@@ -71,13 +71,15 @@ CMS menyimpan data dalam objek JSON privat di `portfolio/blog/` dengan nama berk
 
 Daftar artikel dan entri portofolio menampilkan sembilan entri per halaman. Gunakan ikon **Daftar** atau **Galeri** di sebelah pencarian untuk mengubah tampilan. Pencarian mencakup seluruh halaman.
 
+Di **Articles**, gunakan panah naik dan turun untuk menukar posisi artikel. Perubahan tersimpan otomatis. Artikel yang pertama kali terbit masuk ke posisi teratas. Mengedit artikel lama mempertahankan posisinya. Pilih **Published** untuk mengatur urutan artikel terbit tanpa memindahkan draf. Saat mencari judul, nomor dan panah tetap mengikuti urutan lengkap di tab yang dipilih.
+
 Pilih **Tulis artikel**. Judul cukup untuk membuat draf. Sebelum menerbitkan, tambahkan ringkasan dan isi. Slug otomatis berasal dari judul jika dikosongkan. Mengubah slug artikel terbit akan mengganti tautannya. Gunakan Markdown untuk subjudul, daftar, kode, tautan, dan gambar. Untuk sampul, pilih ilustrasi, unggah gambar atau isi alamat HTTPS gambar yang sudah dihosting. Alamat gambar lokal di `/images/` juga didukung.
 
 Blok teks lalu gunakan ikon format atau Ctrl/Cmd+B dan Ctrl/Cmd+I. Pilih warna lalu **Warnai pilihan** untuk frasa di isi artikel. Ikon spasi membuka jarak baris dan paragraf. Enter dua kali memulai paragraf baru. Periksa **Pratinjau** sebelum terbit.
 
 Klik di antara dua bagian teks, pilih ikon gambar, unggah atau tempel alamat HTTPS, tentukan teks alternatif, posisi serta lebar, lalu pilih **Sisipkan foto**. Saat memilih berkas, geser dan perbesar gambar untuk memotongnya. Sampul memakai rasio 16:9. Foto isi punya beberapa pilihan rasio. **Terapkan** mengunggah hasil baru, **Gunakan asli** mempertahankan berkas. Untuk mengubah foto, klik baris Markdown gambar, buka ikon gambar lalu pilih **Potong**. Setelah selesai, pilih **Perbarui foto**. Jika pemotongan gambar eksternal dibatasi kebijakan CORS situs asal, unggah berkas dari komputer.
 
-Di **Tampilan blog**, isi awal judul, kata yang disorot, akhir judul, warna dan deskripsi. Sorotan boleh kosong. Beranda menampilkan 3 artikel terbaru secara bawaan (0–12). **Read next** menawarkan 1 artikel lain secara bawaan (0–6), mengikuti urutan terbit dari baru ke lama lalu kembali ke yang terbaru. Angka 0 menyembunyikan bagian terkait. Arsip blog memuat semua artikel terbit.
+Di **Tampilan blog**, isi awal judul, kata yang disorot, akhir judul, warna dan deskripsi. Sorotan boleh kosong. Beranda menampilkan 3 artikel teratas secara bawaan (0–12). **Read next** menawarkan 1 artikel lain secara bawaan (0–6), mengikuti urutan di **Articles** lalu kembali ke artikel pertama. Angka 0 menyembunyikan bagian terkait. Arsip blog memuat semua artikel terbit.
 
 ### Pemulihan selama 30 hari
 

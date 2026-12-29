@@ -98,18 +98,18 @@
 .nightScene {
   position: absolute; right: 0; top: 50%; transform: translateY(-50%);
   width: clamp(70cqw, 312cqh, 94cqw);
-  mask-image: linear-gradient(to right, transparent, #0001 12%, #0009 33%, black 44%);
+  mask-image: linear-gradient(to right, transparent, #0001 12%, #0007 32%, black 44%);
 }
 .nightScene img { image-rendering: pixelated; }
 .nightScene canvas { position: relative; display: block; width: 100%; height: auto; }
 .greeting { padding: clamp(38px, 4.3cqi, 62px) clamp(28px, 4.4cqi, 64px); }
 .studio .greeting h1 {
-  max-width: 53%; line-height: 1.1; letter-spacing: -.045em;
+  max-width: 46%; line-height: 1.1; letter-spacing: -.045em;
   font-size: clamp(38px, 4.7cqi, 56px); text-wrap: balance;
 }
 .greeting h1 span { color: #ffbd83; }
 .greeting p {
-  color: #e2eafa; max-width: 52%; margin-top: 10px; text-wrap: pretty;
+  color: #e2eafa; max-width: 42%; margin-top: 10px; text-wrap: balance;
   font-size: clamp(16px, 1.65cqi, 18px); text-shadow: 0 1px 4px #07183380;
 }
 .welcomeActions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
@@ -137,19 +137,23 @@
 @media (prefers-reduced-motion: reduce) {
   .welcome .motionToggle { display: none; }
 }
-@container (width < 870px) {
+@container (width < 900px) {
+  .nightScene { mask-image: linear-gradient(to right, transparent, #0003 29%, black 45%); }
+  .welcome .motionToggle { top: 4px; right: 4px; bottom: auto; }
+}
+@container (width < 760px) {
   .nightScene { right: -3%; }
-  .greeting p { max-width: 47%; }
+  .welcomeActions { gap: 9px; }
+  .welcomeActions a { padding-inline: 10px; font-size: 14px; gap: 6px; }
 }
 @container (width < 620px) {
   .welcomeArt { height: var(--scene-height); mask-image: linear-gradient(black 89%, transparent); }
-  .nightScene { width: min(162cqw, 310cqh); right: -3%; mask-image: none; }
-  .welcome .motionToggle { top: 4px; right: 4px; bottom: auto; }
+  .nightScene { width: min(162cqw, 310cqh); mask-image: none; }
   .greeting { padding: calc(var(--scene-height) + 10px) 22px 24px; }
   .studio .greeting h1 { max-width: none; font-size: clamp(32px, 9.5cqi, 40px); }
   .greeting p { font-size: 15px; margin-top: 7px; max-width: none; }
-  .welcomeActions { gap: 9px; margin-top: 20px; }
-  .welcomeActions a { padding-inline: 9px; flex: 1 0 auto; font-size: 14px; gap: 6px; }
+  .welcomeActions { margin-top: 20px; }
+  .welcomeActions a { flex: 1 0 auto; }
 }
 @container (width < 320px) {
   .greeting { padding-inline: 16px; }
