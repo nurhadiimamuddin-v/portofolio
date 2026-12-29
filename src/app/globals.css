@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Inter";
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ============================================
    Portfolio — Dennis Snellenberg Exact Match
    ============================================ */
@@ -1091,3 +1099,48 @@ ul {
     flex-wrap: wrap;
   }
 }
+
+/* Keep uploaded content inside the existing responsive grid tracks. */
+.works-grid > *, .edu-grid-responsive > *, .cert-grid-responsive > *,
+.edu-grid-responsive > div > div, .cert-card-responsive > div, .services-row > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.works-card, .cert-card-responsive { overflow: hidden; }
+.edu-grid-responsive { grid-auto-rows: 1fr; }
+.works-card { height: 100%; }
+.works-card-info h3 { min-height: 2.4em; }
+.works-card-image { transform: translateY(-10px); }
+.tech-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; }
+.works-card-info h3, .works-card-info p, .edu-grid-responsive h3, .edu-grid-responsive p,
+.cert-card-responsive h4, .cert-card-responsive > div:nth-child(2) > p:not(:last-child) {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.works-card-info p, .cert-card-responsive > div:nth-child(2) > p:nth-child(3) { -webkit-line-clamp: 1; }
+.cert-card-responsive > div:nth-child(2) > p:nth-child(2) { -webkit-line-clamp: 3; }
+.cert-card-responsive > div:nth-child(2) { max-height: 100%; max-width: 100%; }
+.cert-card-responsive h4 { line-height: 1.25; }
+.cert-card-responsive p:last-child { flex-shrink: 0; }
+.cert-action-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cert-grid-responsive > [role="button"]:focus-visible { outline: 3px solid var(--color-dark); outline-offset: 4px; border-radius: 16px; }
+.certificate-list, .certificate-detail, .certificate-preview { overflow-wrap: anywhere; }
+.certificate-tile, .certificate-tile span, .certificate-preview > div, .contact-layout > *, .contact-layout a { min-width: 0; max-width: 100%; }
+.certificate-tile h3, .certificate-tile span:first-child {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.certificate-tile span:last-child { margin-left: 10px; flex-shrink: 0; max-width: 35%; }
+.certificate-preview { max-height: 90dvh; overflow-y: auto !important; }
+.certificate-preview > div { flex-shrink: 0 !important; }
+.contact-layout, .contact-section { overflow-wrap: anywhere; }
+.contact-form input, .contact-form textarea { min-width: 0; }
+@media (max-width: 768px) {
+  .certificate-preview { flex-direction: column !important; }
+  .certificate-preview > div { padding: 24px !important; flex-basis: auto !important; }
+  .certificate-preview img { max-height: 35dvh !important; }
+}
+.cert-card-responsive h4, .cert-card-responsive p { min-height: 0; }
+.works-grid img, .edu-grid-responsive img, .cert-card-responsive img { max-width: 100%; }
+.hero__info, .services-row, .contact-section h2, .works-title { overflow-wrap: anywhere; }

@@ -1,7 +1,7 @@
 import "./globals.css";
 
 export const metadata = {
-  metadataBase: new URL("https://nurhadiimamuddin.com"),
+  metadataBase: new URL(process.env.SITE_URL || "https://nurhadiimamuddin.com"),
   title: "Nur Hadi Imamuddin | Software Engineer",
   description:
     "Nur Hadi Imamuddin — Software Engineer based in East Java. Building robust, user-centric systems from full-stack web applications to IoT integrations.",

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x2="0.9" y2="1"><stop stop-color="#eef7ff"/><stop offset="1" stop-color="#a1c6fb"/></linearGradient>
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse" y="30">
+      <path d="M0 80V0H80" stroke="#4369d1" opacity=".3"/>
+    </pattern>
+    <g id="pane">
+      <rect x="-195" y="-123" width="390" height="246" rx="13"/>
+      <path d="M-195-82H195" stroke-width="2"/>
+      <path d="M-170-103h1m15 0h1m15 0h1" stroke-width="8" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <path fill="url(#bg)" d="M0 0H960V540H0Z"/>
+  <path fill="url(#grid)" d="M0 0H960V540H0Z"/>
+  <g transform="translate(480 270) rotate(-9)" stroke="#2945c6" stroke-width="3">
+    <use href="#pane" transform="translate(98 -46)" fill="#5474f6"/>
+    <use href="#pane" transform="translate(49 -23)" fill="#86a7ff"/>
+    <use href="#pane" fill="#c3d8ff"/>
+    <use href="#pane" transform="translate(-49 23)" fill="#e6f1ff"/>
+    <g transform="translate(-98 46)">
+      <use href="#pane" fill="#fff"/>
+      <rect x="-168" y="-55" width="72" height="147" fill="#e6eeff" stroke="none" rx="6"/>
+      <path d="M-66-47H160M-66-2H160M-66 43H160M-66 88H160" opacity=".17"/>
+      <path d="M-55 77V39M-15 77V-14M25 77V19M65 77V-37M105 77V-16M145 77V-46" stroke-width="22" stroke="#4661ed"/>
+    </g>
+  </g>
+</svg>

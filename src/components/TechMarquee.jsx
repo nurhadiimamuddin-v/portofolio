@@ -2,97 +2,6 @@
 
 import { useRef } from "react";
 
-const row1 = [
-  {
-    name: "HTML5",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/html5/html5-original.svg",
-  },
-  {
-    name: "CSS3",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/css3/css3-original.svg",
-  },
-  {
-    name: "JavaScript",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg",
-  },
-  {
-    name: "PHP",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/php/php-original.svg",
-  },
-  {
-    name: "Python",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg",
-  },
-  {
-    name: "C++",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/cplusplus/cplusplus-original.svg",
-  },
-  {
-    name: "Golang",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/go/go-original.svg",
-  },
-  {
-    name: "Laravel",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/laravel/laravel-original.svg",
-  },
-  {
-    name: "Next.js",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg",
-  },
-  {
-    name: "Word",
-    icon: "https://img.icons8.com/color/96/microsoft-word-2019.png",
-  },
-  {
-    name: "Excel",
-    icon: "https://img.icons8.com/color/96/microsoft-excel-2019.png",
-  },
-];
-
-const row2 = [
-  {
-    name: "CodeIgniter",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/codeigniter/codeigniter-plain.svg",
-  },
-  {
-    name: "React",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg",
-  },
-  {
-    name: "Svelte",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/svelte/svelte-original.svg",
-  },
-  {
-    name: "MySQL",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg",
-  },
-  {
-    name: "Firebase",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/firebase/firebase-original.svg",
-  },
-  {
-    name: "Git",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg",
-  },
-  {
-    name: "Node.js",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg",
-  },
-  {
-    name: "GitHub",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/github/github-original.svg",
-  },
-  {
-    name: "Vercel",
-    icon: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/vercel/vercel-original.svg",
-  },
-  {
-    name: "PowerPoint",
-    icon: "https://img.icons8.com/color/96/microsoft-powerpoint-2019.png",
-  },
-  { name: "PDF", icon: "https://img.icons8.com/color/96/pdf-2.png" },
-];
-
 const MarqueeRow = ({ items, reverse = false }) => {
   const trackRef = useRef(null);
 
@@ -116,7 +25,7 @@ const MarqueeRow = ({ items, reverse = false }) => {
         {[...items, ...items, ...items].map((tech, i) => (
           <div key={`${tech.name}-${i}`} className="tech-item">
             <div className="tech-icon-wrap">
-              <img src={tech.icon} alt={tech.name} className="tech-icon" />
+              <img src={tech.image} alt={tech.name} className="tech-icon" />
             </div>
             <span className="tech-name">{tech.name}</span>
           </div>
@@ -126,7 +35,9 @@ const MarqueeRow = ({ items, reverse = false }) => {
   );
 };
 
-export default function TechMarquee() {
+export default function TechMarquee({ education, technologies }) {
+  const row1 = technologies.filter((item) => item.row === "1");
+  const row2 = technologies.filter((item) => item.row === "2");
   return (
     <section
       className="section"
@@ -226,7 +137,8 @@ export default function TechMarquee() {
             marginBottom: "40px",
           }}
         >
-          <div
+          {education.map((school) => (
+          <div key={school.id}
             style={{
               border: "1px solid #eaeaea",
               borderRadius: "16px",
@@ -248,8 +160,8 @@ export default function TechMarquee() {
               }}
             >
               <img
-                src="/images/polije.png"
-                alt="Polije"
+                src={school.image}
+                alt={school.name}
                 style={{ width: "100%", height: "100%", objectFit: "contain" }}
               />
             </div>
@@ -263,7 +175,7 @@ export default function TechMarquee() {
                   fontFamily: '"Inter", "Neue Montreal", sans-serif',
                 }}
               >
-                Computer Engineering
+                {school.description}
               </h3>
               <p
                 style={{
@@ -274,7 +186,7 @@ export default function TechMarquee() {
                   margin: 0,
                 }}
               >
-                State Polytechnic of Jember
+                {school.name}
               </p>
               <p
                 style={{
@@ -285,73 +197,11 @@ export default function TechMarquee() {
                   margin: "0",
                 }}
               >
-                2023 - 2026
+                {school.year}
               </p>
             </div>
           </div>
-          <div
-            style={{
-              border: "1px solid #eaeaea",
-              borderRadius: "16px",
-              padding: "32px",
-              display: "flex",
-              flexDirection: "row",
-              alignItems: "center",
-              gap: "24px",
-              boxShadow: "none",
-              backgroundColor: "transparent",
-            }}
-          >
-            <div
-              style={{
-                flexShrink: 0,
-                width: "80px",
-                height: "80px",
-                position: "relative",
-              }}
-            >
-              <img
-                src="/images/smk.webp"
-                alt="SMK"
-                style={{ width: "100%", height: "100%", objectFit: "contain" }}
-              />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column" }}>
-              <h3
-                style={{
-                  fontSize: "24px",
-                  fontWeight: 600,
-                  marginBottom: "0px",
-                  color: "var(--color-dark)",
-                  fontFamily: '"Inter", "Neue Montreal", sans-serif',
-                }}
-              >
-                Software Engineering
-              </h3>
-              <p
-                style={{
-                  fontSize: "16px",
-                  color: "rgba(28, 29, 32, 0.7)",
-                  lineHeight: 1.3,
-                  fontFamily: '"Inter", "Neue Montreal", sans-serif',
-                  margin: 0,
-                }}
-              >
-                Vocational High School of Darul Lughah Wal Karomah
-              </p>
-              <p
-                style={{
-                  fontSize: "14px",
-                  color: "rgba(28, 29, 32, 0.5)",
-                  lineHeight: 1.8,
-                  fontFamily: '"Inter", "Neue Montreal", sans-serif',
-                  margin: "0",
-                }}
-              >
-                2020 - 2023
-              </p>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

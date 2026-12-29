@@ -1,0 +1,30 @@
+.tools {
+  margin-top: 7px; border: 1px solid #d8dade; border-radius: 8px 8px 0 0;
+  background: white; font-size: 14px;
+}
+.bar, .options, .title {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 3px;
+}
+.bar { padding: 5px 8px; border: 0; min-width: 0; }
+.tools .bar button, .title button, .options button[aria-label] {
+  min-width: 42px; padding: 0; color: #26282c; border-radius: 7px;
+}
+.tools .bar button:hover, .tools .bar button[aria-expanded=true], .tools .title button:hover {
+  background: #f0f1f3; color: var(--blue);
+}
+.tools .bar svg, .options svg { width: 17px; height: 17px; }
+.panel { padding: 4px 16px 16px; background: var(--soft); border-top: var(--rule); }
+.title { justify-content: space-between; margin-bottom: 6px; }
+.title strong { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.options { align-items: flex-end; gap: 8px; }
+.options > label { flex: 1 1 120px; min-width: 0; }
+.options > label select { width: 100%; }
+.options > button:not([class]) { padding: 0 14px; min-width: 44px; background: white; border: var(--rule); border-radius: 8px; }
+.options > button:not([class]):hover { color: var(--blue); border-color: #76787b; }
+.photo { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.photo > div:first-child { background: white; }
+@media (max-width: 640px) {
+  .tools .bar button { flex: 0 0 44px; }
+  .bar { padding: 5px; gap: 2px; }
+  .panel { padding: 4px 10px 12px; }
+}

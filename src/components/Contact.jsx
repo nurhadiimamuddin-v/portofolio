@@ -5,7 +5,7 @@ import Image from "next/image";
 import ScrollReveal from "./ScrollReveal";
 import Magnetic from "./Magnetic";
 
-export default function Contact() {
+export default function Contact({ profile }) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -15,11 +15,21 @@ export default function Contact() {
   const [statusMsg, setStatusMsg] = useState("");
 
   const handleChange = (e) => {
+    if (status === "success" || status === "error") {
+      setStatus("idle");
+      setStatusMsg("");
+    }
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === "loading") return;
+    if (!formData.name.trim() || !formData.message.trim()) {
+      setStatus("error");
+      setStatusMsg("Please enter your name and message.");
+      return;
+    }
     setStatus("loading");
     setStatusMsg("");
 
@@ -30,19 +40,20 @@ export default function Contact() {
         body: JSON.stringify(formData),
       });
 
-      const data = await res.json();
-
-      if (data.success) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
         setStatus("success");
         setFormData({ name: "", email: "", message: "" });
-        setTimeout(() => setStatus("idle"), 3000);
+        setStatusMsg("Your message has been received.");
       } else {
         setStatus("error");
-        setTimeout(() => setStatus("idle"), 3000);
+        setStatusMsg(res.status === 400 ? "Please check your name, email address and message."
+          : res.status === 429 ? "Please wait a minute before sending another message."
+          : "Your message could not be sent. Try again or use the email link.");
       }
-    } catch (err) {
+    } catch {
       setStatus("error");
-      setTimeout(() => setStatus("idle"), 3000);
+      setStatusMsg("Check your connection and try again.");
     }
   };
 
@@ -85,8 +96,9 @@ export default function Contact() {
                   }}
                 >
                   <Image
-                    src="/images/adi.png"
-                    alt="Nur Hadi Imamuddin"
+                    src={profile.photo}
+                    unoptimized={profile.photo.startsWith("https:") || profile.photo.startsWith("/api/media/")}
+                    alt={profile.name}
                     fill
                     style={{ objectFit: "cover", objectPosition: "center top" }}
                   />
@@ -100,7 +112,9 @@ export default function Contact() {
                     lineHeight: 1,
                   }}
                 >
-                  Let<span style={{ color: "var(--color-blue)" }}>&apos;</span>s work
+                  {profile.contactTitle.split("'").map((part, i) => (
+                    <span key={i}>{i > 0 && <span style={{ color: "var(--color-blue)" }}>&apos;</span>}{part}</span>
+                  ))}
                 </h2>
               </div>
               <h2
@@ -112,7 +126,7 @@ export default function Contact() {
                   lineHeight: 1,
                 }}
               >
-                together
+                {profile.contactEnd}
               </h2>
             </ScrollReveal>
           </div>
@@ -145,7 +159,7 @@ export default function Contact() {
                 }}
               >
                 <a
-                  href="mailto:nurhadiimamuddin@gmail.com"
+                  href={`mailto:${profile.email}`}
                   className="nav-link-inline-dark contact-link"
                   style={{
                     fontSize: "clamp(18px, 1.5vw, 24px)",
@@ -157,7 +171,7 @@ export default function Contact() {
                   Email
                 </a>
                 <a
-                  href="https://www.linkedin.com/in/nur-hadi-imamuddin-0b2b85377/"
+                  href={profile.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-link-inline-dark contact-link"
@@ -171,7 +185,7 @@ export default function Contact() {
                   LinkedIn
                 </a>
                 <a
-                  href="https://github.com/NurHadiImamuddin18/"
+                  href={profile.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-link-inline-dark contact-link"
@@ -185,7 +199,7 @@ export default function Contact() {
                   GitHub
                 </a>
                 <a
-                  href="https://www.instagram.com/hyadiv_/"
+                  href={profile.instagram}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="nav-link-inline-dark contact-link"
@@ -222,8 +236,10 @@ export default function Contact() {
                       type="text"
                       id="name"
                       name="name"
+                      autoComplete="name"
+                      readOnly={status === "loading"}
                       required
-                      placeholder="Your Name"
+                      maxLength={100} placeholder={profile.namePlaceholder}
                       value={formData.name}
                       onChange={handleChange}
                       suppressHydrationWarning
@@ -244,7 +260,10 @@ export default function Contact() {
                       type="email"
                       id="email"
                       name="email"
-                      placeholder="Your Email"
+                      autoComplete="email"
+                      required
+                      readOnly={status === "loading"}
+                      maxLength={254} placeholder={profile.emailPlaceholder}
                       value={formData.email}
                       onChange={handleChange}
                       suppressHydrationWarning
@@ -265,8 +284,9 @@ export default function Contact() {
                     <textarea
                       id="message"
                       name="message"
+                      readOnly={status === "loading"}
                       required
-                      placeholder="Your Message"
+                      maxLength={5000} placeholder={profile.messagePlaceholder}
                       rows="2"
                       value={formData.message}
                       onChange={handleChange}
@@ -331,12 +351,16 @@ export default function Contact() {
                             Sending...
                           </>
                         )}
-                        {status === "success" && "Success"}
-                        {status === "error" && "Failed"}
-                        {status === "idle" && "Send Message"}
+                        {status !== "loading" && profile.sendLabel}
                       </button>
                     </Magnetic>
                   </div>
+                  {statusMsg && (
+                    <p role={status === "error" ? "alert" : "status"}
+                      style={{ marginTop: "14px", color: status === "error" ? "#ad1d33" : "#106743", fontSize: "15px" }}>
+                      {statusMsg}
+                    </p>
+                  )}
                 </form>
               </div>
             </ScrollReveal>

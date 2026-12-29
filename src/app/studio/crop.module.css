@@ -1,0 +1,24 @@
+.dialog {
+  margin: auto; width: min(640px, 94vw); max-width: 94vw; max-height: 94dvh; overflow-y: auto;
+  padding: clamp(16px, 3vw, 28px); color: var(--ink); background: white; border: none;
+  border-radius: 12px; box-shadow: 0 24px 48px #10111220; overscroll-behavior: contain;
+}
+.dialog::backdrop { background: #10111470; }
+.dialog p { font-weight: 400; color: var(--muted); margin: 6px 0 16px; }
+.row, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
+.row button { width: 44px; }
+.stage { display: grid; place-items: center; padding: 12px; background: var(--soft); border-radius: 8px; margin-bottom: 16px; }
+.frame { position: relative; touch-action: none; cursor: grab; overflow: hidden; background: white; user-select: none; }
+.frame:active { cursor: grabbing; }
+.dialog .frame img { position: absolute; pointer-events: none; max-width: none; max-height: none; border: 0; border-radius: 0; padding: 0; }
+.frame::before, .frame::after { position: absolute; content: ""; pointer-events: none; z-index: 1; }
+.frame::before { inset: 0 33.333%; border-inline: 1px solid #fff9; }
+.frame::after { inset: 33.333% 0; border-block: 1px solid #fff9; }
+.zoom { flex: 1 1 120px; }
+.dialog .zoom input[type=range] { display: block; min-height: 32px; padding: 0; width: 100%; accent-color: var(--color-blue); cursor: pointer; }
+.actions { border-top: var(--rule); padding-top: 16px; margin-top: 18px; justify-content: flex-end; }
+.actions button:first-child { margin-right: auto; }
+@media(max-width: 440px) {
+  .dialog .actions button { padding-inline: 10px; font-size: 13px; }
+  .actions { gap: 5px; }
+}

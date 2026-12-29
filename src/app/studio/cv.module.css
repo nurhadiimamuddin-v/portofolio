@@ -1,0 +1,38 @@
+.editor { max-width: 960px; min-width: 0; }
+.editor > h1 { margin-top: 28px; }
+.form, .content, .entry, .pair { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.form { margin-top: 28px; padding: 0; border: 0; gap: 14px; }
+.identity, .section { background: white; border-top: var(--rule); }
+.identity { padding: 24px 0; display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.form h2 { font-size: 24px; letter-spacing: -.04em; font-weight: 600; }
+.form > h2 { margin-top: 24px; }
+.section[open] { border-color: var(--ink); }
+.section[open] summary { color: var(--ink); margin-bottom: 6px; }
+.section summary { cursor: pointer; font-weight: 600; padding: 20px 0; font-size: 16px; }
+.section summary::marker { color: var(--muted); }
+.section, .section summary, .position { min-width: 0; overflow-wrap: anywhere; }
+.content select { width: 100%; text-overflow: ellipsis; }
+.content label small { display: block; }
+.position { flex-wrap: wrap; }
+.content { padding-bottom: 24px; }
+.entry { padding: clamp(12px,1.8vw,24px); border-radius: 9px; background: var(--soft); }
+.position { display: flex; align-items: center; gap: 5px; }
+.position strong { margin-right: auto; font-size: 14px; font-weight: 500; }
+.position button { min-width: 44px; border-radius: 7px; }
+.position button:hover { background: white; }
+.position button:last-child { color: #a51a24; }
+.position button:disabled { cursor: default; opacity: .35; }
+.form > button, .content > button { justify-self: start; }
+.actions { position: sticky; bottom: 0; padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); margin-top: 30px; background: white; border-top: var(--rule); z-index: 2; }
+@media(max-height: 520px) { .actions { position: static; } }
+.actions > div { display: flex; align-items: center; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.actions p { margin: 0 0 12px; }
+.preview { margin-top: 24px; }
+.preview > button { margin-bottom: 28px; }
+@media (max-width: 680px) {
+  .pair { grid-template-columns: minmax(0, 1fr); }
+  .actions > div { justify-content: space-between; }
+  .editor .actions button { padding: 10px; flex-grow: 1; }
+  .editor > div:first-child { font-size: 13px; gap: 8px; }
+}

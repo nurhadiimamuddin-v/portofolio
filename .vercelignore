@@ -1,0 +1,13 @@
+# Local credentials, CMS state and browser test profiles
+.env*
+.blog/
+.agents/
+.codex/
+
+# Legacy export and local build artifacts
+out/
+build/
+coverage/
+downloaded_chunk.js
+extracted_shaders.txt
+*.code-workspace

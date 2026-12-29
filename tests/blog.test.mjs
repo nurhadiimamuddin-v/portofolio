@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { access } from "node:fs/promises";
+import { initialPosts } from "../src/data/posts.mjs";
+import { editPosts, nextPosts, publishedPosts, slugify, summary, validCover, PostError } from "../src/lib/blog/posts.mjs";
+
+const first = "2026-09-01T00:00:00.000Z";
+const later = "2026-09-02T00:00:00.000Z";
+const fields = { title: "Belajar IoT!", excerpt: "Ringkasan", body: "Isi", intent: "published" };
+const form = (values) => new URLSearchParams(values);
+
+test("a fresh blog opens with one editable introduction and a local cover", async () => {
+  const posts = publishedPosts(initialPosts);
+  assert.deepEqual(posts.map(({ slug }) => slug), ["halo-saya-hadi"]);
+  const [intro] = posts;
+  assert.ok(intro.coverAlt);
+  assert.ok(validCover(intro.cover));
+  await access(new URL("../public" + intro.cover, import.meta.url));
+  assert.deepEqual(nextPosts(posts, 0, "1"), []);
+  const drafts = editPosts(posts, form({ ...intro, intent: "draft" }), "unused", intro.updatedAt);
+  assert.deepEqual(publishedPosts(drafts), []);
+});
+
+test("Read next wraps to the newest article and never includes the active article or duplicates", () => {
+  assert.deepEqual(nextPosts(["a", "b", "c"], 1, "6"), ["c", "a"]);
+  assert.deepEqual(nextPosts(["a", "b", "c"], 2, "1"), ["a"]);
+  assert.deepEqual(nextPosts(["a"], 0, "1"), []);
+  assert.deepEqual(nextPosts(["a", "b"], 0, "0"), []);
+});
+
+test("blog spacing survives publication, including zero gap", () => {
+  const values = { ...fields, leading: "2.5", gap: "0", body: "**Kata**\n\n![Tes](/images/adi.png \"center-50\")" };
+  const [post] = editPosts([], form(values), "a", first);
+  assert.equal(post.leading, values.leading);
+  assert.equal(post.gap, values.gap);
+  assert.equal(post.body, values.body);
+  for (const invalid of [{ leading: "200" }, { gap: "-1" }, { gap: "3em" }]) {
+    assert.throws(() => editPosts([], form({ ...values, ...invalid }), "a", first), PostError);
+  }
+});
+
+test("a partial draft stays private until first publication", () => {
+  const drafts = editPosts([], form({ title: "Belajar IoT!", intent: "draft" }), "a", first);
+  assert.deepEqual(publishedPosts(drafts), []);
+  assert.equal(drafts[0].publishedAt, null);
+  const posts = editPosts(drafts, form({ ...fields, id: "a", updatedAt: first }), "b", later);
+  assert.equal(posts.length, 1);
+  assert.equal(posts[0].id, "a");
+  assert.equal(posts[0].publishedAt, later);
+  assert.equal(posts[0].slug, "belajar-iot");
+  const card = summary(posts[0]);
+  assert.deepEqual(Object.keys(card), ["title", "slug", "excerpt", "cover", "coverAlt"]);
+  assert.ok(!("body" in card || "id" in card || "status" in card));
+});
+
+test("published posts sort by first publication and disappear when withdrawn or deleted", () => {
+  const posts = editPosts([], form(fields), "a", first);
+  const both = editPosts(posts, form({ ...fields, title: "New" }), "b", later);
+  const edits = editPosts(both, form({ ...fields, id: "a", updatedAt: first, title: "Updated" }), "c", later);
+  assert.deepEqual(publishedPosts(edits).map(({ id }) => id), ["b", "a"]);
+  const drafts = editPosts(edits, form({ ...fields, id: "b", title: "New", updatedAt: later, intent: "draft" }), "d", later);
+  assert.deepEqual(publishedPosts(drafts).map(({ id }) => id), ["a"]);
+  const remaining = editPosts(drafts, form({ id: "a", updatedAt: later, intent: "delete" }), "e", later);
+  assert.equal(remaining.length, 1);
+  assert.deepEqual(publishedPosts(remaining), []);
+});
+
+test("reject duplicate slugs, outdated edits, and deletion of a missing record", () => {
+  const posts = editPosts([], form(fields), "a", first);
+  for (const input of [fields, { ...fields, id: "a", updatedAt: later }, { id: "missing", intent: "delete" }]) {
+    assert.throws(() => editPosts(posts, form(input), "b", later), PostError);
+  }
+  assert.equal(posts[0].updatedAt, first);
+});
+
+test("reject malformed publication data and unsafe cover URLs", () => {
+  for (const invalid of [
+    { body: "" }, { excerpt: "" }, { slug: "a/b" }, { category: "x".repeat(41) },
+    { title: "" }, { cover: "javascript:alert(1)" }, { intent: "other" },
+  ]) {
+    assert.throws(() => editPosts([], form({ ...fields, ...invalid }), "a", first), PostError);
+  }
+  assert.equal(slugify("  Café & Web --- APIs! "), "cafe-web-apis");
+  assert.ok(validCover("/images/adi.png"));
+  assert.ok(validCover("https://example.org/cover.jpg"));
+  assert.ok(!validCover("//example.org/cover.jpg"));
+  assert.ok(!validCover("/images/../private.png"));
+});

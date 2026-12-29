@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
+import Link from "next/link";
 import * as THREE from "three";
 import "./Hero.css";
 
-export default function Hero() {
+export default function Hero({ profile }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -338,9 +339,9 @@ export default function Hero() {
         <div className="hero-stage-wrapper">
           <div className="hero__wrapper">
             <div className="hero__label">
-              <p>Personal digital portfolio</p>
+              <p>{profile.label}</p>
               {/* Using standard img tag to preserve natural aspect ratio, avoiding stretching from next/image */}
-              <img src="/mine_nobg.png" alt="Nur Hadi Imamuddin" />
+              <img src={profile.logo} alt={profile.name} />
             </div>
             <div className="hero__clouds">
               <canvas ref={canvasRef} id="webgl-canvas" className="webgl"></canvas>
@@ -436,16 +437,19 @@ export default function Hero() {
 
         <div className="hero__info">
           <div className="hero__info-left">
-            <p className="heading-h4">Hello, I'm Nur <span style={{ backgroundColor: "var(--color-blue)", color: "white", padding: "0 8px" }}>Hadi</span> Imamuddin</p>
-            <p className="body-text-m">January 18, 2005</p>
-            <p className="body-text-m">Probolinggo, East Java, Indonesia</p>
+            <p className="heading-h4">{profile.intro} <span style={{ backgroundColor: "var(--color-blue)", color: "white", padding: "0 8px" }}>{profile.accent}</span> {profile.surname}</p>
+            <p className="body-text-m">{profile.birthday}</p>
+            <p className="body-text-m">{profile.location}</p>
           </div>
 
           <div className="hero__info-right">
-            <p className="heading-h4">What I Do</p>
+            <p className="heading-h4">{profile.heading}</p>
             <div className="hero__info-right-inner">
-              <p className="body-text-m">build modern web applications, intuitive user interfaces, and smart IoT solutions with a focus on performance and reliability.</p>
-              <a className="more-link body-text-s" href="#contact">Contact me -&gt;</a>
+              <p className="body-text-m">{profile.description}</p>
+              <nav className="hero__links" aria-label="Portfolio">
+                <a className="more-link body-text-s" href="#contact">{profile.contactLabel}</a>
+                <Link className="more-link body-text-s" href="/blog">{profile.blogLabel}</Link>
+              </nav>
             </div>
           </div>
         </div>

@@ -2,20 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import ScrollReveal from "./ScrollReveal";
-import Magnetic from "./Magnetic";
-import { certifications } from "@/data/certifications";
-
-const career = [
-  {
-    year: "2025",
-    title:
-      "An Undergraduate Internship Program as part of the University Academic Curriculum",
-    org: "PT Telkom Akses Malang Region",
-    image: "/images/telkom.png",
-  },
-];
 
 function ExpBlock({ categoryTitle, items, delay, onOpenModal, style }) {
   return (
@@ -33,7 +20,7 @@ function ExpBlock({ categoryTitle, items, delay, onOpenModal, style }) {
         </h3>
       </ScrollReveal>
       {items.map((item, i) => (
-        <ScrollReveal delay={delay + i * 0.1} key={i}>
+        <ScrollReveal delay={delay + i * 0.1} key={item.id}>
           <div
             className="services-row"
             style={{
@@ -136,7 +123,7 @@ function ExpBlock({ categoryTitle, items, delay, onOpenModal, style }) {
   );
 }
 
-export default function Experience() {
+export default function Experience({ career, certifications, profile }) {
   const [mounted, setMounted] = useState(false);
   const [modalImage, setModalImage] = useState(null);
 
@@ -213,9 +200,10 @@ export default function Experience() {
     @media (max-width: 992px) {
       .cert-grid-responsive {
         grid-template-columns: 1fr !important;
+        grid-auto-rows: 1fr;
       }
       .cert-card-responsive {
-        height: auto !important;
+        height: 100% !important;
         flex-direction: column !important;
         text-align: center !important;
         align-items: center !important;
@@ -223,6 +211,14 @@ export default function Experience() {
       .cert-card-responsive > div:first-child {
         width: 100% !important;
         height: 180px !important;
+      }
+      .cert-card-responsive > div:nth-child(2) {
+        max-height: none;
+        flex: 1;
+      }
+      .cert-card-responsive p:last-child {
+        margin-top: auto !important;
+        padding-top: 8px;
       }
       .cert-card-responsive p {
         justify-content: center !important;
@@ -239,13 +235,13 @@ export default function Experience() {
       <div className="container">
         <div style={{ display: "flex", flexDirection: "column", gap: "160px" }}>
           <ExpBlock
-            categoryTitle="Career"
+            categoryTitle={profile.careerTitle}
             items={career}
             delay={0}
             onOpenModal={setModalImage}
           />
 
-          <div style={{ position: "relative" }}>
+          <div id="certifications" style={{ position: "relative" }}>
             <style>{marqueeStyle}</style>
             <ScrollReveal delay={0.15}>
               <h3
@@ -256,7 +252,7 @@ export default function Experience() {
                   marginBottom: "0px",
                 }}
               >
-                Certifications
+                {profile.certificationTitle}
               </h3>
             </ScrollReveal>
 
@@ -264,7 +260,7 @@ export default function Experience() {
               className="cert-grid-responsive"
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(2, 1fr)",
+                gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
                 gap: "24px",
                 marginTop: "24px",
               }}
@@ -274,6 +270,15 @@ export default function Experience() {
                   <div
                     key={`${cert.id}-${i}`}
                     onClick={() => setModalImage(cert.image)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${profile.certificationButton} — ${cert.title}`}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setModalImage(cert.image);
+                      }
+                    }}
                     style={{ textDecoration: "none" }}
                   >
                     <div
@@ -304,7 +309,6 @@ export default function Experience() {
                             width: "100%",
                             height: "100%",
                             objectFit: "contain",
-                            transform: cert.id === 1 ? "scale(1.0)" : "none",
                           }}
                         />
                       </div>
@@ -359,7 +363,7 @@ export default function Experience() {
                             fontWeight: 500,
                           }}
                         >
-                          View Certification{" "}
+                          <span className="cert-action-label">{profile.certificationButton}</span>
                           <span style={{ fontSize: "16px", lineHeight: 1 }}>
                             ↗
                           </span>
@@ -407,6 +411,7 @@ export default function Experience() {
               onClick={(e) => e.stopPropagation()}
             >
               <button
+                aria-label="Close preview"
                 onClick={() => setModalImage(null)}
                 style={{
                   position: "absolute",

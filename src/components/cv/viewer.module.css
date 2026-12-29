@@ -1,0 +1,51 @@
+.shell, .viewer {
+  font: 400 16px/1.6 "Inter", "Neue Montreal", sans-serif;
+  color: var(--color-dark);
+}
+.shell { padding-top: 1px; margin: auto; width: min(100% - 2 * var(--container-padding), 1320px); padding-bottom: 90px; }
+.controls, .tools, .zoom { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shell h1 { font-size: clamp(38px, 6.6vw, 90px); line-height: 1.26; letter-spacing: -.055em; margin: clamp(42px, 5vw, 78px) 0; }
+.shell h1 span { background: var(--color-blue); color: white; padding: 0 .14em .035em; }
+.viewer { min-width: 0; width: 100%; max-width: 1000px; margin: auto; }
+.controls { flex-wrap: wrap; margin-bottom: 18px; }
+.viewer .controls :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 9px;
+  background: white;
+  border-radius: 28px;
+  border: 1px solid var(--color-border);
+  padding: 0 16px;
+  font: 500 14px "Inter", sans-serif;
+  text-decoration: none;
+  color: var(--color-dark);
+  cursor: pointer;
+}
+.viewer .controls svg { width: 18px; height: 18px; }
+.viewer .controls .download { background: var(--color-blue); color: white; border-color: transparent; }
+.viewer .controls .download:hover { background: var(--color-blue-dark); color: white; }
+.viewer .controls button:hover:not(:disabled) { background: #eef2ff; color: var(--color-blue-dark); }
+.viewer .zoom { gap: 0; border: 1px solid var(--color-border); border-radius: 28px; }
+.viewer .zoom button { border: none; padding: 0 6px; min-width: 44px; }
+.viewer .zoom button:disabled { opacity: .4; cursor: default; }
+.frame { background: #eef1f7; padding: clamp(12px, 3.2vw, 50px); border-radius: 16px; overflow-x: auto; }
+.pages { display: grid; gap: clamp(12px, 2vw, 30px); grid-template-columns: minmax(0, 1fr); }
+.paper { display: block; width: 100%; aspect-ratio: 595.28 / 841.89; background: white; box-shadow: 0 3px 16px #101a4012; }
+.text { overflow-wrap: anywhere; max-width: 760px; margin: auto; padding: 32px 0; border-top: 1px solid var(--color-border); }
+.text h2, .text h3 { color: #113970; letter-spacing: -.025em; }
+.text h2 { font-size: 32px; }
+.text h3 { padding-bottom: 6px; border-bottom: 1px solid var(--color-border); margin: 32px 0 12px; }
+.text h4 { font-weight: 600; margin-top: 24px; }
+.text p { margin-top: 8px; white-space: pre-line; }
+.text small { color: #505767; font-size: 14px; }
+@media (max-width: 680px) {
+  .shell { padding-bottom: 36px; }
+  .shell h1 { font-size: clamp(30px, 9.2vw, 56px); }
+  .viewer .tools { width: 100%; flex-wrap: wrap; }
+  .viewer .controls .download { width: 100%; }
+  .frame { padding: 5px; border-radius: 5px; }
+  .viewer .controls button { padding-inline: 11px; font-size: 13px; }
+  .viewer .zoom button { padding-inline: 4px; }
+}
