@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "./Confirm";
 import { useState, useTransition } from "react";
 import { ResetIcon, TrashIcon, ClockIcon } from "@radix-ui/react-icons";
 import { groups } from "@/lib/cms/model.mjs";
@@ -8,13 +9,14 @@ import styles from "./controls.module.css";
 import ui from "./studio.module.css";
 
 export default function Trash({ items }) {
+  const confirm = useConfirm();
   const [pending, start] = useTransition();
   const [status, setStatus] = useState(null);
-  function recover(item) {
+  async function recover(item) {
     const prompt = item.group === "cv"
       ? "Ganti seluruh CV publik dengan versi ini? Versi sekarang akan disimpan di Sampah."
       : "Pulihkan data ini? Konten yang sebelumnya terbit akan kembali terlihat oleh publik.";
-    if (!window.confirm(prompt)) return;
+    if (!await confirm("Pulihkan konten?", prompt, "Pulihkan")) return;
     setStatus(null);
     start(async () => {
       try { setStatus(await restore(item.group, item.key)); }

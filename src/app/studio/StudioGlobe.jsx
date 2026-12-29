@@ -51,7 +51,7 @@ function projectGrid(width, height) {
 function draw(ctx, grid, seconds) {
   const shift = seconds * longitudeSteps / 180;
   ctx.clearRect(0, 0, grid.width, grid.height);
-  ctx.fillStyle = "#f1f8ff";
+  ctx.fillStyle = "#fff";
   for (const pixel of grid.pixels) {
     const { x, y, row, column, brightness } = pixel;
     const position = (column + shift) % longitudeSteps;

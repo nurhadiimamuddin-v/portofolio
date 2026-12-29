@@ -1,5 +1,6 @@
 "use client";
 
+import { useConfirm } from "./Confirm";
 import { useEffect, useState, useTransition } from "react";
 import { ArrowLeftIcon, ArrowUpIcon, ArrowDownIcon, Pencil1Icon, PlusIcon, TrashIcon } from "@radix-ui/react-icons";
 import { groups, profileGroups, blogGroups } from "@/lib/cms/model.mjs";
@@ -30,6 +31,7 @@ function Input({ field, value = "", onChange, onBusy }) {
 }
 
 export default function ContentManager({ group, initial, version }) {
+  const confirm = useConfirm();
   const blog = group === "blogSettings";
   const profile = group === "profile" || blog;
   const sections = blog ? blogGroups : profileGroups;
@@ -52,8 +54,8 @@ export default function ContentManager({ group, initial, version }) {
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
 
-  function edit(value) {
-    if (dirty && !window.confirm("Batalkan perubahan yang belum disimpan?")) return;
+  async function edit(value) {
+    if (dirty && !await confirm("Batalkan perubahan?", "Isian yang belum disimpan akan hilang.", "Buang perubahan", "delete")) return;
     setDraft(value);
     setDirty(false);
     setNotice("");
@@ -61,8 +63,8 @@ export default function ContentManager({ group, initial, version }) {
     window.scrollTo(0, 0);
   }
 
-  function save(intent, id) {
-    if (busy || (intent === "delete" && !window.confirm("Pindahkan entri ini ke Sampah selama 30 hari?"))) return;
+  async function save(intent, id, name) {
+    if (busy || (intent === "delete" && !await confirm("Hapus entri?", `“${name}” akan dipindahkan ke Sampah. Anda bisa memulihkannya selama 30 hari.`, "Hapus", "delete"))) return;
     setError("");
     setNotice("");
     start(async () => {
@@ -97,7 +99,7 @@ export default function ContentManager({ group, initial, version }) {
   if (draft) {
     const title = blog ? "Tampilan blog" : profile ? "Profil & tampilan" : (draft.id ? "Edit " : "Tambah ") + config.label.toLowerCase();
     return (
-      <div className={ui.edit}>
+      <div className={ui.edit} data-group={group}>
         {!profile && <button disabled={busy} onClick={() => edit(null)}><ArrowLeftIcon /> Kembali</button>}
         <h1>{title}</h1>
         <p className={admin.hint}>Kolom bertanda * wajib diisi. Perubahan akan tampil setelah disimpan.</p>
@@ -122,7 +124,12 @@ export default function ContentManager({ group, initial, version }) {
                 {!profile && <h2>Detail {config.label.toLowerCase()}</h2>}
                 {group === "projects" && <p className={admin.hint}>Gambar tampil utuh di bingkai 4:3. Kartu menampilkan dua baris deskripsi.</p>}
                 {group === "certifications" && <p className={admin.hint}>Pengunjung dapat membuka sertifikat dalam ukuran penuh.</p>}
-                <div className={ui.inputs}>{fields.map(input)}</div>
+                {profile ? <div className={ui.inputs}>{fields.map(input)}</div> : (
+                  <div className={ui.entryGrid}>
+                    <div className={ui.inputs}>{fields.filter(field => !["image", "document"].includes(field.type)).map(input)}</div>
+                    <div className={ui.attachments}>{fields.filter(field => ["image", "document"].includes(field.type)).map(input)}</div>
+                  </div>
+                )}
               </section>
             ))}
           </fieldset>
@@ -154,7 +161,7 @@ export default function ContentManager({ group, initial, version }) {
       <Records title={config.label} detail={group === "technologies" ? "Baris" : "Periode"}
         empty={!filtered.length && "Belum ada entri yang sesuai."}
         query={query} onSearch={setQuery} searchLabel={`Cari ${config.label.toLowerCase()}`}
-        toolbar={<span>Atur urutan di portofolio dengan tombol panah.</span>}>
+        toolbar={<span>Gunakan panah untuk mengatur urutan di portofolio.</span>}>
       {filtered.map((item) => {
         const index = items.indexOf(item);
         const name = item.name || item.title;
@@ -171,7 +178,7 @@ export default function ContentManager({ group, initial, version }) {
               <button disabled={busy || index === 0} aria-label={`Naikkan ${name}`} title="Naikkan" onClick={() => save("up", item.id)}><ArrowUpIcon /></button>
               <button disabled={busy || index === items.length - 1} aria-label={`Turunkan ${name}`} title="Turunkan" onClick={() => save("down", item.id)}><ArrowDownIcon /></button>
               <button className={table.edit} disabled={busy} aria-label={`Edit ${name}`} title="Edit" onClick={() => edit(item)}><Pencil1Icon />Edit</button>
-              <button className={table.remove} disabled={busy} aria-label={`Hapus ${name}`} title="Hapus" onClick={() => save("delete", item.id)}><TrashIcon /></button>
+              <button className={table.remove} disabled={busy} aria-label={`Hapus ${name}`} title="Hapus" onClick={() => save("delete", item.id, name)}><TrashIcon /></button>
             </div></td>
           </tr>
         );

@@ -35,7 +35,10 @@ function Pages({ children, gallery, title, detail }) {
       <span aria-live="polite">{from + 1}–{to} dari {rows.length} entri</span>
       {pages > 1 && <nav aria-label="Halaman tabel">
         <button aria-label="Halaman sebelumnya" disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeftIcon /></button>
-        {current + 1} / {pages}
+        {Array.from({ length: pages }, (_, i) => i).filter(i => Math.abs(current - i) <= 1).map(i =>
+          <button key={i} aria-label={`Halaman ${i + 1}`} aria-current={current === i ? "page" : undefined}
+            onClick={() => setPage(i)}>{i + 1}</button>
+        )}
         <button aria-label="Halaman selanjutnya" disabled={current + 1 >= pages} onClick={() => setPage(current + 1)}><ChevronRightIcon /></button>
       </nav>}
     </div>

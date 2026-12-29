@@ -2,7 +2,9 @@ import { getTrash } from "@/lib/cms/trash";
 import Trash from "./Trash";
 import Guide from "./Guide";
 import Link from "next/link";
-import { ArrowTopRightIcon, ExitIcon, PlusIcon } from "@radix-ui/react-icons";
+import { ArrowTopRightIcon, PlusIcon, DashboardIcon, EnvelopeClosedIcon, PersonIcon, BackpackIcon,
+  LayersIcon, IdCardIcon, CheckCircledIcon, CodeIcon, FileTextIcon, ReaderIcon, MixerHorizontalIcon, TrashIcon,
+  QuestionMarkCircledIcon, LockClosedIcon, ChevronRightIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import { studioUser, loginStep, listAccounts } from "@/lib/blog/auth";
 import { getAllPosts } from "@/lib/blog/store";
 import { local, writable } from "@/lib/storage";
@@ -10,7 +12,7 @@ import { getCv } from "@/lib/cv/store";
 import { getMessages } from "@/lib/cms/inbox";
 import { getPortfolio } from "@/lib/cms/portfolio";
 import { groups } from "@/lib/cms/model.mjs";
-import { logout } from "./actions";
+import { ConfirmationProvider, SignOut } from "./Confirm";
 import CvEditor from "./CvEditor";
 import Login from "./Login";
 import Dashboard from "./Dashboard";
@@ -23,6 +25,18 @@ import styles from "./controls.module.css";
 import ui from "./studio.module.css";
 
 export const metadata = { title: "Studio | Nur Hadi Imamuddin", robots: { index: false, follow: false } };
+
+const icons = {
+  overview: DashboardIcon, messages: EnvelopeClosedIcon, profile: PersonIcon, education: BackpackIcon,
+  projects: LayersIcon, careers: IdCardIcon, certifications: CheckCircledIcon, technologies: CodeIcon,
+  cv: FileTextIcon, blog: ReaderIcon, blogSettings: MixerHorizontalIcon, trash: TrashIcon,
+  guide: QuestionMarkCircledIcon, security: LockClosedIcon,
+};
+
+function SectionIcon({ section }) {
+  const Icon = icons[section];
+  return <Icon aria-hidden />;
+}
 
 const navigation = [
   ["Ruang kerja", [
@@ -57,7 +71,7 @@ function Overview({ site, posts, messages, user }) {
           <p>Kelola portofolio, artikel, dan pesan Anda.</p>
         </div>
         <div className={styles.controls}>
-          <Link href={urlFor("profile")} className={styles.secondary}>Edit profil</Link>
+          <Link href={urlFor("profile")} className={styles.secondary}><Pencil1Icon aria-hidden />Edit profil</Link>
           <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> Tulis artikel</Link>
         </div>
       </section>
@@ -65,7 +79,9 @@ function Overview({ site, posts, messages, user }) {
       <div className={ui.stats}>
         {cards.map(([key, title, total]) => (
           <Link href={urlFor(key)} key={key} prefetch={false}>
-            <span>{title}<ArrowTopRightIcon aria-hidden /></span>
+            <span className={ui.metricIcon}><SectionIcon section={key} /></span>
+            <ArrowTopRightIcon aria-hidden />
+            <span>{title}</span>
             <strong>{total}</strong>
           </Link>
         ))}
@@ -173,30 +189,32 @@ export default async function Admin({ searchParams }) {
   }
   return (
     <div className={`${styles.shell} ${ui.studio}`} data-section={section} lang="id">
-      <aside className={ui.side}>
-        <Link className={ui.brand} prefetch={false} href="/studio"><span><b>Hadi</b> Studio</span>{local && <small>Lokal</small>}</Link>
-        <Link className={ui.mobileSite} prefetch={false} href="/" target="_blank" rel="noopener noreferrer">Lihat situs <ArrowTopRightIcon aria-hidden /></Link>
-        <StudioNav key={section} label={label}>
-          {navigation.map(([group, items]) => (
-            <div key={group}>
-              <p>{group}</p>
-              {items.map(([key, title]) => (
-                <Link key={key} href={urlFor(key)} prefetch={false} aria-current={section === key ? "page" : undefined}>
-                  {title}
-                </Link>
-              ))}
-            </div>
-          ))}
-        </StudioNav>
-        <form action={logout}><span title={user.email}>{user.email}</span><button type="submit"><ExitIcon aria-hidden />Keluar</button></form>
-      </aside>
-      <div className={ui.body}>
-        <header className={ui.top}>
-          <div><Link href="/studio" prefetch={false}>Studio</Link><span aria-hidden>/</span>{label}</div>
-          <Link href="/" prefetch={false} target="_blank" rel="noopener noreferrer">Lihat situs <ArrowTopRightIcon aria-hidden /></Link>
-        </header>
-        <main className={styles.main}>{content}</main>
-      </div>
+      <ConfirmationProvider>
+        <aside className={ui.side}>
+          <Link className={ui.brand} prefetch={false} href="/studio"><span className={ui.mark} aria-hidden>H</span>Hadi Studio</Link>
+          <Link className={ui.mobileSite} prefetch={false} href="/" target="_blank" rel="noopener noreferrer">Lihat situs <ArrowTopRightIcon aria-hidden /></Link>
+          <StudioNav key={section} label={label}>
+            {navigation.map(([group, items]) => (
+              <div key={group}>
+                <p>{group}</p>
+                {items.map(([key, title]) => (
+                  <Link key={key} href={urlFor(key)} prefetch={false} aria-current={section === key ? "page" : undefined}>
+                    <SectionIcon section={key} />{title}
+                  </Link>
+                ))}
+              </div>
+            ))}
+          </StudioNav>
+          <SignOut email={user.email} isOwner={user.isOwner} />
+        </aside>
+        <div className={ui.body}>
+          <header className={ui.top}>
+            <div><Link href="/studio" prefetch={false}>Studio</Link><ChevronRightIcon aria-hidden />{label}{local && <small>Lokal</small>}</div>
+            <Link href="/" prefetch={false} target="_blank" rel="noopener noreferrer">Lihat situs <ArrowTopRightIcon aria-hidden /></Link>
+          </header>
+          <main className={styles.main}>{content}</main>
+        </div>
+      </ConfirmationProvider>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { ChevronDownIcon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import ui from "./studio.module.css";
 
 export default function StudioNav({ label, children }) {
@@ -18,9 +18,10 @@ export default function StudioNav({ label, children }) {
     <>
       <button type="button" className={ui.toggle} aria-expanded={open} aria-controls="studio-navigation"
         onClick={() => setOpen(!open)}>
-        {label}<ChevronDownIcon aria-hidden />
+        <HamburgerMenuIcon aria-hidden />{label}<ChevronDownIcon aria-hidden />
       </button>
       <nav ref={menu} id="studio-navigation" aria-label="Menu CMS" data-open={open}
+        onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); menu.current.previousElementSibling.focus(); } }}
         onClick={(event) => { if (event.target.closest("a")) setOpen(false); }}>
         {children}
       </nav>

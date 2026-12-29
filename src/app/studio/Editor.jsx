@@ -1,8 +1,10 @@
 "use client";
 
+import { useConfirm } from "./Confirm";
 import Link from "next/link";
-import { useActionState, useEffect, useRef, useState } from "react";
-import { ArrowLeftIcon, EyeOpenIcon, Pencil1Icon } from "@radix-ui/react-icons";
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import { TrashIcon, ArrowLeftIcon, EyeOpenIcon, Pencil1Icon } from "@radix-ui/react-icons";
 import Article from "@/components/blog/Article";
 import { covers, slugify, validCover } from "@/lib/blog/posts.mjs";
 import { save } from "./actions";
@@ -15,8 +17,10 @@ const blank = {
 };
 
 export default function Editor({ post }) {
+  const confirm = useConfirm();
   const [fields, setFields] = useState(post || blank);
   const [preview, setPreview] = useState(false);
+  const router = useRouter();
   const [dirty, setDirty] = useState(false);
   const [uploads, setUploads] = useState(0);
   const uploading = uploads > 0;
@@ -89,11 +93,17 @@ export default function Editor({ post }) {
     return { alt: match[1], src: match[2], align: match[3] || "center", width: match[4] || "100", range: [start, start + line.length], line };
   }
 
-  function confirmAction(event) {
-    if (uploading || pending || !event.nativeEvent.submitter) return event.preventDefault();
-    const intent = event.nativeEvent.submitter?.value;
-    if (intent === "delete" && !window.confirm(`Hapus “${post.title}” ke Sampah selama 30 hari?`)) event.preventDefault();
-    if (intent === "draft" && isPublished && !window.confirm("Tarik artikel ini dari blog dan simpan sebagai draf?")) event.preventDefault();
+  async function confirmAction(event) {
+    const { submitter } = event.nativeEvent;
+    if (uploading || pending || !submitter) return event.preventDefault();
+    const removing = submitter.value === "delete";
+    if (!removing && !(submitter.value === "draft" && isPublished)) return;
+    event.preventDefault();
+    const data = new FormData(event.currentTarget, submitter);
+    const accepted = removing
+      ? await confirm("Hapus artikel?", `“${post.title}” bisa dipulihkan dari Sampah selama 30 hari.`, "Hapus", "delete")
+      : await confirm("Tarik artikel ke draf?", "Artikel ini akan disembunyikan dari blog sampai diterbitkan lagi.", "Tarik ke draf");
+    if (accepted) startTransition(() => action(data));
   }
 
   return (
@@ -102,8 +112,10 @@ export default function Editor({ post }) {
       <input type="hidden" name="id" value={post?.id || ""} />
       <input type="hidden" name="updatedAt" value={post?.updatedAt || ""} />
       <div className={styles.heading}>
-        <Link href="/studio?tab=blog" onClick={(event) => {
-          if (dirty && !window.confirm("Tinggalkan perubahan yang belum disimpan?")) event.preventDefault();
+        <Link href="/studio?tab=blog" onNavigate={async event => {
+          if (!dirty) return;
+          event.preventDefault();
+          if (await confirm("Tinggalkan editor?", "Perubahan yang belum disimpan akan hilang.", "Tinggalkan")) router.push("/studio?tab=blog");
         }}><ArrowLeftIcon aria-hidden /> Semua artikel</Link>
         <button type="button" className={styles.secondary} onClick={() => setPreview(!preview)}>
           {preview ? <><Pencil1Icon aria-hidden /> Lanjut menulis</> : <><EyeOpenIcon aria-hidden /> Pratinjau</>}
@@ -167,7 +179,7 @@ export default function Editor({ post }) {
             {pending ? "Memproses…" : isPublished ? "Perbarui" : "Terbitkan"}
           </button>
         </div>
-        {post && <button type="submit" name="intent" value="delete" className={styles.danger} disabled={pending || uploading}>Hapus artikel</button>}
+        {post && <button type="submit" name="intent" value="delete" className={styles.danger} disabled={pending || uploading}><TrashIcon />Hapus artikel</button>}
       </div>
     </form>
   );

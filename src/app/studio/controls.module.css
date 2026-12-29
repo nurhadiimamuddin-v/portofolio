@@ -1,5 +1,5 @@
 .shell { overflow-wrap: anywhere; }
-.shell a, .shell button {
+.shell :where(a,button) {
   display: inline-flex; align-items: center; justify-content: center; color: inherit; gap: 8px;
   min-height: 44px; text-decoration: none; font: inherit; cursor: pointer; background: none; border: none;
   transition: color .15s, background-color .15s, border-color .15s;
@@ -7,56 +7,58 @@
 }
 .shell :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 .shell button:disabled { cursor: default; opacity: .6; }
-.shell a:hover, .shell button:hover { color: var(--blue); }
-.shell svg { width: 18px; height: 18px; flex-shrink: 0; }
+.shell :where(a,button):hover { color: var(--blue); }
+.shell :where(svg) { width: 18px; height: 18px; flex-shrink: 0; }
 .heading, .filters, .actions, .controls, .actions > div, .filters > div, .covers {
   display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
 }
 .heading, .filters, .actions { justify-content: space-between; gap: 16px; }
 .main { min-width: 0; }
 .shell .primary, .shell .secondary, .filters button {
-  padding: 11px 20px; border-radius: 28px; border: 1px solid #c3cdda; font-weight: 570; font-size: 14px;
-  color: var(--blue); background: white; letter-spacing: -.02em;
+  padding: 10px 17px; border-radius: 9px; border: 1px solid #d9dade; font-weight: 500; font-size: 15px;
+  color: var(--ink); background: white; box-shadow: 0 1px 2px #12131b07;
 }
-.shell .primary { background: #1267ed; color: white; border-color: #1267ed; }
-.shell .primary:hover { background: #0849b3; color: white; }
+.shell .primary { background: var(--blue); color: white; border-color: var(--blue); }
+.shell .primary:hover { background: var(--color-blue-dark); color: white; }
 .shell .secondary:hover, .filters button:hover { border-color: var(--blue); background: var(--soft); color: var(--blue); }
-.filters button[aria-pressed=true] { color: #053d8d; background: #d2e5ff; border-color: #d2e5ff; }
-.shell input:not([type=hidden]), .shell textarea {
-  width: 100%; padding: 12px 14px; font: inherit; font-size: 16px; font-weight: 400; letter-spacing: -.015em;
-  color: var(--ink); background: white; border: 1px solid #c1cad9; border-radius: 12px; min-height: 50px;
+.filters button[aria-pressed=true] { color: var(--color-blue-dark); background: var(--accent-soft); border-color: transparent; }
+.shell input:not([type=hidden]), .shell textarea, .shell select {
+  width: 100%; padding: 11px 14px; font: inherit; font-size: 16px; font-weight: 400; line-height: 1.5;
+  color: var(--ink); background: white; border: 1px solid #d4d5db; border-radius: 9px; min-height: 48px;
   transition: border-color .18s;
 }
 .shell input::placeholder, .shell textarea::placeholder { color: #74787e; }
 .shell input:not([type=file]):focus, .shell textarea:focus, .shell select:focus {
-  outline: 2px solid var(--blue); outline-offset: -2px; border-color: var(--blue);
+  outline: 3px solid var(--accent-soft); outline-offset: 0; border-color: var(--blue);
 }
 .shell textarea { resize: vertical; display: block; }
-.shell label, .fields > div { font-size: 14px; font-weight: 540; display: block; }
+.shell label, .fields > div { font-size: 15px; font-weight: 500; display: block; }
 .shell label input, .shell label textarea { display: block; margin-top: 8px; }
 .shell label small { display: block; }
-.shell label small, .hint { color: var(--muted); margin-top: 9px; font-size: 14px; font-weight: 400; }
+.shell label small, .hint { color: var(--muted); margin-top: 7px; font-size: 15px; font-weight: 400; }
 .error, .success { font-size: 14px; padding: 13px 16px; border-radius: 8px; font-weight: 500; }
-.error { background: #ffe7e4; color: #a51a24; width: 100%; border: 1px solid #f6cdce; }
-.success { background: #d7f8e3; color: #106443; margin-top: 20px; border: 1px solid #b9ebd5; }
+.error { background: #fff2f1; color: var(--red); width: 100%; border: 1px solid #f6cdce; }
+.success { background: #eaf8ef; color: var(--green); margin-top: 20px; border: 1px solid #b9ebd5; }
 .filters { margin: 28px 0 20px; }
 .filters input[type=search] { max-width: 275px; }
 .controls { justify-content: flex-end; }
+.main > .heading { margin-bottom: 24px; }
+.main > .heading .controls { justify-content: flex-start; }
 .editor .heading { margin-bottom: 16px; font-size: 14px; }
-.columns { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(310px, 1fr); gap: clamp(24px,3vw,48px);
-  align-items: start; padding-top: 30px; margin-top: 28px; border-top: var(--rule); }
+.columns { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(312px, 1fr); gap: 24px;
+  align-items: start; margin-top: 26px; }
 .fields, .editor article {
   background: white; min-width: 0;
 }
-.fields { display: flex; flex-direction: column; gap: 22px; }
-.fields + .fields { background: #f0f5ff; padding: clamp(18px, 1.6vw, 26px); border-radius: 22px; }
+.fields { display: flex; flex-direction: column; gap: 22px; padding: var(--pad); border: var(--rule); border-radius: 14px; }
+.fields + .fields { padding-inline: 20px; }
 .editor article { padding-top: 24px; border-top: var(--rule); }
 .fields > div { min-width: 0; }
-.editor .fields input[name=title] { font-weight: 530; font-size: 20px; letter-spacing: -.03em; }
+.editor .fields input[name=title] { font-weight: 500; font-size: 19px; }
 .editor .fields > div > .hint { font-size: 13px; }
 .editor .fields :is(select, button) { max-width: 100%; }
 .editor .fields input[type=color] { padding: 4px; width: 64px; cursor: pointer; }
-.shell .body { border-radius: 0 0 14px 14px; line-height: 1.75; margin-top: -1px; scroll-margin-bottom: 145px; }
+.shell .body { border-radius: 0 0 9px 9px; line-height: 1.75; margin-top: -1px; scroll-margin-bottom: 145px; }
 .shell .body:focus { position: relative; }
 .covers { flex-wrap: nowrap; gap: 12px; margin: 12px 0 20px; }
 .shell .covers button { flex: 1; min-width: 0; min-height: 0; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; }
@@ -65,7 +67,7 @@
 .actions { margin-top: 26px; border-top: var(--rule); padding: 16px 0; background: white; position: sticky; bottom: 0; z-index: 2; }
 .editor .fields > h2 { font-size: 18px; }
 .actions > div { margin-left: auto; order: 1; }
-.actions .danger { color: var(--red); font-size: 14px; }
+.shell .danger { color: var(--red); font-size: 14px; }
 .actions .danger:hover { text-decoration: underline; }
 .editor article a { display: inline; color: var(--blue); text-decoration: underline; }
 @media(max-width: 1060px) {
@@ -78,8 +80,9 @@
   .actions > div { margin: 0; order: 0; }
 }
 @media(max-width: 540px) {
+  .fields { padding: 16px; }
   .filters > div:last-child { width: 100%; }
-  .filters button, .shell .secondary, .shell .primary { padding-inline: 14px; font-size: 13px; }
+  .filters button, .shell .secondary, .shell .primary { padding-inline: 13px; font-size: 14px; }
   .editor .heading { gap: 8px; }
   .actions > div { width: 100%; }
   .actions > div button { flex: 1; }

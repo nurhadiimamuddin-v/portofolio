@@ -1,9 +1,9 @@
 .dialog {
   margin: auto; width: min(640px, 94vw); max-width: 94vw; max-height: 94dvh; overflow-y: auto;
   padding: clamp(16px, 3vw, 28px); color: var(--ink); background: white; border: none;
-  border-radius: 22px; overscroll-behavior: contain;
+  border-radius: 16px; overscroll-behavior: contain;
 }
-.dialog::backdrop { background: #23395355; }
+.dialog::backdrop { background: rgb(20 22 29 / 42%); }
 .dialog p { font-weight: 400; color: var(--muted); margin: 6px 0 16px; }
 .row, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
 .row button { width: 44px; }

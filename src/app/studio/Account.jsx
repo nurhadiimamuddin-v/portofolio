@@ -1,21 +1,23 @@
 "use client";
 
+import { useConfirm } from "./Confirm";
 import { useState, useTransition } from "react";
-import { TrashIcon, ArrowTopRightIcon, ChevronDownIcon } from "@radix-ui/react-icons";
+import { EnvelopeClosedIcon, TrashIcon, ArrowTopRightIcon, ChevronDownIcon } from "@radix-ui/react-icons";
 import { updateAccess, manageMessage } from "./manage";
 import admin from "./controls.module.css";
 import styles from "./studio.module.css";
 import { Search } from "./Records";
 
 export function Security({ user, initial }) {
+  const confirm = useConfirm();
   const [accounts, setAccounts] = useState(initial);
   const [enrollment, setEnrollment] = useState(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [pending, start] = useTransition();
 
-  function update(intent, email) {
-    if (pending || (intent === "remove" && !window.confirm(`Cabut akses ${email} dan akhiri semua sesinya?`))) return;
+  async function update(intent, email) {
+    if (pending || (intent === "remove" && !await confirm("Cabut akses akun?", `Semua sesi ${email} akan berakhir. Akun ini tidak dapat masuk lagi.`, "Cabut akses", "delete"))) return;
     setError("");
     setNotice("");
     start(async () => {
@@ -70,6 +72,7 @@ export function Security({ user, initial }) {
 }
 
 export function Inbox({ messages }) {
+  const confirm = useConfirm();
   const [open, setOpen] = useState(null);
   const [unread, setUnread] = useState(false);
   const [query, setQuery] = useState("");
@@ -78,8 +81,8 @@ export function Inbox({ messages }) {
   const [notice, setNotice] = useState("");
   const visible = messages.filter((row) => (!unread || !row.read || open === row.id) &&
     [row.name, row.email, row.message].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  function update(id, intent) {
-    if (intent === "delete" && !window.confirm("Hapus pesan ini ke Sampah selama 30 hari?")) return;
+  async function update(id, intent) {
+    if (intent === "delete" && !await confirm("Hapus pesan?", "Anda masih bisa memulihkan pesan ini dari Sampah selama 30 hari.", "Hapus", "delete")) return;
     setError("");
     setNotice("");
     start(async () => {
@@ -105,7 +108,7 @@ export function Inbox({ messages }) {
       </div>
       {error && <p role="alert" className={admin.error}>{error}</p>}
       {notice && <p role="status" className={admin.success}>{notice}</p>}
-      {visible.length === 0 && <div className={styles.emptyPanel}><strong>{messages.length ? "Tidak ada hasil" : "Belum ada pesan"}</strong>
+      {visible.length === 0 && <div className={styles.emptyPanel}><EnvelopeClosedIcon aria-hidden /><strong>{messages.length ? "Tidak ada hasil" : "Belum ada pesan"}</strong>
         <p>{messages.length ? "Coba kata kunci atau filter lain." : "Pesan dari formulir kontak akan muncul di sini."}</p></div>}
       {visible.map((row) => (
         <article className={styles.message} key={row.id}>
@@ -113,6 +116,7 @@ export function Inbox({ messages }) {
             setOpen(open === row.id ? null : row.id);
             if (!row.read) update(row.id, "read");
           }}>
+            <span className={styles.initial} aria-hidden>{row.name[0]?.toUpperCase()}</span>
             <div className={styles.sender}><strong>{row.name}</strong> {!row.read && <span>Baru</span>}<small>{row.email}</small></div>
             <time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })} WIB</time>
             <ChevronDownIcon aria-hidden />

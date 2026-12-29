@@ -3,7 +3,7 @@
 import Script from "next/script";
 import StudioGlobe from "./StudioGlobe";
 import { useActionState, useEffect, useRef, useState, useTransition } from "react";
-import { googleLogin, logout, verifyOtp } from "./actions";
+import { googleLogin, verifyOtp } from "./actions";
 import styles from "./login.module.css";
 
 const emptyDigits = Array(6).fill("");
@@ -54,21 +54,40 @@ function OtpStep({ siteKey, notice }) {
   useEffect(() => {
     if (!siteKey || !ready) return;
     const turnstile = window.turnstile;
+    const node = container.current;
     const clear = () => setToken("");
-    const failed = () => {
+    const failed = errorCode => {
       clear();
-      setProblem("Cloudflare belum dapat memverifikasi perangkat ini.");
+      setProblem(String(errorCode) === "110200"
+        ? "Domain ini belum terdaftar di Cloudflare Turnstile."
+        : "Cloudflare belum dapat memverifikasi perangkat ini.");
+      return true;
     };
-    try {
-      widget.current = turnstile.render(container.current, {
-        sitekey: siteKey, action: "studio_otp", theme: "light",
-        size: container.current.clientWidth < 300 ? "compact" : "flexible",
-        "response-field": false,
-        callback(value) { setToken(value); setProblem(""); },
-        "expired-callback": clear, "error-callback": failed, "timeout-callback": failed,
-      });
-    } catch { failed(); }
+    // Flexible Turnstile widgets need 300px. Only remount when crossing that limit.
+    let size;
+    function render() {
+      const nextSize = node.clientWidth < 300 ? "compact" : "flexible";
+      if (size === nextSize) return;
+      if (widget.current != null) {
+        turnstile.remove(widget.current);
+        widget.current = null;
+        clear();
+      }
+      size = nextSize;
+      try {
+        widget.current = turnstile.render(node, {
+          sitekey: siteKey, action: "studio_otp", theme: "light", language: "id",
+          appearance: "always", size, "response-field": false,
+          callback(value) { setToken(value); setProblem(""); },
+          "expired-callback": clear, "error-callback": failed, "timeout-callback": failed,
+        });
+      } catch { failed(); }
+    }
+    render();
+    const observer = new ResizeObserver(render);
+    observer.observe(node);
     return () => {
+      observer.disconnect();
       if (widget.current != null) turnstile.remove(widget.current);
       widget.current = null;
     };
@@ -114,8 +133,8 @@ function OtpStep({ siteKey, notice }) {
       <input type="hidden" name="otp" value={code} />
       {siteKey && <>
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-          onReady={() => setReady(true)} onError={() => setProblem("Cloudflare tidak dapat dimuat.")} />
-        <div className={styles.challenge} ref={container} />
+          onReady={() => setReady(true)} onError={() => setProblem("Cloudflare tidak dapat dimuat. Periksa koneksi Anda.")} />
+        <div className={styles.challenge} role="group" aria-label="Verifikasi Cloudflare Turnstile" ref={container} />
         <input type="hidden" name="turnstile" value={token} />
       </>}
       {message && <p className={styles.error} role="alert">{message} {problem && <a href="/studio">Muat ulang</a>}</p>}
@@ -150,23 +169,26 @@ function GoogleStep({ googleId, nonce, expires }) {
         callback: ({ credential }) => {
           if (active && credential) start(async () => {
             try { setError(await googleLogin(credential)); }
-            catch { setError("Google belum dapat dihubungi. Mulai ulang verifikasi."); }
+            catch { setError("Google belum dapat dihubungi. Coba lagi."); }
           });
         },
       });
-      // GIS takes a fixed pixel width. Keep its iframe inside the form after rotation or resize.
+      // Scale the entire official button uniformly within the responsive form.
+      const frame = node.parentElement;
       let lastWidth;
       const render = () => {
-        const width = Math.min(336, node.clientWidth);
-        if (!active || !width || width === lastWidth) return;
-        lastWidth = width;
+        const available = frame.clientWidth;
+        if (!active || !available || available === lastWidth) return;
+        lastWidth = available;
+        const width = Math.min(320, available);
+        node.style.zoom = String(available / width);
         node.replaceChildren();
-        google.renderButton(node, { type: "standard", theme: "outline", size: "medium", shape: "pill",
-          text: "signin_with", locale: "id", width });
+        google.renderButton(node, { type: "standard", theme: "outline", size: "large", shape: "pill",
+          text: "signin_with", logo_alignment: "center", locale: "id", width });
       };
       render();
       observer = new ResizeObserver(render);
-      observer.observe(node);
+      observer.observe(frame);
     } catch { setError("Tombol Google tidak dapat dimuat. Coba muat ulang."); }
     return () => { active = false; observer?.disconnect(); node.replaceChildren(); };
   }, [googleId, nonce, ready, expired]);
@@ -178,9 +200,8 @@ function GoogleStep({ googleId, nonce, expires }) {
       <div ref={slot} hidden={expired || pending} />
       {(!ready || pending) && !error && <p role="status">{pending ? "Memeriksa akun…" : "Memuat Google…"}</p>}
       {(expired || error) && <p role="alert" className={styles.error}>
-        {expired ? "Waktu verifikasi habis. Masukkan kode baru." : error}
+        {expired ? "Waktu verifikasi habis." : error} <a href="/studio">Muat ulang</a>
       </p>}
-      <form action={logout}><button disabled={pending} type="submit">Mulai ulang verifikasi</button></form>
     </div>
   );
 }
@@ -193,26 +214,26 @@ export default function Login({ step, reason }) {
     <main className={styles.login} lang="id">
       <section aria-labelledby="login-title">
         <img className={styles.logo} alt={google ? "Google" : "Google Authenticator"}
-          src={google ? "/studio/google.png" : "/studio/authenticator.png"} width={google ? 56 : 74}
-          height={google ? 56 : 74} />
+          src={google ? "/studio/google.svg" : "/studio/authenticator.png"} width={google ? 105 : 144}
+          height={google ? 105 : 144} />
         <h1 id="login-title">{google ? "Masuk ke Hadi Studio" : "Verifikasi akun Anda"}</h1>
         <p className={styles.intro} id="login-intro">
-          {google ? "Pilih akun Google yang terdaftar di Studio."
+          {google ? "Masuk dengan akun Google yang terdaftar untuk mengelola portofolio Anda."
             : "Masukkan enam digit dari Google Authenticator untuk masuk ke Hadi Studio."}
         </p>
         {google ? <GoogleStep {...step} /> : <OtpStep siteKey={step.siteKey} notice={notice} />}
         <div className={styles.note}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none">
-            <circle cx="12" cy="12" r="12" fill="#1a73e8" />
+            <circle cx="12" cy="12" r="12" fill="currentColor" />
             <path d="M12 11v6" stroke="white" strokeWidth="2.25" strokeLinecap="round" />
             <circle cx="12" cy="7" r="1.35" fill="white" />
           </svg>
           {step.unavailable ? <div role="alert">
             <strong>Login belum tersedia</strong>
-            <p>Periksa pengaturan Google dan Cloudflare di STUDIO-LOGIN.md.</p>
+            <p>Periksa pengaturan Google dan Cloudflare untuk alamat situs ini.</p>
           </div> : google ? <div>
-            <strong>Gunakan perangkat pribadi</strong>
-            <p>Gunakan akun yang sesuai dengan kode tadi. Waktu masuk Anda lima menit.</p>
+            <strong>Gunakan akun Google yang sesuai dengan kode Anda</strong>
+            <p>Masuk dari perangkat pribadi. Anda punya waktu lima menit setelah kode diterima.</p>
           </div> : <div>
             <strong>Kode berubah setiap 30 detik</strong>
             <p>Setelah verifikasi Cloudflare selesai, kode akan diperiksa secara otomatis.</p>

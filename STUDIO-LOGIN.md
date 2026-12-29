@@ -79,7 +79,7 @@ Pertahankan `CMS_SESSION_SECRET` acak minimal 32 karakter dan `CMS_TOTP_SECRET` 
 3. Tombol Google baru muncul setelah kedua pemeriksaan berhasil. Selesaikan pemilihan akun dalam lima menit. Gunakan **nurhadiimamuddin@gmail.com** untuk login pertama.
 4. Pastikan Ringkasan tampil. Buka **Keamanan** untuk memeriksa akun pemilik. Uji **Keluar** dan muat ulang halaman untuk memastikan sesi sudah berakhir.
 
-Jika tombol Google tidak muncul, periksa pesan di bawah enam kotak. Setelah sebuah OTP diterima, tunggu kode berikutnya jika Anda memilih **Mulai ulang verifikasi**. Kode sebelumnya sudah terpakai.
+Jika tombol Google tidak muncul, periksa pesan di bawah enam kotak. Jika waktu masuk habis, muat ulang halaman dan masukkan kode terbaru. Kode yang sudah diterima tidak dapat dipakai kembali.
 
 ## 5. Aktifkan di Vercel
 

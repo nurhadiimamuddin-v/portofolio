@@ -1,6 +1,8 @@
 "use client";
 
+import { useConfirm } from "./Confirm";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { ArrowLeftIcon, ArrowUpIcon, ArrowDownIcon, PlusIcon, TrashIcon, EyeOpenIcon } from "@radix-ui/react-icons";
 import PdfViewer from "@/components/cv/PdfViewer";
@@ -21,6 +23,7 @@ function Field({ label, value, onChange, rows, max, required, name }) {
 }
 
 function Position({ label, list, index, onChange }) {
+  const confirm = useConfirm();
   function move(to) {
     const items = [...list];
     [items[to], items[index]] = [items[index], items[to]];
@@ -31,8 +34,8 @@ function Position({ label, list, index, onChange }) {
       <strong>{label} {index + 1}</strong>
       <button type="button" aria-label={`Naikkan ${label} ${index + 1}`} disabled={!index} onClick={() => move(index - 1)}><ArrowUpIcon /></button>
       <button type="button" aria-label={`Turunkan ${label} ${index + 1}`} disabled={index === list.length - 1} onClick={() => move(index + 1)}><ArrowDownIcon /></button>
-      <button type="button" aria-label={`Hapus ${label} ${index + 1}`} onClick={() => {
-        if (window.confirm(`Hapus ${label.toLowerCase()} ini dari editor?`)) onChange(list.filter((_, i) => i !== index));
+      <button type="button" aria-label={`Hapus ${label} ${index + 1}`} onClick={async () => {
+        if (await confirm(`Hapus ${label.toLowerCase()} ${index + 1}?`, "Perubahan ini akan terlihat di CV publik setelah diterbitkan.", "Hapus", "delete")) onChange(list.filter((_, i) => i !== index));
       }}><TrashIcon /></button>
     </div>
   );
@@ -43,8 +46,10 @@ function replace(list, index, patch) {
 }
 
 export default function CvEditor({ initial, revision, local }) {
+  const confirm = useConfirm();
   const [cv, setCv] = useState(initial);
   const [version, setVersion] = useState(revision);
+  const router = useRouter();
   const [dirty, setDirty] = useState(false);
   const [preview, setPreview] = useState("");
   const [message, setMessage] = useState(null);
@@ -64,8 +69,8 @@ export default function CvEditor({ initial, revision, local }) {
     setMessage(null);
   }
 
-  function submit(intent) {
-    if (intent === "publish" && !window.confirm("Terbitkan CV ini? Semua data di dalamnya akan terlihat oleh publik.")) return;
+  async function submit(intent) {
+    if (intent === "publish" && !await confirm("Terbitkan CV?", "Semua data di dalamnya akan terlihat oleh publik.", "Terbitkan")) return;
     setMessage(null);
     start(async () => {
       try {
@@ -88,8 +93,10 @@ export default function CvEditor({ initial, revision, local }) {
   return (
     <div className={styles.editor} ref={heading}>
       <div className={admin.heading}>
-        <Link href="/studio" onClick={(event) => {
-          if (dirty && !window.confirm("Tinggalkan perubahan yang belum disimpan?")) event.preventDefault();
+        <Link href="/studio" onNavigate={async event => {
+          if (!dirty) return;
+          event.preventDefault();
+          if (await confirm("Tinggalkan editor?", "Perubahan yang belum disimpan akan hilang.", "Tinggalkan")) router.push("/studio");
         }}><ArrowLeftIcon aria-hidden /> Kembali ke ringkasan</Link>
         <Link className={admin.secondary} href="/cv" target="_blank" rel="noopener noreferrer">Lihat CV publik</Link>
       </div>
@@ -105,8 +112,8 @@ export default function CvEditor({ initial, revision, local }) {
           <section className={styles.identity}>
           <div className={admin.heading}>
             <h2>Identitas</h2>
-            <button type="button" className={admin.secondary} onClick={() => {
-              if (window.confirm("Kosongkan editor untuk membuat CV baru? Versi publik tetap tersedia hingga Anda menerbitkan perubahan.")) update(emptyCv);
+            <button type="button" className={admin.secondary} onClick={async () => {
+              if (await confirm("Kosongkan editor CV?", "Versi publik tetap tersedia hingga Anda menerbitkan perubahan.", "Kosongkan", "delete")) update(emptyCv);
             }}><PlusIcon aria-hidden /> Buat CV baru</button>
           </div>
           <div className={styles.pair}>
