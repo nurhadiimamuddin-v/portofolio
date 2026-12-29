@@ -158,10 +158,10 @@ export default function ContentManager({ group, initial, version }) {
         </button>
       </div>
       {message}{failure}
-      <Records title={config.label} detail={group === "technologies" ? "Row" : "Period"}
-        empty={!filtered.length && "No matching entries."}
+      <Records title={config.entry} detail={group === "technologies" ? "Row" : "Period"}
+        empty={!filtered.length && (query.trim() ? "No matching entries. Try a different search." : "No entries yet.")}
         query={query} onSearch={setQuery} searchLabel={`Search ${config.label.toLowerCase()}`}
-        toolbar={<span>Use the arrows to reorder your portfolio.</span>}>
+        toolbar={<span>Use the arrows to reorder entries.</span>}>
       {filtered.map((item) => {
         const index = items.indexOf(item);
         const name = item.name || item.title;

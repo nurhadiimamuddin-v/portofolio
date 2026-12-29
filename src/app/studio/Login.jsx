@@ -168,8 +168,11 @@ function GoogleStep({ path, googleId, nonce, expires }) {
         client_id: googleId, nonce, auto_select: false, ux_mode: "popup",
         callback: ({ credential }) => {
           if (active && credential) start(async () => {
-            try { setError(await googleLogin(path, credential)); }
-            catch { setError("Could not reach Google. Try again."); }
+            try {
+              const result = await googleLogin(path, credential);
+              if (result.error) setError(result.error);
+              else window.location.replace(result.location);
+            } catch { setError("Could not reach Google. Try again."); }
           });
         },
       });

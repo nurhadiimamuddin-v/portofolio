@@ -29,7 +29,7 @@ export default function Dashboard({ posts, saved }) {
         </div>
       </div>
       {Object.hasOwn(messages, saved) && <p className={styles.success} role="status">{messages[saved]}</p>}
-      <Records title="Article title" detail="Status" empty={!visible.length && "No matching articles."}
+      <Records title="Article title" detail="Status" empty={!visible.length && (posts.length ? "No matching articles. Try a different search or filter." : "No articles yet.")}
         query={query} onSearch={setQuery} searchLabel="Search article titles" filter={filter} toolbar={
         <div className={table.filters} role="group" aria-label="Filter by status">
           {Object.entries(labels).map(([key, label]) => (

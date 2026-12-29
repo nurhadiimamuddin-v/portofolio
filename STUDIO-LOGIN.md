@@ -2,7 +2,7 @@
 
 Buka Studio di [komputer lokal](http://localhost:3000/studio) atau [situs publik](https://www.nurhadiimamuddin.my.id/studio) setelah konfigurasi selesai. Saat belum masuk, `/studio` mengarahkan ke `/studio/{code}` dengan 250 karakter acak dan cookie HttpOnly yang berlaku 10 menit. Gunakan tab yang sama. Membuka `/studio` lagi akan memulai verifikasi baru. URL saja tidak memberikan akses. Isi enam kotak dengan kode Google Authenticator. Studio memeriksa kode otomatis setelah Cloudflare Turnstile selesai. Selanjutnya, pilih **Sign in with Google**. Gunakan akun yang dipasangkan dengan OTP tadi.
 
-Hanya **nurhadiimamuddin@gmail.com** yang mendapat akses awal sebagai pemilik. Tidak ada pendaftaran publik. Pemilik dapat menambah dan mencabut akses melalui **Keamanan**. Akun tambahan bisa mengubah konten dan CV, mengunggah media, membaca pesan, serta mengelola Sampah. Tambahkan hanya orang yang Anda percayai.
+Hanya **nurhadiimamuddin@gmail.com** yang mendapat akses awal sebagai pemilik. Tidak ada pendaftaran publik. Pemilik dapat menambah dan mencabut akses melalui **Security**. Akun tambahan bisa mengubah konten dan CV, mengunggah media, membaca pesan, serta mengelola Sampah. Tambahkan hanya orang yang Anda percayai.
 
 ### Kunci yang perlu disiapkan
 
@@ -77,7 +77,7 @@ Pertahankan `CMS_SESSION_SECRET` acak minimal 32 karakter dan `CMS_TOTP_SECRET` 
 1. Hentikan server lama dengan Ctrl+C jika masih berjalan. Jalankan `npm run dev` dan buka [http://localhost:3000/studio](http://localhost:3000/studio). Gunakan hostname dan port yang sama di browser, Google dan konfigurasi aplikasi.
 2. Ketik enam digit dari Google Authenticator atau tempel seluruh kode di salah satu kotak. Selesaikan verifikasi Cloudflare bila diminta. Saat keduanya lengkap, Studio memeriksa kode secara otomatis.
 3. Tombol Google baru muncul setelah kedua pemeriksaan berhasil. Selesaikan pemilihan akun dalam lima menit. Gunakan **nurhadiimamuddin@gmail.com** untuk login pertama.
-4. Pastikan Ringkasan tampil. Buka **Keamanan** untuk memeriksa akun pemilik. Uji **Keluar** dan muat ulang halaman untuk memastikan sesi sudah berakhir.
+4. Pastikan Overview tampil. Buka **Security** untuk memeriksa akun pemilik. Uji **Sign out** dan muat ulang halaman untuk memastikan sesi sudah berakhir.
 
 Jika tombol Google tidak muncul, periksa pesan di bawah enam kotak. Jika waktu masuk habis, muat ulang halaman dan masukkan kode terbaru. Kode yang sudah diterima tidak dapat dipakai kembali.
 
@@ -111,10 +111,10 @@ Sesi lama tidak berlaku. Kode baru mengabaikan `CMS_PASSWORD`, `credentials.json
 ## 6. Menambah dan mencabut akun
 
 1. Masuk sebagai pemilik. Pilih **Security → Google email address**. Di ponsel, ketuk nama bagian di bawah Hadverse untuk membuka menu.
-2. Isi alamat akun Google yang ingin diberi akses, lalu pilih **Tambah akun**. Jika Google masih membatasi pengguna uji, periksa **Audience** di Google Auth Platform.
-3. Minta pengelola memindai QR yang muncul dengan Google Authenticator pada perangkatnya sendiri. Pastikan hanya orang tersebut yang melihatnya. Pilih **Tutup kode QR** setelah selesai. Studio tidak mengirim email undangan otomatis.
+2. Isi alamat akun Google yang ingin diberi akses, lalu pilih **Add account**. Jika Google masih membatasi pengguna uji, periksa **Audience** di Google Auth Platform.
+3. Minta pengelola memindai QR yang muncul dengan Google Authenticator pada perangkatnya sendiri. Pastikan hanya orang tersebut yang melihatnya. Pilih **Close QR code** setelah selesai. Studio tidak mengirim email undangan otomatis.
 4. Pengelola membuka `/studio`, menggunakan kode OTP pribadinya, lalu masuk dengan email yang didaftarkan. Setiap orang memiliki QR terpisah. Sesi aktif selama delapan jam.
-5. Untuk mengakhiri semua sesi pengelola, pilih **Cabut akses** dan konfirmasi. Jika QR terlewat atau ponsel pengelola hilang, cabut lalu tambahkan kembali akun tersebut untuk menerbitkan QR baru. Akun pemilik tidak bisa dicabut dari Studio.
+5. Untuk mengakhiri semua sesi pengelola, pilih **Revoke access** dan konfirmasi. Jika QR terlewat atau ponsel pengelola hilang, cabut lalu tambahkan kembali akun tersebut untuk menerbitkan QR baru. Akun pemilik tidak bisa dicabut dari Studio.
 
 ## 7. Mengganti kunci yang terekspos
 
@@ -127,7 +127,8 @@ Jika sebuah rahasia muncul di tangkapan layar, chat, atau tempat publik, segera 
 
 | Gejala | Tindakan |
 | --- | --- |
-| Login belum tersedia | Periksa origin, pasangan kunci Cloudflare, Client ID, kunci sesi, dan kunci OTP. Di Vercel periksa Blob privat. Mulai ulang server atau deploy ulang. |
+| Sign-in unavailable | Periksa origin, pasangan kunci Cloudflare, Client ID, kunci sesi, dan kunci OTP. Di Vercel periksa Blob privat. Mulai ulang server atau deploy ulang. |
+| This sign-in link is no longer active | Aktifkan cookie dan buka ulang `/studio` dari browser yang sama. Gunakan tautan terbaru. |
 | Formulir masih menunggu | Lengkapi enam digit dan tunggu Cloudflare. Jika widget kosong, periksa host, izin skrip, jaringan dan pemblokir konten. |
 | Kode ditolak | Aktifkan waktu otomatis, periksa entri lingkungan yang dipilih dan tunggu kode berikutnya. Kode berubah tiap 30 detik. Lima kegagalan berturut-turut dari sumber yang sama dapat memicu jeda lima menit. |
 | Google menampilkan origin_mismatch | Cocokkan protokol, subdomain www, hostname dan port dengan Authorized JavaScript origins dan STUDIO_ORIGIN. Pastikan popup diizinkan. |

@@ -3,8 +3,8 @@
 .form, .content, .entry, .pair { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .form { margin-top: 28px; padding: 0; border: 0; gap: 14px; }
 .section { background: white; border: var(--rule); border-radius: 12px; padding-inline: var(--pad); }
-.identity { border: var(--rule); border-radius: 14px; }
-.identity { padding: var(--pad); display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.identity { border: var(--rule); border-radius: 14px; box-shadow: var(--panel-shadow); padding: var(--pad); display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.identity > div:first-child { padding-bottom: 14px; border-bottom: var(--rule); }
 .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form h2 { font-size: 22px; letter-spacing: -.02em; font-weight: 700; }
 .form > h2 { margin-top: 24px; }
@@ -17,7 +17,8 @@
 .content label small { display: block; }
 .position { flex-wrap: wrap; }
 .content { padding-bottom: 24px; }
-.entry { padding: clamp(12px,1.8vw,24px); border-radius: 10px; background: var(--soft); }
+.entry { padding: clamp(12px,1.8vw,24px); border-radius: 10px; border: var(--rule); background: var(--soft); }
+.editor .entry :is(input:not([type=hidden]),textarea) { background: white; }
 .position { display: flex; align-items: center; gap: 5px; }
 .position strong { margin-right: auto; font-size: 14px; font-weight: 500; }
 .position button { min-width: 44px; border-radius: 7px; }

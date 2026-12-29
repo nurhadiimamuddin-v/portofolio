@@ -13,9 +13,7 @@ export function Search({ label, query, onChange }) {
   );
 }
 
-const pageSize = 9;
-
-function Pages({ children, gallery, title, detail }) {
+function Pages({ children, gallery, title, detail, pageSize, onPageSize }) {
   const [page, setPage] = useState(0);
   const rows = Children.toArray(children);
   const pages = Math.ceil(rows.length / pageSize);
@@ -32,7 +30,14 @@ function Pages({ children, gallery, title, detail }) {
       <tbody>{rows.slice(from, to)}</tbody>
     </table>
     <div className={table.pages}>
-      <span aria-live="polite">{from + 1}–{to} of {rows.length} {rows.length === 1 ? "entry" : "entries"}</span>
+      <div className={table.summary}>
+        <span aria-live="polite">{from + 1}–{to} of {rows.length} {rows.length === 1 ? "entry" : "entries"}</span>
+        {rows.length > 9 && <label>Rows per page
+          <select value={pageSize} onChange={event => onPageSize(Number(event.target.value))}>
+            {[9, 18, 36].map(size => <option key={size} value={size}>{size}</option>)}
+          </select>
+        </label>}
+      </div>
       {pages > 1 && <nav aria-label="Table pages">
         <button aria-label="Previous page" disabled={!current} onClick={() => setPage(current - 1)}><ChevronLeftIcon /></button>
         {Array.from({ length: pages }, (_, i) => i).filter(i => Math.abs(current - i) <= 1).map(i =>
@@ -47,6 +52,7 @@ function Pages({ children, gallery, title, detail }) {
 
 export function Records({ children, toolbar, title, detail, empty, query, onSearch, searchLabel, filter }) {
   const [gallery, setGallery] = useState(false);
+  const [pageSize, setPageSize] = useState(9);
   return (
     <div className={table.container}>
       <div className={table.toolbar}>
@@ -60,7 +66,8 @@ export function Records({ children, toolbar, title, detail, empty, query, onSear
         </div>
       </div>
       {empty ? <div className={table.empty}><MagnifyingGlassIcon aria-hidden /><p>{empty}</p></div> : (
-        <Pages key={JSON.stringify([query, filter])} title={title} detail={detail} gallery={gallery}>{children}</Pages>
+        <Pages key={JSON.stringify([query, filter, pageSize])} title={title} detail={detail} gallery={gallery}
+          pageSize={pageSize} onPageSize={setPageSize}>{children}</Pages>
       )}
     </div>
   );

@@ -24,15 +24,19 @@
 .filters button[aria-pressed=true] { color: var(--color-blue-dark); background: var(--accent-soft); border-color: transparent; }
 .shell input:not([type=hidden]), .shell textarea, .shell select {
   width: 100%; padding: 11px 14px; font: inherit; font-size: 16px; font-weight: 400; line-height: 1.5;
-  color: var(--ink); background: white; border: 1px solid #d4d5db; border-radius: 9px; min-height: 48px;
-  transition: border-color .18s;
+  color: var(--ink); background: var(--field); border: 1px solid var(--field-line); border-radius: 10px; min-height: 48px;
+  transition: background-color .18s, border-color .18s, box-shadow .18s;
 }
-.shell input::placeholder, .shell textarea::placeholder { color: #74787e; }
+.shell input::placeholder, .shell textarea::placeholder { color: #676c78; }
+.shell :is(input:not([type=file]),textarea,select):enabled:hover:not(:focus) { border-color: #a8aebc; }
+.shell :is(input,textarea,select):disabled { cursor: not-allowed; }
+.shell select { cursor: pointer; }
+.shell :is(input,textarea,select):user-invalid { border-color: var(--red); }
 .shell input:not([type=file]):focus, .shell textarea:focus, .shell select:focus {
-  outline: 3px solid var(--accent-soft); outline-offset: 0; border-color: var(--blue);
+  outline: 3px solid var(--accent-soft); outline-offset: 0; border-color: var(--blue); background: white;
 }
 .shell textarea { resize: vertical; display: block; }
-.shell label, .fields > div { font-size: 15px; font-weight: 500; display: block; }
+.shell label, .fields > div { font-size: 15px; font-weight: 500; display: block; color: #303442; }
 .shell label input, .shell label textarea { display: block; margin-top: 8px; }
 .shell label small { display: block; }
 .shell label small, .hint { color: var(--muted); margin-top: 7px; font-size: 15px; font-weight: 400; }
@@ -50,7 +54,7 @@
 .fields, .editor article {
   background: white; min-width: 0;
 }
-.fields { display: flex; flex-direction: column; gap: 22px; padding: var(--pad); border: var(--rule); border-radius: 14px; }
+.fields { display: flex; flex-direction: column; gap: 22px; padding: var(--pad); border: var(--rule); border-radius: 14px; box-shadow: var(--panel-shadow); }
 .fields + .fields { padding-inline: 20px; }
 .editor article { padding-top: 24px; border-top: var(--rule); }
 .fields > div { min-width: 0; }
@@ -58,14 +62,14 @@
 .editor .fields > div > .hint { font-size: 13px; }
 .editor .fields :is(select, button) { max-width: 100%; }
 .editor .fields input[type=color] { padding: 4px; width: 64px; cursor: pointer; }
-.shell .body { border-radius: 0 0 9px 9px; line-height: 1.75; margin-top: -1px; scroll-margin-bottom: 145px; }
+.shell textarea.body { background: #fafbfc; border-radius: 0 0 9px 9px; line-height: 1.75; margin-top: -1px; scroll-margin-bottom: 145px; }
 .shell .body:focus { position: relative; }
 .covers { flex-wrap: nowrap; gap: 12px; margin: 12px 0 20px; }
 .shell .covers button { flex: 1; min-width: 0; min-height: 0; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; }
 .covers button[aria-pressed=true] { outline: 2px solid var(--blue); outline-offset: 3px; }
 .covers img { border-radius: 8px; object-fit: cover; display: block; width: 100%; height: 100%; }
 .actions { margin-top: 26px; border-top: var(--rule); padding: 16px 0; background: white; position: sticky; bottom: 0; z-index: 2; }
-.editor .fields > h2 { font-size: 18px; }
+.editor .fields > h2 { font-size: 19px; padding-bottom: 16px; border-bottom: var(--rule); }
 .actions > div { margin-left: auto; order: 1; }
 .shell .danger { color: var(--red); font-size: 14px; }
 .actions .danger:hover { text-decoration: underline; }
@@ -91,5 +95,5 @@
 }
 @media(max-height: 520px) { .actions { position: static; } }
 @media(prefers-reduced-motion: reduce) {
-  .shell a, .shell button, .shell input, .shell textarea { transition: none; }
+  .shell a, .shell button, .shell input, .shell textarea, .shell select { transition: none; }
 }

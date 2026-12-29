@@ -1,5 +1,5 @@
 .tools {
-  margin-top: 7px; border: 1px solid #d4d5db; border-radius: 9px 9px 0 0;
+  margin-top: 7px; border: 1px solid var(--field-line); border-radius: 9px 9px 0 0;
   background: var(--soft); font-size: 14px;
 }
 .bar, .options, .title {
@@ -7,7 +7,7 @@
 }
 .bar { padding: 5px 8px; border: 0; min-width: 0; }
 .tools .bar button, .title button, .options button[aria-label] {
-  min-width: 38px; padding: 0; color: var(--ink); border-radius: 7px;
+  min-width: 40px; padding: 0; color: var(--ink); border-radius: 7px;
 }
 .tools .bar button:hover, .tools .bar button[aria-expanded=true], .tools .title button:hover {
   background: white; color: var(--blue);

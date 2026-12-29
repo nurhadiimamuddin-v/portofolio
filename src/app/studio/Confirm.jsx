@@ -66,7 +66,10 @@ export function SignOut({ email, isOwner }) {
       <div><strong>{isOwner ? "Owner" : "Editor"}</strong><small title={email}>{email}</small></div>
       <button type="button" title="Sign out" aria-label="Sign out" disabled={pending} onClick={async () => {
         if (await confirm("Sign out of Hadverse?", "This will end your session on this device. You’ll lose any unsaved changes.", "Sign out", "exit")) {
-          start(logout);
+          start(async () => {
+            await logout();
+            window.location.replace("/studio");
+          });
         }
       }}><ExitIcon aria-hidden /><span>Sign out</span></button>
     </div>

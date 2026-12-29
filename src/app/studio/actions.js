@@ -19,7 +19,8 @@ export async function verifyOtp(path, _, form) {
   if (status === "cloudflare") return "Cloudflare verification failed or expired. Try again.";
   if (status === "unavailable") return "Sign-in is unavailable at this address.";
   if (status !== "ready") return "That code is incorrect or already used. Enter a new code.";
-  redirect(`/studio/${path}`);
+  // Setting the pending cookie re-renders this page, including its server-side step check.
+  return "";
 }
 
 export async function googleLogin(path, credential) {
@@ -27,15 +28,14 @@ export async function googleLogin(path, credential) {
   try {
     status = await signInWithGoogle(path, credential);
   } catch {
-    return "Sign-in failed. Reload the page and try again.";
+    return { error: "Sign-in failed. Reload the page and try again." };
   }
-  if (status === "ok") redirect("/studio");
-  redirect(status === "denied" ? "/studio?login=denied" : "/studio?login=expired");
+  if (status === "ok") return { location: "/studio" };
+  return { location: status === "denied" ? "/studio?login=denied" : "/studio?login=expired" };
 }
 
 export async function logout() {
   await signOut();
-  redirect("/studio");
 }
 
 export async function save(_, form) {
