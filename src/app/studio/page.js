@@ -66,15 +66,15 @@ function Overview({ site, posts, messages, user }) {
   return (
     <>
       <section className={ui.welcome} aria-labelledby="welcome-title">
-        <OverviewArt />
         <div className={ui.greeting}>
-          <h1 id="welcome-title">{user.isOwner ? `Hello, ${site.profile.accent}.` : "Welcome back."}</h1>
+          <h1 id="welcome-title">{user.isOwner ? `Hello, ${site.profile.accent}` : "Welcome back"}<span>.</span></h1>
           <p>Manage your portfolio, articles, and messages.</p>
           <div className={ui.welcomeActions}>
             <Link href="/studio?edit=new"><PlusIcon aria-hidden />New article</Link>
             <Link href={urlFor("profile")}><Pencil1Icon aria-hidden />Edit profile</Link>
           </div>
         </div>
+        <OverviewArt />
       </section>
       {!local && !process.env.CRON_SECRET && <p role="alert" className={styles.error}>Set CRON_SECRET in Vercel and redeploy to empty the trash automatically.</p>}
       <div className={ui.stats}>
