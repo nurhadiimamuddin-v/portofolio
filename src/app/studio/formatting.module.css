@@ -1,16 +1,16 @@
 .tools {
-  margin-top: 7px; border: 1px solid #d8dade; border-radius: 8px 8px 0 0;
-  background: white; font-size: 14px;
+  margin-top: 7px; border: 1px solid #c1cad9; border-radius: 14px 14px 0 0;
+  background: #e8f0fe; font-size: 14px;
 }
 .bar, .options, .title {
   display: flex; align-items: center; flex-wrap: wrap; gap: 3px;
 }
 .bar { padding: 5px 8px; border: 0; min-width: 0; }
 .tools .bar button, .title button, .options button[aria-label] {
-  min-width: 42px; padding: 0; color: #26282c; border-radius: 7px;
+  min-width: 42px; padding: 0; color: var(--ink); border-radius: 7px;
 }
 .tools .bar button:hover, .tools .bar button[aria-expanded=true], .tools .title button:hover {
-  background: #f0f1f3; color: var(--blue);
+  background: white; color: var(--blue);
 }
 .tools .bar svg, .options svg { width: 17px; height: 17px; }
 .panel { padding: 4px 16px 16px; background: var(--soft); border-top: var(--rule); }

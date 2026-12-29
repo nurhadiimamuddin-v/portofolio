@@ -1,41 +1,70 @@
 "use client";
 
-import { useActionState, useState, useTransition } from "react";
-import { EnvelopeClosedIcon, TrashIcon, ArrowTopRightIcon, EyeOpenIcon, EyeClosedIcon, LockClosedIcon, ChevronDownIcon } from "@radix-ui/react-icons";
-import { resetPassword, manageMessage } from "./manage";
+import { useState, useTransition } from "react";
+import { TrashIcon, ArrowTopRightIcon, ChevronDownIcon } from "@radix-ui/react-icons";
+import { updateAccess, manageMessage } from "./manage";
 import admin from "./controls.module.css";
 import styles from "./studio.module.css";
 import { Search } from "./Records";
 
-export function Security() {
-  const [error, action, pending] = useActionState(resetPassword, "");
-  const [shown, setShown] = useState({});
+export function Security({ user, initial }) {
+  const [accounts, setAccounts] = useState(initial);
+  const [enrollment, setEnrollment] = useState(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [pending, start] = useTransition();
+
+  function update(intent, email) {
+    if (pending || (intent === "remove" && !window.confirm(`Cabut akses ${email} dan akhiri semua sesinya?`))) return;
+    setError("");
+    setNotice("");
+    start(async () => {
+      try {
+        const result = await updateAccess(intent, email);
+        if (result.error) return setError(result.error);
+        setAccounts(result.accounts);
+        setEnrollment(result.enrollment || null);
+        if (intent === "remove") setNotice("Akses dan sesi akun telah dicabut.");
+      } catch { setError("Gagal mengubah akses. Muat ulang untuk memeriksa daftar akun."); }
+    });
+  }
+
   return (
     <div className={styles.security}>
       <h1>Keamanan</h1>
-      <div className={styles.factor}>
-        <LockClosedIcon aria-hidden />
-        <div><strong>Google Authenticator</strong><p>Verifikasi dua langkah aktif. Setiap login memerlukan kata sandi dan kode enam digit.</p></div>
-      </div>
-      <form className={styles.block} action={action}>
-        <h2>Ganti kata sandi</h2>
-        <p>Gunakan minimal 10 karakter. Perubahan akan mengakhiri semua sesi.</p>
-        {[["current", "Kata sandi saat ini"], ["next", "Kata sandi baru"], ["confirm", "Konfirmasi kata sandi baru"]].map(([key, label]) => (
-          <div key={key}>
-            <label htmlFor={key}>{label}</label>
-            <div className={styles.secret}>
-              <input type={shown[key] ? "text" : "password"} id={key} name={key} required maxLength={256} minLength={key === "current" ? 1 : 10}
-                autoComplete={key === "current" ? "current-password" : "new-password"} />
-              <button type="button" aria-label={(shown[key] ? "Sembunyikan " : "Tampilkan ") + label.toLowerCase()}
-                onClick={() => setShown(prev => ({ ...prev, [key]: !prev[key] }))}>
-                {shown[key] ? <EyeClosedIcon /> : <EyeOpenIcon />}
-              </button>
+      <p>Anda masuk sebagai <strong>{user.email}</strong>. Sesi berlaku selama delapan jam.</p>
+      {!user.isOwner ? <p>Hubungi pemilik Studio jika Anda perlu mengganti perangkat Authenticator.</p> : <>
+        <section className={styles.invite}>
+          <h2><img src="/studio/google.png" alt="" width="28" height="28" />Akses Google</h2>
+          <p>Pengelola dapat menyunting situs, menerbitkan CV, dan membaca pesan. Hanya pemilik yang dapat mengatur akses.</p>
+          {enrollment ? <section className={styles.enrollment} aria-live="polite">
+            <h3>Pasangkan Google Authenticator</h3>
+            <p>Minta pemilik <strong>{enrollment.email}</strong> memindai kode ini secara pribadi. QR hanya tampil sekali.</p>
+            <img src={enrollment.qr} alt="Kode pemasangan Google Authenticator untuk akun baru" width="240" height="240" />
+            <button type="button" className={admin.secondary} onClick={() => setEnrollment(null)}>Tutup kode QR</button>
+          </section> : <form onSubmit={event => {
+            event.preventDefault();
+            update("add", new FormData(event.currentTarget).get("email"));
+          }}>
+            <label>Alamat email Google
+              <input type="email" name="email" maxLength={254} autoComplete="off" required placeholder="nama@gmail.com" />
+            </label>
+            <button className={admin.primary} type="submit" disabled={pending}>Tambah akun</button>
+          </form>}
+          {error && <p role="alert" className={admin.error}>{error}</p>}
+          {notice && <p role="status" className={admin.success}>{notice}</p>}
+        </section>
+        <h2>Akun terdaftar</h2>
+        {accounts.map(account => (
+          <div className={styles.row} key={account.email}>
+            <div><strong>{account.email}</strong>
+              <small>{account.email === user.email ? "Pemilik" : account.active ? "Pengelola" : "Menunggu login pertama"}</small>
             </div>
+            {account.email !== user.email && <button type="button" disabled={pending}
+              onClick={() => update("remove", account.email)}>Cabut akses</button>}
           </div>
         ))}
-        {error && <p className={admin.error} role="alert">{error}</p>}
-        <button className={admin.primary} type="submit" disabled={pending}>{pending ? "Menyimpan…" : "Simpan kata sandi"}</button>
-      </form>
+      </>}
     </div>
   );
 }
@@ -76,7 +105,7 @@ export function Inbox({ messages }) {
       </div>
       {error && <p role="alert" className={admin.error}>{error}</p>}
       {notice && <p role="status" className={admin.success}>{notice}</p>}
-      {visible.length === 0 && <div className={styles.emptyPanel}><EnvelopeClosedIcon /><strong>{messages.length ? "Tidak ada hasil" : "Belum ada pesan"}</strong>
+      {visible.length === 0 && <div className={styles.emptyPanel}><strong>{messages.length ? "Tidak ada hasil" : "Belum ada pesan"}</strong>
         <p>{messages.length ? "Coba kata kunci atau filter lain." : "Pesan dari formulir kontak akan muncul di sini."}</p></div>}
       {visible.map((row) => (
         <article className={styles.message} key={row.id}>
@@ -84,7 +113,6 @@ export function Inbox({ messages }) {
             setOpen(open === row.id ? null : row.id);
             if (!row.read) update(row.id, "read");
           }}>
-            <div className={styles.avatar} aria-hidden>{Array.from(row.name)[0]?.toUpperCase()}</div>
             <div className={styles.sender}><strong>{row.name}</strong> {!row.read && <span>Baru</span>}<small>{row.email}</small></div>
             <time dateTime={row.createdAt}>{new Date(row.createdAt).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Jakarta" })} WIB</time>
             <ChevronDownIcon aria-hidden />

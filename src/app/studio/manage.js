@@ -1,9 +1,8 @@
 "use server";
 
 import { restoreItem } from "@/lib/cms/trash";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { changePassword, isAdmin } from "@/lib/blog/auth";
+import { manageAccess, isAdmin } from "@/lib/blog/auth";
 import { savePortfolio } from "@/lib/cms/portfolio";
 import { updateMessage } from "@/lib/cms/inbox";
 import { ContentError } from "@/lib/cms/model.mjs";
@@ -42,14 +41,12 @@ export async function manageMessage(id, intent) {
   }
 }
 
-export async function resetPassword(_, form) {
+export async function updateAccess(intent, email) {
   try {
-    const error = await changePassword(form.get("current"), form.get("next"), form.get("confirm"));
-    if (error) return error;
+    return await manageAccess(intent, email);
   } catch (error) {
-    return failure(error).error;
+    return failure(error);
   }
-  redirect("/studio?changed=1");
 }
 
 export async function restore(group, key) {

@@ -4,41 +4,97 @@ import { randomUUID } from "node:crypto";
 import {
   groups, editPortfolio, contactMessage, editMessages, validateFields, ContentError,
 } from "../src/lib/cms/model.mjs";
-import { matchesPassword, encodePassword } from "../src/lib/cms/password.mjs";
-import { authenticator, beginChallenge, checkChallenge, LoginBlocked, LoginExpired } from "../src/lib/cms/totp.mjs";
+import { generateKeyPair, SignJWT } from "jose";
+import { authenticator } from "../src/lib/cms/totp.mjs";
+import { changeAccess, completeChallenge, findSession, initialAccess, openChallenge, owner } from "../src/lib/cms/access.mjs";
+import { verifyGoogle, verifyTurnstile } from "../src/lib/cms/providers.mjs";
 import { recycledStore, lifetime, active, unpack } from "../src/lib/cms/recycle.mjs";
 
 const logo = "/api/media/" + randomUUID() + ".png";
+const now = 1750000000000;
+const ownerSecret = "A".repeat(32);
+const otherSecret = "B".repeat(32);
+const guest = "second@example.com";
+const identity = { email: owner, sub: "primary", email_verified: true, nonce: "nonce" };
+const request = { ownerSecret, source: "source", digest: "cookie", nonce: "nonce",
+  code: authenticator(ownerSecret).generate({ timestamp: now }) };
 
-test("OTP needs an unexpired password challenge and cannot be reused", () => {
-  const time = 1750000000000;
-  const otp = authenticator("A".repeat(32));
-  const token = otp.generate({ timestamp: time });
+test("OTP opens a five-minute Google challenge, never a session, and cannot be replayed", () => {
   assert.equal(authenticator("invalid"), null);
-  const state = beginChallenge({}, "first", time);
-  assert.throws(() => checkChallenge(state, "other", token, otp, time), LoginExpired);
-  assert.throws(() => checkChallenge(state, "first", token, otp, time + 300000), LoginExpired);
-  const result = checkChallenge(state, "first", token, otp, time);
-  assert.equal(result.verified, true);
-  assert.throws(() => checkChallenge(result.state, "first", token, otp, time), LoginExpired);
-  const next = beginChallenge(result.state, "second", time);
-  assert.equal(checkChallenge(next, "second", token, otp, time).verified, false);
-  const fresh = otp.generate({ timestamp: time + 30000 });
-  assert.equal(checkChallenge(next, "second", fresh, otp, time + 30000).verified, true);
+  assert.deepEqual(initialAccess().accounts, [{ email: "nurhadiimamuddin@gmail.com" }]);
+  const { state, status } = openChallenge(initialAccess(), request, now);
+  assert.equal(status, "ready");
+  assert.equal(findSession(state, "cookie", now), undefined);
+  assert.equal(openChallenge(state, request, now).status, "invalid");
+  assert.equal(completeChallenge(state, "cookie", identity, "session", now + 300000).status, "expired");
+  assert.equal(completeChallenge(state, "different", identity, "session", now).status, "expired");
+  for (const invalid of [null, { email: guest }, { nonce: "other" }, { sub: "" }, { email_verified: false }]) {
+    const denied = completeChallenge(state, "cookie", invalid && { ...identity, ...invalid }, "session", now);
+    assert.equal(denied.status, "denied");
+    assert.equal(denied.state.pending.length, 0);
+    assert.equal(denied.state.sessions.length, 0);
+  }
+  const result = completeChallenge(state, "cookie", identity, "session", now);
+  assert.equal(result.status, "ok");
+  assert.equal(findSession(result.state, "session", now), owner);
+  assert.equal(findSession(result.state, "session", now + 28800000), undefined);
+  assert.equal(completeChallenge(result.state, "cookie", identity, "new", now).status, "expired");
+  const later = now + 30000;
+  const next = openChallenge(result.state, { ...request, code: authenticator(ownerSecret).generate({ timestamp: later }) }, later);
+  assert.equal(completeChallenge(next.state, "cookie", { ...identity, sub: "different" }, "new", later).status, "denied");
 });
 
-test("OTP failures count across challenges and block new attempts for five minutes", () => {
-  const time = 1750000000000;
-  const otp = authenticator("A".repeat(32));
-  let state = {};
-  for (let n = 0; n < 5; n++) {
-    state = beginChallenge(state, String(n), time);
-    const result = checkChallenge(state, String(n), "bad", otp, time);
-    assert.equal(result.verified, false);
-    state = result.state;
+test("five bad OTP attempts throttle the source for five minutes", () => {
+  let state = initialAccess();
+  for (let i = 0; i < 5; i++) state = openChallenge(state, { ...request, code: "bad" }, now).state;
+  assert.equal(openChallenge(state, request, now).status, "blocked");
+  assert.equal(openChallenge(state, { ...request, source: "second" }, now).status, "ready");
+  assert.equal(openChallenge(state, { ...request, code: authenticator(ownerSecret).generate({ timestamp: now + 300000 }) }, now + 300000).status, "ready");
+});
+
+test("only the owner manages accounts, and revocation destroys member sessions and challenges", () => {
+  const state = changeAccess(initialAccess(), owner, "add", guest.toUpperCase(), otherSecret);
+  assert.throws(() => changeAccess(state, guest, "add", "test@gmail.com", otherSecret), ContentError);
+  assert.throws(() => changeAccess(state, owner, "add", guest, otherSecret), ContentError);
+  assert.throws(() => changeAccess(state, owner, "remove", owner), ContentError);
+  const attempt = openChallenge(state, { ...request, code: authenticator(otherSecret).generate({ timestamp: now }) }, now);
+  assert.equal(completeChallenge(attempt.state, "cookie", identity, "member", now).status, "denied");
+  const member = completeChallenge(attempt.state, "cookie", { ...identity, email: guest, sub: "guest" }, "member", now);
+  assert.equal(findSession(member.state, "member", now), guest);
+  const revoked = changeAccess(member.state, owner, "remove", guest);
+  assert.equal(findSession(revoked, "member", now), undefined);
+  assert.equal(changeAccess(attempt.state, owner, "remove", guest).pending.length, 0);
+  const ambiguous = changeAccess(initialAccess(), owner, "add", guest, ownerSecret);
+  assert.equal(openChallenge(ambiguous, request, now).status, "invalid");
+});
+
+test("Turnstile requires a successful server response for this hostname and action", async () => {
+  const check = patch => verifyTurnstile("token", "secret", "example.com", async (url, options) => {
+    assert.equal(url, "https://challenges.cloudflare.com/turnstile/v0/siteverify");
+    assert.equal(options.method, "POST");
+    assert.equal(options.body.get("response"), "token");
+    return Response.json({ success: true, hostname: "example.com", action: "studio_otp", ...patch });
+  });
+  assert.equal(await check({}), true);
+  for (const patch of [{ success: false }, { hostname: "other" }, { action: "contact" }]) assert.equal(await check(patch), false);
+  assert.equal(await verifyTurnstile("", "secret", "example.com"), false);
+});
+
+test("Google signature, issuer, audience, expiration, nonce and verified email are mandatory", async () => {
+  const { publicKey, privateKey } = await generateKeyPair("RS256");
+  const sign = (patch = {}) => new SignJWT({ ...identity, iss: "https://accounts.google.com", aud: "app", ...patch })
+    .setProtectedHeader({ alg: "RS256" }).setIssuedAt().setExpirationTime("5m").sign(privateKey);
+  const token = await sign();
+  const check = (jwt, key = publicKey) => verifyGoogle(jwt, "app", "nonce", key);
+  assert.equal((await check(token)).email, owner);
+  for (const patch of [{ nonce: "different" }, { azp: "other" }, { email_verified: false }]) {
+    assert.equal(await check(await sign(patch)), null);
   }
-  assert.throws(() => beginChallenge(state, "retry", time + 299999), LoginBlocked);
-  assert.doesNotThrow(() => beginChallenge(state, "retry", time + 300000));
+  for (const patch of [{ iss: "other" }, { aud: "other" }]) await assert.rejects(check(await sign(patch)));
+  const expired = new SignJWT({ ...identity, iss: "accounts.google.com", aud: "app" })
+    .setProtectedHeader({ alg: "RS256" }).setIssuedAt().setExpirationTime("1h ago");
+  await assert.rejects(check(await expired.sign(privateKey)));
+  await assert.rejects(check(token, (await generateKeyPair("RS256")).publicKey));
 });
 
 test("blog settings validate counts and color without overwriting other profile fields", () => {
@@ -158,14 +214,4 @@ test("incoming messages start unread, preserve their content and can be marked o
   for (const invalid of [{ message: " " }, { email: "a@b" }, { name: "a\nb" }, { message: "a".repeat(5001) }]) {
     assert.throws(() => contactMessage({ ...input, ...invalid }), ContentError);
   }
-});
-
-test("each password hash uses its own salt and only accepts the correct password", async () => {
-  const secret = randomUUID();
-  const hash = await encodePassword(secret);
-  assert.notEqual(await encodePassword(secret), hash);
-  assert(!hash.includes(secret));
-  assert(await matchesPassword(secret, hash));
-  assert(!await matchesPassword("different", hash));
-  assert(!await matchesPassword(secret, "scrypt:invalid"));
 });

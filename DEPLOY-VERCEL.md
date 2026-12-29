@@ -19,14 +19,17 @@ Masukkan nilai tanpa tanda kutip dan tanpa awalan `NEXT_PUBLIC_`. Simpan cadanga
 | Nama | Nilai yang diperlukan pada Production |
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Token baca/tulis untuk Blob privat proyek. |
-| `CMS_PASSWORD` | Kata sandi awal unik sepanjang 10–256 karakter. Setelah diganti di Studio, hash tersimpan di Blob dan menjadi acuan. |
+| `STUDIO_ORIGIN` | Alamat Studio tanpa path, misalnya `https://www.nurhadiimamuddin.my.id`. |
+| `GOOGLE_CLIENT_ID` | Client ID aplikasi web dari Google Auth Platform. |
+| `TURNSTILE_SITE_KEY` | Sitekey widget Cloudflare Turnstile. |
+| `TURNSTILE_SECRET_KEY` | Secret key pasangannya, hanya untuk server. |
 | `CMS_SESSION_SECRET` | Nilai acak minimal 32 karakter, berbeda dari semua kunci lain. |
 | `CMS_TOTP_SECRET` | Kunci Base32 32 karakter sesuai entri Google Authenticator. Kode enam digit selalu berubah dan hanya dipakai di halaman login. |
 | `CRON_SECRET` | Rahasia acak terpisah untuk pembersihan Sampah. Masukkan nilainya saja tanpa kata Bearer. |
-| `SITE_URL` | Alamat HTTPS situs publik tanpa path, misalnya `https://nurhadiimamuddin.com`. Periksa domain pada sitemap setelah deploy. |
+| `SITE_URL` | Alamat HTTPS situs publik tanpa path, misalnya `https://www.nurhadiimamuddin.my.id`. Periksa domain pada sitemap setelah deploy. |
 | `EMAIL_USER`, `EMAIL_PASS` | Opsional. Alamat Gmail pengirim dan sandi aplikasi. Tujuan email mengikuti Profil. Pesan tetap masuk ke CMS jika Blob berfungsi. |
 
-Untuk menyiapkan kunci berbeda bagi Production, jalankan `npm run cms:setup` di salinan proyek pribadi yang bersih setelah `npm ci`. Skrip hanya mengisi variabel yang belum ada. Jalankan `npm run cms:qr` di terminal pribadi, pindai dengan Google Authenticator dan beri label yang membedakan akun Production. Pastikan kunci yang dipasang di Vercel persis sama dengan yang dipindai. Lihat [panduan pemulihan perangkat](README.md#menjalankan-di-komputer-sendiri).
+Untuk menyiapkan kunci berbeda bagi Production, jalankan `npm run cms:setup` di salinan proyek pribadi yang bersih setelah `npm ci`. Skrip hanya mengisi variabel yang belum ada. Jalankan `npm run cms:qr` di terminal pribadi, pindai dengan Google Authenticator dan beri label yang membedakan akun Production. Pastikan kunci yang dipasang di Vercel persis sama dengan yang dipindai. Lihat [konfigurasi lengkap, migrasi login dan pemulihan perangkat](STUDIO-LOGIN.md).
 
 Kosongkan `CMS_LOCAL_PROFILE` di Vercel. Gunakan `CONTACT_EMAIL_DISABLED=1` hanya jika memang ingin menonaktifkan pengiriman email, misalnya di Preview.
 
@@ -43,9 +46,9 @@ Kosongkan `CMS_LOCAL_PROFILE` di Vercel. Gunakan `CONTACT_EMAIL_DISABLED=1` hany
 
 ## 5. Periksa sesudah deploy
 
-- Masuk ke `/studio` dengan sandi dan OTP. Setelah digit keenam, verifikasi berjalan otomatis. Pastikan label Lokal tidak muncul.
+- Masuk ke `/studio` dengan OTP dan Turnstile. Tunggu pemeriksaan otomatis, lalu masuk dengan akun Google pemilik. Pastikan label Lokal tidak muncul.
 - Simpan draf dan unggah gambar. Muat ulang editor. Di jendela privat, pastikan draf belum ada di blog dan sitemap. Di Preview, uji penerbitan, edit, hapus dan pulihkan.
 - Periksa beranda, detail sertifikat, `/blog`, `/cv`, `/cv/pdf?download=1` dan `/sitemap.xml`. Periksa pesan uji di Studio sebelum mengandalkan notifikasi Gmail.
 - Pastikan jadwal `/api/maintenance` pada `vercel.json` terdaftar di Cron Jobs Production. Jadwal `0 17 * * *` berarti sekitar pukul 00.00 WIB. Di Hobby, eksekusi bisa berlangsung sepanjang jam itu. Periksa status 200 pada log pemanggilan terjadwal. Permintaan biasa tanpa otorisasi menghasilkan 401. Lihat [pengelolaan cron](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs) dan [ketepatan jadwal](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing).
 - Hak pemulihan berakhir setelah 30 × 24 jam. Cron atau penyimpanan berikutnya membuang rekaman kedaluwarsa. Berkas media yang dapat digunakan bersama tetap tersimpan.
-- Jika login terkunci, periksa kelima variabel wajib di lingkungan yang benar dan deploy ulang. Jika semua perubahan gagal tersimpan, cek token Blob privat dan log fungsi. Jika terjadi konflik versi, salin pekerjaan yang belum tersimpan lalu muat ulang.
+- Jika login terkunci, periksa variabel login dan token Blob di lingkungan yang benar dan deploy ulang. Jika semua perubahan gagal tersimpan, cek token Blob privat dan log fungsi. Jika terjadi konflik versi, salin pekerjaan yang belum tersimpan lalu muat ulang.

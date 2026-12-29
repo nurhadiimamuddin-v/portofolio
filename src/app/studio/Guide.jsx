@@ -58,12 +58,12 @@ const topics = [
     "Cari entri di Sampah dan pilih Pulihkan sebelum batas waktu WIB. Artikel kembali dengan status sebelumnya. Jika slug sudah terpakai, ubah slug artikel aktif lebih dahulu. Pemulihan CV mengganti seluruh CV publik dan menyimpan versi yang diganti.",
     "Setelah 30 hari data tidak bisa dipulihkan. Pembersihan harian menghapus rekaman kedaluwarsa dari penyimpanan. Berkas unggahan terpisah dan salinan cadangan tidak ikut dibersihkan.",
   ]],
-  ["akun", "Google Authenticator, kata sandi dan sesi", "/studio?tab=security", [
-    "Saat masuk, ketik kata sandi lalu masukkan enam digit untuk Hadi Studio dari Google Authenticator. Verifikasi berjalan otomatis setelah digit keenam. Jika muncul pesan merah, masukkan kode terbaru. Kode berganti tiap 30 detik dan tidak bisa dipakai ulang. Ulangi dari kata sandi jika verifikasi melewati lima menit.",
-    "Jika kode ditolak, periksa waktu otomatis di ponsel dan tunggu kode baru. Setelah lima kesalahan dalam lima menit, tunggu lima menit sebelum masuk ulang.",
-    "Untuk memasangkan ponsel dengan kunci yang sama, jalankan npm run cms:qr di terminal pribadi proyek. Ketuk tanda plus di Google Authenticator dan pindai QR. Jika perangkat hilang, ganti kunci sesuai README. Jangan bagikan kunci atau gambar QR.",
-    "Masukkan kata sandi saat ini, kata sandi baru 10–256 karakter dan konfirmasinya. Setelah berhasil, masuk kembali di semua perangkat. Gunakan Keluar saat selesai.",
-    "Sesi berlaku delapan jam. Bila sesi habis, masuk lagi di tab baru sebelum menyimpan ulang. Bila data berubah di tab lain, salin dahulu pekerjaan Anda, muat ulang, lalu gabungkan perubahan. Untuk masalah Vercel, periksa panduan konfigurasi di README proyek.",
+  ["akun", "Kode OTP, Cloudflare dan akun Google", "/studio?tab=security", [
+    "Masukkan enam digit dari Google Authenticator. Setelah verifikasi Cloudflare selesai, Studio memeriksa kode secara otomatis. Masuk dengan akun Google yang sesuai dalam lima menit.",
+    "Kode berubah setiap 30 detik. Jika ditolak, periksa pengaturan waktu otomatis di ponsel. Setelah lima kesalahan, tunggu lima menit.",
+    "Pemilik dapat membuka Keamanan, mengisi email Google, lalu memilih Tambah akun. Minta pengelola memindai QR dengan Google Authenticator secara pribadi. QR hanya muncul satu kali.",
+    "Jika pengelola kehilangan perangkat atau melewatkan QR, cabut akses lalu tambahkan lagi. Pencabutan langsung menutup sesi akun tersebut. Pemulihan akun pemilik dijelaskan di STUDIO-LOGIN.md.",
+    "Sesi berlaku delapan jam. Gunakan Keluar saat selesai. Bila sesi habis saat menyunting, masuk kembali di tab baru sebelum menyimpan perubahan.",
   ]],
 ];
 

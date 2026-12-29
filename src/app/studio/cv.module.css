@@ -2,21 +2,22 @@
 .editor > h1 { margin-top: 28px; }
 .form, .content, .entry, .pair { display: grid; gap: 20px; min-width: 0; grid-template-columns: minmax(0, 1fr); }
 .form { margin-top: 28px; padding: 0; border: 0; gap: 14px; }
-.identity, .section { background: white; border-top: var(--rule); }
-.identity { padding: 24px 0; display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
+.section { background: white; border-top: var(--rule); }
+.identity { background: #e8f0fe; border-radius: 22px; }
+.identity { padding: clamp(16px, 2vw, 30px); display: grid; gap: 20px; grid-template-columns: minmax(0,1fr); }
 .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form h2 { font-size: 24px; letter-spacing: -.04em; font-weight: 600; }
 .form > h2 { margin-top: 24px; }
-.section[open] { border-color: var(--ink); }
-.section[open] summary { color: var(--ink); margin-bottom: 6px; }
+.section[open] { border-color: var(--blue); }
+.section[open] summary { color: var(--blue); margin-bottom: 6px; }
 .section summary { cursor: pointer; font-weight: 600; padding: 20px 0; font-size: 16px; }
-.section summary::marker { color: var(--muted); }
+.section summary::marker { color: var(--blue); }
 .section, .section summary, .position { min-width: 0; overflow-wrap: anywhere; }
 .content select { width: 100%; text-overflow: ellipsis; }
 .content label small { display: block; }
 .position { flex-wrap: wrap; }
 .content { padding-bottom: 24px; }
-.entry { padding: clamp(12px,1.8vw,24px); border-radius: 9px; background: var(--soft); }
+.entry { padding: clamp(12px,1.8vw,24px); border-radius: 18px; background: var(--soft); }
 .position { display: flex; align-items: center; gap: 5px; }
 .position strong { margin-right: auto; font-size: 14px; font-weight: 500; }
 .position button { min-width: 44px; border-radius: 7px; }

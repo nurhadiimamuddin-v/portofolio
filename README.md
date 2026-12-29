@@ -5,17 +5,17 @@
 - `/blog` menampilkan tiga artikel berbahasa Inggris saat pertama dibuka. Pencarian judul atau ringkasan muncul ketika ada lebih dari satu artikel terbit.
 - `/blog/[slug]` menampilkan artikel lengkap. Draf dan alamat yang tidak ditemukan menghasilkan 404.
 - `/cv` menampilkan CV publik dengan pembaca PDF, kontrol zoom, dan mode teks. `/cv/pdf` menyajikan PDF dan `/cv/pdf?download=1` mengunduhnya.
-- `/studio` adalah CMS untuk satu pengelola. Sesi berlaku delapan jam.
-- [Panduan lengkap di dalam CMS](http://localhost:3000/studio?tab=guide) tersedia setelah masuk. Di ponsel, ketuk nama bagian di bawah logo H untuk membuka menu.
+- `/studio` memakai OTP, Cloudflare Turnstile dan akun Google yang diizinkan. Ikuti [panduan login Studio](STUDIO-LOGIN.md). Sesi berlaku delapan jam.
+- [Panduan lengkap di dalam CMS](http://localhost:3000/studio?tab=guide) tersedia setelah masuk. Di ponsel, ketuk nama bagian di bawah Hadi Studio untuk membuka menu.
 
 ### Mengelola portofolio
 
-Buka [Hadi Studio](http://localhost:3000/studio) dan masuk dengan kata sandi pengelola dan kode enam digit Google Authenticator. **Ringkasan** menampilkan jumlah proyek, sertifikasi, artikel terbit dan pesan belum dibaca.
+Buka [Hadi Studio](http://localhost:3000/studio) dan masuk dengan kode Google Authenticator, verifikasi Cloudflare, lalu akun Google yang terdaftar. **Ringkasan** menampilkan jumlah proyek, sertifikasi, artikel terbit dan pesan belum dibaca.
 
 - **Profil & tampilan** mengatur teks, logo, foto, navigasi, judul, informasi kontak, media sosial dan deskripsi saat tautan dibagikan. Perubahan mengikuti tata letak publik yang sudah ada.
 - **Pendidikan**, **Proyek**, **Karier**, **Sertifikasi** dan **Teknologi** mendukung tambah, cari, edit, urutkan dan hapus. Setelah disimpan, perubahan terlihat di situs publik. Berkas JPG, PNG, WebP serta dokumen sertifikat PDF dibatasi 4 MB per berkas. Anda juga bisa menggunakan URL HTTPS. Berkas yang sudah diunggah dapat dibuka oleh siapa pun yang memiliki URL. Menghapus entri dari daftar tidak menghapus berkas yang mungkin digunakan entri lain.
 - **Pesan** menerima kiriman dari formulir kontak. Buka untuk membaca, cari pesan, tandai belum dibaca, hapus, atau gunakan **Balas via email** untuk membuka aplikasi email. Bila `EMAIL_USER` dan `EMAIL_PASS` Gmail diatur, aplikasi mengirim pemberitahuan ke alamat email di profil. Setel `CONTACT_EMAIL_DISABLED=1` untuk menonaktifkan pemberitahuan selama pengujian.
-- **Keamanan** menampilkan status verifikasi dua langkah. Untuk mengganti kata sandi, masukkan kata sandi sekarang, kata sandi baru 10–256 karakter dan konfirmasi. Perubahan menutup semua sesi. Hash scrypt di penyimpanan privat kemudian menggantikan kata sandi awal untuk login berikutnya. Simpan rahasia sesi di luar Git.
+- **Keamanan** memungkinkan pemilik menambahkan akun Google, memasangkan Authenticator tiap pengelola dengan QR tersendiri dan mencabut akses. Pencabutan menutup semua sesi akun tersebut.
 
 Konten beranda dan CV disunting terpisah. Misalnya, untuk memasukkan pendidikan ke PDF, buka **Curriculum Vitae**, lalu sunting bagian pendidikan.
 
@@ -33,14 +33,11 @@ Pembuat PDF mengatur ulang baris dan halaman secara otomatis, dengan batas 12 ha
 
 ### Menjalankan di komputer sendiri
 
-1. Jalankan `npm ci` dan `npm run cms:setup`. Skrip menambahkan nilai acak ke `.env.local` untuk `CMS_PASSWORD`, `CMS_SESSION_SECRET`, `CMS_TOTP_SECRET` dan `CRON_SECRET` yang belum ada. Nilai lama dipertahankan. Simpan cadangan rahasia di pengelola kata sandi.
-2. Jalankan `npm run cms:qr` di terminal pribadi. Script membaca kunci dari `.env.local` dan membuat QR secara lokal. Buka [Google Authenticator](https://support.google.com/accounts/answer/1066447?hl=id), pilih **+** lalu **Pindai kode QR**. Jika tampilan QR terpotong, perlebar terminal atau masukkan kunci `CMS_TOTP_SECRET` secara manual dengan jenis **Berdasarkan waktu**. Jangan bagikan QR, tangkapan layar, atau berkas rahasia. Tutup terminal setelah selesai.
-3. Jalankan ulang `npm run dev`. Di [CMS lokal](http://localhost:3000/studio), masukkan kata sandi pengelola lalu kode enam digit **Hadi Studio**. Jika kata sandi awal diawali `scrypt:`, masukkan kata sandi asli yang dipilih saat penyiapan. Kode berganti tiap 30 detik. Satu kode hanya dapat dipakai satu kali.
-4. Tahap verifikasi berlaku lima menit. Jika waktunya habis, ulangi dari kata sandi. Lima kode salah dalam lima menit memblokir login selama lima menit. Periksa waktu otomatis ponsel, akun yang dipilih dan kunci server bila kode baru selalu ditolak.
+1. Jalankan `npm ci` jika dependensi belum terpasang, lalu `npm run cms:setup`. Skrip mempertahankan nilai yang sudah ada.
+2. Ikuti [panduan lengkap Google dan Cloudflare](STUDIO-LOGIN.md) untuk mengisi `.env.local` dan memasangkan Authenticator lewat `npm run cms:qr`.
+3. Jalankan `npm run dev`, buka [Studio](http://localhost:3000/studio) dan masukkan OTP. Selesaikan Cloudflare, tunggu pemeriksaan otomatis, lalu pilih akun Google pemilik.
 
-**Ganti perangkat atau kunci.** Jika masih punya kunci yang sama, jalankan kembali `npm run cms:qr` untuk memindai ulang. Jika perangkat hilang atau kunci bocor, hapus hanya baris `CMS_TOTP_SECRET` dari `.env.local`, jalankan `npm run cms:setup` lalu `npm run cms:qr`, pasangkan perangkat baru, dan mulai ulang server. Ganti juga kunci pada lingkungan Vercel yang terdampak dan deploy ulang. Pergantian kunci menutup sesi lama. Kunci tidak ditampilkan melalui halaman web.
-
-Jika `posts.json` belum ada, blog memakai tiga artikel dari `src/data/posts.mjs`. Setelah disimpan, isi CMS menjadi acuan meskipun semua artikel ditarik atau dihapus. Data lokal tersimpan dalam folder `.blog/` yang diabaikan Git, termasuk `portfolio.json`, `posts.json`, `cv.json`, `messages.json`, `credentials.json`, `otp.json` dan folder `media/`. Untuk pengujian lokal terpisah, jalankan server dengan `CMS_LOCAL_PROFILE=qa` tanpa token Blob. Data lokal tidak disinkronkan ke Vercel. Untuk menghindari perubahan pada data produksi, jangan gunakan token penyimpanan produksi saat menguji di komputer sendiri.
+Jika `posts.json` belum ada, blog memakai tiga artikel dari `src/data/posts.mjs`. Setelah disimpan, isi CMS menjadi acuan meskipun semua artikel ditarik atau dihapus. Data lokal tersimpan dalam folder `.blog/` yang diabaikan Git, termasuk `portfolio.json`, `posts.json`, `cv.json`, `messages.json`, `access.json` dan folder `media/`. Untuk pengujian lokal terpisah, jalankan server dengan `CMS_LOCAL_PROFILE=qa` tanpa token Blob. Data lokal tidak disinkronkan ke Vercel. Untuk menghindari perubahan pada data produksi, jangan gunakan token penyimpanan produksi saat menguji di komputer sendiri.
 
 ### Mengaktifkan pada proyek Vercel
 
@@ -53,15 +50,18 @@ Untuk peluncuran pertama, ikuti [daftar periksa Vercel](DEPLOY-VERCEL.md). Ada d
 | Variabel | Penggunaan |
 | --- | --- |
 | `BLOB_READ_WRITE_TOKEN` | Wajib untuk CRUD, pesan dan unggahan. Pastikan token baca/tulis berasal dari Blob privat yang terhubung. Kode ini mengecek nama variabel tersebut secara eksplisit. |
-| `CMS_PASSWORD` | Kata sandi awal 10–256 karakter atau hash scrypt dari penyiapan. Setelah diganti di CMS, hash di `credentials.json` berlaku. |
-| `CMS_SESSION_SECRET` | Kunci sesi acak minimal 32 karakter, berbeda dari kata sandi. |
+| `STUDIO_ORIGIN` | Alamat Studio tanpa path, misalnya `https://www.nurhadiimamuddin.my.id`. |
+| `GOOGLE_CLIENT_ID` | Client ID aplikasi web dari Google Auth Platform. |
+| `TURNSTILE_SITE_KEY` | Sitekey widget Cloudflare Turnstile. |
+| `TURNSTILE_SECRET_KEY` | Secret key pasangannya, hanya untuk server. |
+| `CMS_SESSION_SECRET` | Kunci sesi acak minimal 32 karakter, berbeda dari kunci lain. |
 | `CMS_TOTP_SECRET` | Wajib. Kunci Base32 32 karakter dari `cms:setup` yang dipasangkan ke Google Authenticator. Gunakan kunci terpisah untuk Production dan Preview. Pindai QR yang sesuai dengan tiap lingkungan. Tanpa kunci yang valid, halaman login terkunci. |
 | `CRON_SECRET` | Wajib untuk pembersihan otomatis. Gunakan 32 byte acak dalam format base64url tanpa spasi. Isi nilainya saja, tanpa kata Bearer. |
 | `SITE_URL` | Isi URL utama HTTPS jika domain berbeda dari `https://nurhadiimamuddin.com`. Digunakan oleh metadata dan sitemap. |
 | `EMAIL_USER`, `EMAIL_PASS` | Opsional untuk notifikasi Gmail. Gunakan alamat pengirim dan sandi aplikasi. Tujuan mengikuti email Profil. |
 | `CONTACT_EMAIL_DISABLED` | Setel ke `1` untuk menguji kotak masuk tanpa mengirim email. |
 
-4. Deploy ulang ke Production. Periksa `/blog/hello-from-east-java` bila memakai penyimpanan baru. Data lokal tidak otomatis ikut pindah. Tanpa token Blob, CMS di Vercel tidak dapat menyimpan perubahan.
+4. Deploy ulang ke Production. Periksa `/blog/hello-from-east-java` bila memakai penyimpanan baru. Data lokal tidak otomatis ikut pindah. Tanpa token Blob, login dan penyimpanan CMS di Vercel dinonaktifkan.
 5. Buka **Schedules → Cron Jobs**. Pastikan `/api/maintenance` aktif sesuai `vercel.json` dengan jadwal `0 17 * * *` (17.00 UTC, sekitar 00.00 WIB). Gunakan **View Logs** untuk memastikan status 200. Pada Hobby eksekusi dapat terjadi kapan saja dalam jam terjadwal. Vercel mengirim token otorisasi otomatis. Akses langsung dari browser menghasilkan 401. Jika cron menghasilkan 401, periksa `CRON_SECRET` Production lalu deploy ulang. Status 503 menandakan penyimpanan belum terhubung. [Konfigurasi cron](https://vercel.com/docs/schedules/cron-jobs/manage-cron-jobs) dan [ketepatan jadwal](https://vercel.com/docs/schedules/cron-jobs/usage-and-pricing).
 6. Uji satu draf, satu unggahan, perubahan proyek, pemulihan dan pesan pengujian. Muat ulang dan periksa hasil di tab privat. Pastikan draf tidak terlihat di blog atau sitemap, gambar termuat dan PDF CV bisa dibuka. Gunakan Preview dengan Blob terpisah untuk pengujian yang tidak boleh terlihat publik.
 

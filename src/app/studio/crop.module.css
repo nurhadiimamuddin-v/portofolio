@@ -1,9 +1,9 @@
 .dialog {
   margin: auto; width: min(640px, 94vw); max-width: 94vw; max-height: 94dvh; overflow-y: auto;
   padding: clamp(16px, 3vw, 28px); color: var(--ink); background: white; border: none;
-  border-radius: 12px; box-shadow: 0 24px 48px #10111220; overscroll-behavior: contain;
+  border-radius: 22px; overscroll-behavior: contain;
 }
-.dialog::backdrop { background: #10111470; }
+.dialog::backdrop { background: #23395355; }
 .dialog p { font-weight: 400; color: var(--muted); margin: 6px 0 16px; }
 .row, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; justify-content: space-between; }
 .row button { width: 44px; }
@@ -15,7 +15,7 @@
 .frame::before { inset: 0 33.333%; border-inline: 1px solid #fff9; }
 .frame::after { inset: 33.333% 0; border-block: 1px solid #fff9; }
 .zoom { flex: 1 1 120px; }
-.dialog .zoom input[type=range] { display: block; min-height: 32px; padding: 0; width: 100%; accent-color: var(--color-blue); cursor: pointer; }
+.dialog .zoom input[type=range] { display: block; min-height: 32px; padding: 0; width: 100%; accent-color: var(--blue); cursor: pointer; }
 .actions { border-top: var(--rule); padding-top: 16px; margin-top: 18px; justify-content: flex-end; }
 .actions button:first-child { margin-right: auto; }
 @media(max-width: 440px) {

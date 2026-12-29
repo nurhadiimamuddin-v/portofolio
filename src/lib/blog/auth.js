@@ -1,110 +1,149 @@
 import "server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
-import { SignJWT, jwtVerify } from "jose";
+import { Secret } from "otpauth";
+import QRCode from "qrcode";
 import { jsonStore, writable } from "@/lib/storage";
-import { authenticator, beginChallenge, checkChallenge, challengeSeconds, LoginExpired, LoginBlocked } from "@/lib/cms/totp.mjs";
-import { encodePassword, matchesPassword } from "@/lib/cms/password.mjs";
+import { authenticator } from "@/lib/cms/totp.mjs";
+import { changeAccess, challengeSeconds, completeChallenge, currentAccess, findSession,
+  initialAccess, normalize, openChallenge, owner, sessionSeconds } from "@/lib/cms/access.mjs";
+import { verifyGoogle, verifyTurnstile } from "@/lib/cms/providers.mjs";
+import { ContentError } from "@/lib/cms/model.mjs";
 
-const cookieName = "portfolio-cms";
-const pendingCookie = "portfolio-otp";
-const audience = "portfolio-admin";
-const initial = process.env.CMS_PASSWORD || "";
+const access = jsonStore("access.json", initialAccess);
+const sessionName = "studio-session";
+const pendingName = "studio-pending";
 const secret = process.env.CMS_SESSION_SECRET || "";
-const otpSecret = process.env.CMS_TOTP_SECRET || "";
-const totp = authenticator(otpSecret);
-export const configured = Boolean(writable && totp && initial.length >= 10 && secret.length >= 32 &&
-  initial !== secret && initial !== otpSecret && secret !== otpSecret);
-const credentials = jsonStore("credentials.json", () => ({ hash: initial }));
-const challenges = jsonStore("otp.json", () => ({}));
-// Changing either factor invalidates all sessions and outstanding challenges.
-const key = (hash) => createHash("sha256").update(JSON.stringify([secret, hash, otpSecret])).digest();
-const digest = (hash, nonce) => createHash("sha256").update(key(hash)).update(nonce).digest("hex");
-const cookieOptions = {
-  path: "/studio", httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
-};
+const ownerSecret = process.env.CMS_TOTP_SECRET || "";
+const googleId = process.env.GOOGLE_CLIENT_ID?.trim();
+const siteKey = process.env.TURNSTILE_SITE_KEY?.trim();
+const turnstileSecret = process.env.TURNSTILE_SECRET_KEY?.trim();
+const origin = (process.env.STUDIO_ORIGIN || (process.env.VERCEL
+  ? "https://www.nurhadiimamuddin.my.id" : "http://localhost:3000")).trim().replace(/\/$/, "");
 
-async function session() {
-  const token = (await cookies()).get(cookieName)?.value;
-  if (!configured || !token) return null;
+function trustedSite() {
   try {
-    const { hash } = await credentials.read();
-    await jwtVerify(token, key(hash), { algorithms: ["HS256"], audience, requiredClaims: ["exp"] });
-    return hash;
-  } catch {
-    return null;
-  }
+    const url = new URL(origin);
+    if (url.origin !== origin) return null;
+    if (url.protocol === "https:") return url;
+    if (!process.env.VERCEL && url.protocol === "http:" && ["localhost", "127.0.0.1"].includes(url.hostname)) return url;
+  } catch { return null; }
+  return null;
+}
+
+const site = trustedSite();
+const configured = Boolean(writable && site && authenticator(ownerSecret) && secret.length >= 32 &&
+  secret !== ownerSecret && googleId?.endsWith(".apps.googleusercontent.com") &&
+  siteKey && turnstileSecret && siteKey !== turnstileSecret &&
+  ![siteKey, turnstileSecret].some(key => /^[123]x0{10}/.test(key)));
+const options = { httpOnly: true, sameSite: "lax", secure: site?.protocol === "https:", path: "/studio" };
+const random = () => randomBytes(32).toString("base64url");
+function digest(scope, value) {
+  return value && createHmac("sha256", secret).update(JSON.stringify([scope, ownerSecret, googleId, origin, value])).digest("hex");
+}
+
+async function trustedRequest(write = false) {
+  if (!configured) return false;
+  const h = await headers();
+  return h.get("host") === site.host && (!write || h.get("origin") === origin);
+}
+
+async function accessState() {
+  const jar = await cookies();
+  const session = digest("session", jar.get(sessionName)?.value);
+  const pending = digest("pending", jar.get(pendingName)?.value);
+  const state = session || pending ? currentAccess(await access.read()) : initialAccess();
+  return { state, pending, session };
+}
+
+export async function studioUser() {
+  if (!await trustedRequest()) return null;
+  const { state, session } = await accessState();
+  const email = findSession(state, session);
+  if (!email) return null;
+  return { email, isOwner: email === owner };
 }
 
 export async function isAdmin() {
-  return Boolean(await session());
+  return Boolean(await studioUser());
 }
 
-export async function awaitingOtp() {
-  return configured && (await cookies()).has(pendingCookie);
+export async function loginStep() {
+  if (!await trustedRequest()) return { unavailable: true };
+  const { state, pending } = await accessState();
+  const challenge = state.pending.find(item => item.digest === pending);
+  return challenge ? { googleId, nonce: challenge.nonce, expires: challenge.expires } : { siteKey };
 }
 
-const attempts = new Map();
-async function checkPassword(value, hash) {
-  const ip = process.env.VERCEL ? (await headers()).get("x-vercel-forwarded-for") : "local";
-  const now = Date.now();
-  for (const [id, entry] of attempts) if (entry.until <= now) attempts.delete(id);
-  const entry = attempts.get(ip) || { count: 0, until: now + 60000 };
-  if (entry.count >= 8 || attempts.size >= 1000) return false;
-  attempts.set(ip, { ...entry, count: entry.count + 1 });
-  if (!await matchesPassword(value, hash)) return false;
-  attempts.delete(ip);
-  return true;
-}
-
-export async function startLogin(value) {
-  if (!configured) return false;
-  const { hash } = await credentials.read();
-  if (!await checkPassword(value, hash)) return false;
-  const nonce = randomBytes(32).toString("base64url");
-  await challenges.update(state => beginChallenge(state, digest(hash, nonce)));
-  (await cookies()).set(pendingCookie, nonce, { ...cookieOptions, maxAge: challengeSeconds });
-  return true;
-}
-
-export async function finishLogin(code) {
-  const jar = await cookies();
-  const nonce = jar.get(pendingCookie)?.value;
-  if (!configured || !nonce) throw new LoginExpired();
-  const { hash } = await credentials.read();
-  let verified = false;
-  const saved = await challenges.update(state => {
-    const result = checkChallenge(state, digest(hash, nonce), code, totp);
-    verified = result.verified;
+export async function verifyCode(code, token) {
+  if (!await trustedRequest(true)) return "unavailable";
+  if (typeof code !== "string" || !/^\d{6}$/.test(code)) return "invalid";
+  if (!await verifyTurnstile(token, turnstileSecret, site.hostname)) return "cloudflare";
+  const ip = process.env.VERCEL ? (await headers()).get("x-vercel-forwarded-for") : null;
+  const source = digest("source", ip || "local");
+  const ticket = random();
+  const request = { code, ownerSecret, source, digest: digest("pending", ticket), nonce: random() };
+  let status;
+  await access.update(state => {
+    const result = openChallenge(state, request);
+    status = result.status;
     return result.state;
   });
-  if (saved.blockedUntil > Date.now()) throw new LoginBlocked();
-  if (!verified) return false;
-  const token = await new SignJWT({}).setProtectedHeader({ alg: "HS256" })
-    .setAudience(audience).setIssuedAt().setExpirationTime("8h").sign(key(hash));
-  jar.set(pendingCookie, "", { ...cookieOptions, maxAge: 0 });
-  jar.set(cookieName, token, { ...cookieOptions, maxAge: 8 * 60 * 60 });
-  return true;
+  if (status === "ready") {
+    (await cookies()).set(pendingName, ticket, { ...options, maxAge: challengeSeconds });
+  }
+  return status;
+}
+
+export async function signInWithGoogle(credential) {
+  if (!await trustedRequest(true)) return "unavailable";
+  const { state, pending } = await accessState();
+  const challenge = state.pending.find(item => item.digest === pending);
+  if (!challenge) return "expired";
+  const identity = await verifyGoogle(credential, googleId, challenge.nonce).catch(() => null);
+  const ticket = random();
+  let status;
+  await access.update(latest => {
+    const result = completeChallenge(latest, pending, identity, digest("session", ticket));
+    status = result.status;
+    return result.state;
+  });
+  const jar = await cookies();
+  jar.set(pendingName, "", { ...options, maxAge: 0 });
+  if (status === "ok") jar.set(sessionName, ticket, { ...options, maxAge: sessionSeconds });
+  return status;
 }
 
 export async function signOut() {
   const jar = await cookies();
-  jar.set(pendingCookie, "", { ...cookieOptions, maxAge: 0 });
-  jar.set(cookieName, "", { ...cookieOptions, maxAge: 0 });
+  const session = digest("session", jar.get(sessionName)?.value);
+  const pending = digest("pending", jar.get(pendingName)?.value);
+  if (await trustedRequest(true) && (session || pending)) {
+    await access.update(raw => {
+      const state = currentAccess(raw);
+      state.sessions = state.sessions.filter(item => item.digest !== session);
+      state.pending = state.pending.filter(item => item.digest !== pending);
+      return state;
+    });
+  }
+  for (const name of [sessionName, pendingName]) jar.set(name, "", { ...options, maxAge: 0 });
 }
 
-export async function changePassword(current, next, confirm) {
-  const hash = await session();
-  if (!hash) return "Sesi berakhir. Silakan masuk lagi.";
-  if (!await checkPassword(current, hash)) return "Kata sandi saat ini salah atau terlalu banyak percobaan.";
-  if (typeof next !== "string" || next.trim().length < 10 || next.length > 256) return "Gunakan 10–256 karakter.";
-  if (next !== confirm) return "Konfirmasi kata sandi belum sama.";
-  if (current === next) return "Pilih kata sandi yang berbeda dari sebelumnya.";
-  const updated = await encodePassword(next);
-  await credentials.update((record) => {
-    if (record.hash !== hash) throw new Error("Credentials changed");
-    return { hash: updated };
-  });
-  await signOut();
-  return null;
+export async function listAccounts() {
+  if (!(await studioUser())?.isOwner) return [];
+  return (await access.read()).accounts.map(({ email, sub }) => ({ email, active: Boolean(sub) }));
+}
+
+export async function manageAccess(intent, address) {
+  if (!await trustedRequest(true)) throw new ContentError("Masuk kembali sebagai pemilik.");
+  const { session, state } = await accessState();
+  if (findSession(state, session) !== owner) throw new ContentError("Hanya pemilik yang dapat mengubah akses.");
+  const email = normalize(address);
+  const key = intent === "add" ? new Secret({ size: 20 }).base32 : null;
+  const saved = await access.update(raw => changeAccess(currentAccess(raw), findSession(raw, session), intent, email, key));
+  const accounts = saved.accounts.map(({ email, sub }) => ({ email, active: Boolean(sub) }));
+  if (!key) return { accounts };
+  // A new member's setup QR is returned only on creation, never by listAccounts.
+  const qr = await QRCode.toDataURL(authenticator(key, email).toString(), { width: 288, margin: 4 });
+  return { accounts, enrollment: { email, qr } };
 }

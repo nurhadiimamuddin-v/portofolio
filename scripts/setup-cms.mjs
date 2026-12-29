@@ -8,7 +8,7 @@ const env = await readFile(file, "utf8").catch((error) => {
   throw error;
 });
 
-const missing = ["CMS_PASSWORD", "CMS_SESSION_SECRET", "CRON_SECRET", "CMS_TOTP_SECRET"].filter(
+const missing = ["CMS_SESSION_SECRET", "CRON_SECRET", "CMS_TOTP_SECRET"].filter(
   (name) => !new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=`, "m").test(env)
 );
 
@@ -20,4 +20,4 @@ if (missing.length) {
   await appendFile(file, `\n${lines.join("\n")}\n`, { mode: 0o600 });
 }
 
-console.log("Nilai yang sudah ada tetap sama. Jalankan npm run cms:qr di terminal pribadi untuk memasangkan Google Authenticator. Mulai ulang server setelah mengubah .env.local.");
+console.log("Nilai yang sudah ada tetap sama. Jalankan npm run cms:qr di terminal pribadi untuk memasangkan Google Authenticator. Lengkapi STUDIO_ORIGIN, GOOGLE_CLIENT_ID, TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY sesuai STUDIO-LOGIN.md, lalu mulai ulang server.");
