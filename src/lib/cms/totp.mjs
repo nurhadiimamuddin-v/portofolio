@@ -4,7 +4,7 @@ export function authenticator(secret, label = "Admin") {
   const key = secret?.trim().toUpperCase();
   if (!key || !/^[A-Z2-7]{32}$/.test(key)) return null;
   return new TOTP({
-    issuer: "Hadi Studio", label, secret: key,
+    issuer: "Hadverse", label, secret: key,
     algorithm: "SHA1", digits: 6, period: 30,
   });
 }

@@ -6,6 +6,7 @@ import {
 } from "../src/lib/cms/model.mjs";
 import { generateKeyPair, SignJWT } from "jose";
 import { authenticator } from "../src/lib/cms/totp.mjs";
+import { entrySeconds, isLoginPath, newEntry, pendingForPath, validEntry } from "../src/lib/cms/login.mjs";
 import { changeAccess, completeChallenge, findSession, initialAccess, openChallenge, owner } from "../src/lib/cms/access.mjs";
 import { verifyGoogle, verifyTurnstile } from "../src/lib/cms/providers.mjs";
 import { recycledStore, lifetime, active, unpack } from "../src/lib/cms/recycle.mjs";
@@ -18,6 +19,36 @@ const guest = "second@example.com";
 const identity = { email: owner, sub: "primary", email_verified: true, nonce: "nonce" };
 const request = { ownerSecret, source: "source", digest: "cookie", nonce: "nonce",
   code: authenticator(ownerSecret).generate({ timestamp: now }) };
+
+test("each Hadverse entry needs a matching short-lived HttpOnly proof and a 250-character path", () => {
+  const key = "test-session-secret".repeat(2);
+  const { path, proof } = newEntry(key, now);
+  const other = newEntry(key, now);
+  assert.match(path, /^[A-Za-z0-9_-]{250}$/);
+  assert.notEqual(path, other.path);
+  assert.ok(validEntry(path, proof, key, now));
+  assert.equal(validEntry(path, proof, key, now + entrySeconds * 1000), false);
+  assert.equal(validEntry(path, proof, "different".repeat(5), now), false);
+  for (const value of [undefined, "", other.proof, proof + "a", proof.replace(/^./, "9")]) {
+    assert.equal(validEntry(path, value, key, now), false);
+  }
+  assert.equal(validEntry(other.path, proof, key, now), false);
+  for (const value of [null, [path], path.slice(1), path + "a", "/" + path.slice(1)]) {
+    assert.equal(isLoginPath(value), false);
+  }
+});
+
+test("the Google step requires a live OTP challenge for this path and browser", () => {
+  assert.equal(pendingForPath(initialAccess(), "cookie", "flow", now), undefined);
+  const { state } = openChallenge(initialAccess(), { ...request, flow: "flow" }, now);
+  assert.equal(pendingForPath(state, "cookie", "flow", now).nonce, "nonce");
+  assert.ok(!pendingForPath(state, "other", "flow", now));
+  assert.ok(!pendingForPath(state, "cookie", "other", now));
+  assert.ok(!pendingForPath(state, undefined, "flow", now));
+  assert.ok(!pendingForPath(state, "cookie", "flow", now + 300000));
+  const used = completeChallenge(state, "cookie", identity, "session", now);
+  assert.ok(!pendingForPath(used.state, "cookie", "flow", now));
+});
 
 test("OTP opens a five-minute Google challenge, never a session, and cannot be replayed", () => {
   assert.equal(authenticator("invalid"), null);
@@ -181,7 +212,7 @@ for (const group of Object.keys(groups)) {
     const change = { group, revision: "r2", id: "r2", intent: "up" };
     const moved = editPortfolio(created, change, "r3");
     assert.equal(moved[group][0].id, "r2");
-    assert.throws(() => editPortfolio(moved, change, "unused"), /sudah berubah/);
+    assert.throws(() => editPortfolio(moved, change, "unused"), /has changed/);
     const key = groups[group].fields[0].key;
     const edited = editPortfolio(moved, { ...change, intent: "save", revision: "r3",
       values: { ...values[group], [key]: "  Sunting  ", id: "different", extra: "ignored" } }, "r4");

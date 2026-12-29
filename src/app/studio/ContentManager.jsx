@@ -23,7 +23,7 @@ function Input({ field, value = "", onChange, onBusy }) {
   return (
     <label className={type === "textarea" || type === "color" ? ui.full : undefined}>{label}{!optional && <span className={ui.required}> *</span>}
       {type === "textarea" ? <textarea {...props} rows={3} maxLength={1500} /> :
-        type === "row" ? <select {...props}><option value="1">Pertama</option><option value="2">Kedua</option></select> :
+        type === "row" ? <select {...props}><option value="1">First</option><option value="2">Second</option></select> :
         type === "number" ? <input {...props} type="number" min="0" max={key === "latestCount" ? 12 : 6} /> :
         <input {...props} type={type} maxLength={type === "url" ? 2048 : 254} placeholder={type === "url" ? "https://" : undefined} />}
     </label>
@@ -55,7 +55,7 @@ export default function ContentManager({ group, initial, version }) {
   }, [dirty]);
 
   async function edit(value) {
-    if (dirty && !await confirm("Batalkan perubahan?", "Isian yang belum disimpan akan hilang.", "Buang perubahan", "delete")) return;
+    if (dirty && !await confirm("Discard changes?", "You’ll lose any unsaved changes.", "Discard changes", "delete")) return;
     setDraft(value);
     setDirty(false);
     setNotice("");
@@ -64,7 +64,7 @@ export default function ContentManager({ group, initial, version }) {
   }
 
   async function save(intent, id, name) {
-    if (busy || (intent === "delete" && !await confirm("Hapus entri?", `“${name}” akan dipindahkan ke Sampah. Anda bisa memulihkannya selama 30 hari.`, "Hapus", "delete"))) return;
+    if (busy || (intent === "delete" && !await confirm("Delete entry?", `“${name}” will move to Trash. You can restore it within 30 days.`, "Delete", "delete"))) return;
     setError("");
     setNotice("");
     start(async () => {
@@ -75,12 +75,12 @@ export default function ContentManager({ group, initial, version }) {
         setRevision(result.revision);
         setDirty(false);
         setDraft(profile ? result.data : null);
-        setNotice(intent === "delete" ? "Entri dipindahkan ke Sampah selama 30 hari." : "Perubahan sudah tersimpan.");
+        setNotice(intent === "delete" ? "Entry moved to Trash for 30 days." : "Changes saved.");
         if (intent === "save") {
           setQuery("");
           window.scrollTo(0, 0);
         }
-      } catch { setError("Perubahan belum tersimpan. Periksa koneksi Anda."); }
+      } catch { setError("Could not save your changes. Check your connection."); }
     });
   }
 
@@ -97,21 +97,21 @@ export default function ContentManager({ group, initial, version }) {
   const message = notice && <p role="status" className={admin.success}>{notice}</p>;
   const failure = error && <p role="alert" className={admin.error}>{error}</p>;
   if (draft) {
-    const title = blog ? "Tampilan blog" : profile ? "Profil & tampilan" : (draft.id ? "Edit " : "Tambah ") + config.label.toLowerCase();
+    const title = blog ? "Blog settings" : profile ? "Profile & appearance" : (draft.id ? "Edit " : "Add ") + config.entry.toLowerCase();
     return (
       <div className={ui.edit} data-group={group}>
-        {!profile && <button disabled={busy} onClick={() => edit(null)}><ArrowLeftIcon /> Kembali</button>}
+        {!profile && <button disabled={busy} onClick={() => edit(null)}><ArrowLeftIcon /> Back</button>}
         <h1>{title}</h1>
-        <p className={admin.hint}>Kolom bertanda * wajib diisi. Perubahan akan tampil setelah disimpan.</p>
+        <p className={admin.hint}>Fields marked * are required. Saved changes appear on your site.</p>
         {message}
         {blog && <div className={ui.sample}>
-          <small>Pratinjau halaman blog</small>
+          <small>Blog preview</small>
           <BlogIntro profile={draft} preview />
-          <Link href="/blog" target="_blank" rel="noopener noreferrer">Buka blog publik ↗</Link>
+          <Link href="/blog" target="_blank" rel="noopener noreferrer">View public blog ↗</Link>
         </div>}
         {group === "profile" && <div className={ui.shortcuts}>
           {profileGroups.map(([label], i) => <a key={label} href={"#group-" + i}>{label}</a>)}
-          <Link href="/studio?tab=blogSettings">Tampilan blog</Link>
+          <Link href="/studio?tab=blogSettings">Blog settings</Link>
         </div>}
         <form onSubmit={(event) => { event.preventDefault(); save("save", draft.id); }}>
           <fieldset disabled={pending}>
@@ -119,11 +119,11 @@ export default function ContentManager({ group, initial, version }) {
               <section id={"group-" + i} className={ui.block} key={heading || "entry"}>
                 {heading && <h2>{heading}</h2>}
                 {blog && <p className={admin.hint}>{i === 0
-                  ? "Isi satu atau beberapa bagian judul. Kosongkan kata yang disorot untuk judul polos. Warna huruf di atas sorotan menyesuaikan kontras."
-                  : "Halaman blog memuat semua artikel terbit. Read next menawarkan artikel lain sesuai urutan terbit, lalu kembali ke yang terbaru. Isi 0 untuk menyembunyikan bagian tersebut."}</p>}
-                {!profile && <h2>Detail {config.label.toLowerCase()}</h2>}
-                {group === "projects" && <p className={admin.hint}>Gambar tampil utuh di bingkai 4:3. Kartu menampilkan dua baris deskripsi.</p>}
-                {group === "certifications" && <p className={admin.hint}>Pengunjung dapat membuka sertifikat dalam ukuran penuh.</p>}
+                  ? "Fill in at least one part of the title. Leave the highlight blank for plain text. Text color adjusts automatically for contrast."
+                  : "The blog lists all published articles. Read next follows publication order and wraps back to the newest article. Set a count to 0 to hide that section."}</p>}
+                {!profile && <h2>{config.entry} details</h2>}
+                {group === "projects" && <p className={admin.hint}>Cards show the full image in a 4:3 frame and the first two lines of your description.</p>}
+                {group === "certifications" && <p className={admin.hint}>Visitors can open the full-size certificate.</p>}
                 {profile ? <div className={ui.inputs}>{fields.map(input)}</div> : (
                   <div className={ui.entryGrid}>
                     <div className={ui.inputs}>{fields.filter(field => !["image", "document"].includes(field.type)).map(input)}</div>
@@ -136,8 +136,8 @@ export default function ContentManager({ group, initial, version }) {
           <div className={ui.save}>
             {failure}
             <div>
-              <button type="button" className={admin.secondary} disabled={busy} onClick={() => edit(profile ? items : null)}>Batal</button>
-              <button className={admin.primary} type="submit" disabled={busy}>{busy ? "Memproses…" : "Simpan perubahan"}</button>
+              <button type="button" className={admin.secondary} disabled={busy} onClick={() => edit(profile ? items : null)}>Cancel</button>
+              <button className={admin.primary} type="submit" disabled={busy}>{busy ? "Saving…" : "Save changes"}</button>
             </div>
           </div>
         </form>
@@ -154,14 +154,14 @@ export default function ContentManager({ group, initial, version }) {
           <h1>{config.label}<sup className={table.count}>{items.length}</sup></h1>
         </div>
         <button className={admin.primary} disabled={busy} onClick={() => edit(group === "technologies" ? { row: "1" } : {})}>
-          <PlusIcon />Tambah {config.label.toLowerCase()}
+          <PlusIcon />Add {config.entry.toLowerCase()}
         </button>
       </div>
       {message}{failure}
-      <Records title={config.label} detail={group === "technologies" ? "Baris" : "Periode"}
-        empty={!filtered.length && "Belum ada entri yang sesuai."}
-        query={query} onSearch={setQuery} searchLabel={`Cari ${config.label.toLowerCase()}`}
-        toolbar={<span>Gunakan panah untuk mengatur urutan di portofolio.</span>}>
+      <Records title={config.label} detail={group === "technologies" ? "Row" : "Period"}
+        empty={!filtered.length && "No matching entries."}
+        query={query} onSearch={setQuery} searchLabel={`Search ${config.label.toLowerCase()}`}
+        toolbar={<span>Use the arrows to reorder your portfolio.</span>}>
       {filtered.map((item) => {
         const index = items.indexOf(item);
         const name = item.name || item.title;
@@ -173,12 +173,12 @@ export default function ContentManager({ group, initial, version }) {
                 className={["technologies", "education", "careers"].includes(group) ? table.logo : undefined} />}
               <div><strong>{name}</strong><small>{item.org || item.role || item.description}</small></div>
             </div></td>
-            <td><span className={table.badge}>{item.year || (item.row === "1" ? "Pertama" : "Kedua")}</span></td>
+            <td><span className={table.badge}>{item.year || (item.row === "1" ? "First" : "Second")}</span></td>
             <td><div className={table.actions}>
-              <button disabled={busy || index === 0} aria-label={`Naikkan ${name}`} title="Naikkan" onClick={() => save("up", item.id)}><ArrowUpIcon /></button>
-              <button disabled={busy || index === items.length - 1} aria-label={`Turunkan ${name}`} title="Turunkan" onClick={() => save("down", item.id)}><ArrowDownIcon /></button>
+              <button disabled={busy || index === 0} aria-label={`Move ${name} up`} title="Move up" onClick={() => save("up", item.id)}><ArrowUpIcon /></button>
+              <button disabled={busy || index === items.length - 1} aria-label={`Move ${name} down`} title="Move down" onClick={() => save("down", item.id)}><ArrowDownIcon /></button>
               <button className={table.edit} disabled={busy} aria-label={`Edit ${name}`} title="Edit" onClick={() => edit(item)}><Pencil1Icon />Edit</button>
-              <button className={table.remove} disabled={busy} aria-label={`Hapus ${name}`} title="Hapus" onClick={() => save("delete", item.id, name)}><TrashIcon /></button>
+              <button className={table.remove} disabled={busy} aria-label={`Delete ${name}`} title="Delete" onClick={() => save("delete", item.id, name)}><TrashIcon /></button>
             </div></td>
           </tr>
         );

@@ -5,14 +5,13 @@ import { Secret } from "otpauth";
 import QRCode from "qrcode";
 import { jsonStore, writable } from "@/lib/storage";
 import { authenticator } from "@/lib/cms/totp.mjs";
+import { entryName, isLoginPath, pendingForPath, pendingName, sessionName, validEntry } from "@/lib/cms/login.mjs";
 import { changeAccess, challengeSeconds, completeChallenge, currentAccess, findSession,
   initialAccess, normalize, openChallenge, owner, sessionSeconds } from "@/lib/cms/access.mjs";
 import { verifyGoogle, verifyTurnstile } from "@/lib/cms/providers.mjs";
 import { ContentError } from "@/lib/cms/model.mjs";
 
 const access = jsonStore("access.json", initialAccess);
-const sessionName = "studio-session";
-const pendingName = "studio-pending";
 const secret = process.env.CMS_SESSION_SECRET || "";
 const ownerSecret = process.env.CMS_TOTP_SECRET || "";
 const googleId = process.env.GOOGLE_CLIENT_ID?.trim();
@@ -68,21 +67,25 @@ export async function isAdmin() {
   return Boolean(await studioUser());
 }
 
-export async function loginStep() {
+export async function loginStep(path) {
   if (!await trustedRequest()) return { unavailable: true };
+  if (!isLoginPath(path)) return { expired: true };
   const { state, pending } = await accessState();
-  const challenge = state.pending.find(item => item.digest === pending);
-  return challenge ? { googleId, nonce: challenge.nonce, expires: challenge.expires } : { siteKey };
+  const challenge = pendingForPath(state, pending, digest("flow", path));
+  if (challenge) return { googleId, nonce: challenge.nonce, expires: challenge.expires };
+  return validEntry(path, (await cookies()).get(entryName)?.value, secret) ? { siteKey } : { expired: true };
 }
 
-export async function verifyCode(code, token) {
+export async function verifyCode(path, code, token) {
   if (!await trustedRequest(true)) return "unavailable";
+  const jar = await cookies();
+  if (!validEntry(path, jar.get(entryName)?.value, secret)) return "expired";
   if (typeof code !== "string" || !/^\d{6}$/.test(code)) return "invalid";
   if (!await verifyTurnstile(token, turnstileSecret, site.hostname)) return "cloudflare";
   const ip = process.env.VERCEL ? (await headers()).get("x-vercel-forwarded-for") : null;
   const source = digest("source", ip || "local");
   const ticket = random();
-  const request = { code, ownerSecret, source, digest: digest("pending", ticket), nonce: random() };
+  const request = { code, ownerSecret, source, digest: digest("pending", ticket), nonce: random(), flow: digest("flow", path) };
   let status;
   await access.update(state => {
     const result = openChallenge(state, request);
@@ -90,15 +93,17 @@ export async function verifyCode(code, token) {
     return result.state;
   });
   if (status === "ready") {
-    (await cookies()).set(pendingName, ticket, { ...options, maxAge: challengeSeconds });
+    jar.set(entryName, "", { ...options, maxAge: 0 });
+    jar.set(pendingName, ticket, { ...options, maxAge: challengeSeconds });
   }
   return status;
 }
 
-export async function signInWithGoogle(credential) {
+export async function signInWithGoogle(path, credential) {
   if (!await trustedRequest(true)) return "unavailable";
+  if (!isLoginPath(path)) return "expired";
   const { state, pending } = await accessState();
-  const challenge = state.pending.find(item => item.digest === pending);
+  const challenge = pendingForPath(state, pending, digest("flow", path));
   if (!challenge) return "expired";
   const identity = await verifyGoogle(credential, googleId, challenge.nonce).catch(() => null);
   const ticket = random();
@@ -126,7 +131,7 @@ export async function signOut() {
       return state;
     });
   }
-  for (const name of [sessionName, pendingName]) jar.set(name, "", { ...options, maxAge: 0 });
+  for (const name of [sessionName, pendingName, entryName]) jar.set(name, "", { ...options, maxAge: 0 });
 }
 
 export async function listAccounts() {
@@ -135,9 +140,9 @@ export async function listAccounts() {
 }
 
 export async function manageAccess(intent, address) {
-  if (!await trustedRequest(true)) throw new ContentError("Masuk kembali sebagai pemilik.");
+  if (!await trustedRequest(true)) throw new ContentError("Sign in again as the owner.");
   const { session, state } = await accessState();
-  if (findSession(state, session) !== owner) throw new ContentError("Hanya pemilik yang dapat mengubah akses.");
+  if (findSession(state, session) !== owner) throw new ContentError("Only the owner can manage access.");
   const email = normalize(address);
   const key = intent === "add" ? new Secret({ size: 20 }).base32 : null;
   const saved = await access.update(raw => changeAccess(currentAccess(raw), findSession(raw, session), intent, email, key));

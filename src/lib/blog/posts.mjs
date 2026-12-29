@@ -1,9 +1,9 @@
 import { mediaName } from "../cms/model.mjs";
 
 export const covers = [
-  { src: "/blog/layers.svg", label: "Lapisan" },
-  { src: "/blog/signal.svg", label: "Sinyal" },
-  { src: "/blog/windows.svg", label: "Jendela" },
+  { src: "/blog/layers.svg", label: "Layers" },
+  { src: "/blog/signal.svg", label: "Signal" },
+  { src: "/blog/windows.svg", label: "Windows" },
 ];
 
 export function slugify(value) {
@@ -45,13 +45,13 @@ export function editPosts(posts, form, id, now) {
   };
   const previous = posts.find((post) => post.id === read("id"));
   if (read("id") && (!previous || previous.updatedAt !== read("updatedAt"))) {
-    throw new PostError("Artikel sudah diubah atau dihapus. Salin perubahan Anda, lalu muat ulang halaman.");
+    throw new PostError("This article was edited or deleted. Copy your changes and reload the page.");
   }
   const status = read("intent");
   if (status === "delete" && previous) {
     return posts.filter((post) => post !== previous);
   }
-  if (!["draft", "published"].includes(status)) throw new PostError("Pilih tindakan yang valid.");
+  if (!["draft", "published"].includes(status)) throw new PostError("Choose a valid action.");
 
   const title = read("title");
   const slug = read("slug") || slugify(title);
@@ -60,24 +60,24 @@ export function editPosts(posts, form, id, now) {
   const body = read("body");
   const cover = read("cover") || covers[0].src;
   const coverAlt = read("coverAlt");
-  if (!title || title.length > 150) throw new PostError("Masukkan judul hingga 150 karakter.");
-  if (!slug || slug !== slugify(slug)) throw new PostError("Gunakan huruf kecil, angka, dan tanda hubung untuk slug.");
+  if (!title || title.length > 150) throw new PostError("Enter a title of up to 150 characters.");
+  if (!slug || slug !== slugify(slug)) throw new PostError("Use lowercase letters, numbers, and hyphens in the slug.");
   if (posts.some((post) => post !== previous && post.slug === slug)) {
-    throw new PostError("Slug sudah digunakan. Pilih alamat artikel lain.");
+    throw new PostError("Slug already in use. Choose a different article URL.");
   }
   if (status === "published" && (!body || !excerpt)) {
-    throw new PostError("Lengkapi ringkasan dan isi artikel sebelum menerbitkan.");
+    throw new PostError("Add a summary and article body before publishing.");
   }
   if (category.length > 40 || excerpt.length > 300 || body.length > 100000 || coverAlt.length > 180) {
-    throw new PostError("Salah satu isian melebihi batas karakter.");
+    throw new PostError("One of the fields exceeds its character limit.");
   }
   if (cover.length > 2048 || !validCover(cover)) {
-    throw new PostError("Pilih sampul atau masukkan URL gambar HTTPS yang valid.");
+    throw new PostError("Choose a cover or enter a valid HTTPS image URL.");
   }
   const leading = read("leading") || "1.82";
   const gap = read("gap") || "1.25";
   if (!["1.25","1.5","1.75","1.82","2","2.5"].includes(leading) || !["0","0.5","1","1.25","1.5","2","3"].includes(gap)) {
-    throw new PostError("Jarak tulisan tidak valid.");
+    throw new PostError("Choose valid text spacing.");
   }
   const post = {
     leading, gap,

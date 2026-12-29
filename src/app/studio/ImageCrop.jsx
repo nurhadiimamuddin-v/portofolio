@@ -22,7 +22,7 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
   const drag = useRef(null);
   const [image, setImage] = useState(null);
   const [position, setPosition] = useState(center);
-  const [shape, setShape] = useState(mode === "cover" ? "16:9" : "Asli");
+  const [shape, setShape] = useState(mode === "cover" ? "16:9" : "Original");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
   const local = typeof source !== "string";
@@ -34,8 +34,8 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
     original.crossOrigin = "anonymous";
     original.referrerPolicy = "no-referrer";
     original.onload = () => setImage(original);
-    original.onerror = () => setError(local ? "Gambar tidak bisa dibaca." :
-      "Gambar tidak tersedia atau situs sumber membatasi pemotongan. Unggah berkas dari perangkat Anda.");
+    original.onerror = () => setError(local ? "Could not read the image." :
+      "The image is unavailable or its host blocks cropping. Upload a file from your device.");
     original.src = local ? URL.createObjectURL(source) : source;
     return () => {
       original.onload = original.onerror = null;
@@ -74,23 +74,23 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
       onApply(blob);
     } catch {
       setSaving(false);
-      setError("Potongan tidak dapat disimpan. Pilih area lebih kecil atau unggah gambar lain.");
+      setError("Could not save the crop. Try a smaller area or upload a different image.");
     }
   }
 
   return (
-    <dialog className={styles.dialog} ref={dialog} aria-label="Potong gambar"
+    <dialog className={styles.dialog} ref={dialog} aria-label="Crop image"
       onCancel={e => { e.preventDefault(); if (!saving) onCancel(); }}>
       <div className={styles.row}>
-        <h2>{mode === "cover" ? "Potong sampul" : "Potong foto"}</h2>
-        <button type="button" disabled={saving} onClick={onCancel} aria-label="Tutup pemotong"><Cross2Icon /></button>
+        <h2>{mode === "cover" ? "Crop cover" : "Crop photo"}</h2>
+        <button type="button" disabled={saving} onClick={onCancel} aria-label="Close crop tool"><Cross2Icon /></button>
       </div>
       {error && <p className={admin.error} role="alert">{error}</p>}
-      {!image && !error && <p role="status">Memuat gambar…</p>}
+      {!image && !error && <p role="status">Loading image…</p>}
       {image && <>
-        <p>Geser foto atau gunakan tombol panah saat bingkai dipilih.</p>
+        <p>Drag the photo or select the frame and use the arrow keys.</p>
         <div className={styles.stage}>
-          <div className={styles.frame} tabIndex={0} role="group" aria-label="Posisi foto"
+          <div className={styles.frame} tabIndex={0} role="group" aria-label="Image position"
             style={{ aspectRatio: ratio, width: `min(100%, ${44 * ratio}svh)` }}
             onPointerDown={e => {
               e.currentTarget.setPointerCapture(e.pointerId);
@@ -110,22 +110,22 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
           </div>
         </div>
         <div className={styles.row}>
-          {mode === "cover" ? <strong>Sampul 16:9</strong> :
-            <label>Rasio<select value={shape} onChange={e => { setShape(e.target.value); setPosition(center); }}>
-              {["Asli", ...Object.keys(ratios)].map(key => <option key={key}>{key}</option>)}
+          {mode === "cover" ? <strong>16:9 cover</strong> :
+            <label>Aspect ratio<select value={shape} onChange={e => { setShape(e.target.value); setPosition(center); }}>
+              {["Original", ...Object.keys(ratios)].map(key => <option key={key}>{key}</option>)}
             </select></label>}
           <label className={styles.zoom}>Zoom {Math.round(position.zoom * 100)}%
             <input type="range" min="1" max="5" step=".01" value={position.zoom}
               onChange={e => setPosition({ ...position, zoom: Number(e.target.value) })} />
           </label>
-          <button type="button" onClick={() => setPosition(center)} title="Atur ulang" aria-label="Atur ulang"><ResetIcon /></button>
+          <button type="button" onClick={() => setPosition(center)} title="Reset" aria-label="Reset"><ResetIcon /></button>
         </div>
       </>}
       <div className={styles.actions}>
-        <button type="button" disabled={saving} onClick={onCancel}>Batal</button>
-        {local && <button type="button" className={admin.secondary} disabled={saving || !image} onClick={() => onApply(source)}>Gunakan asli</button>}
+        <button type="button" disabled={saving} onClick={onCancel}>Cancel</button>
+        {local && <button type="button" className={admin.secondary} disabled={saving || !image} onClick={() => onApply(source)}>Use original</button>}
         <button type="button" className={admin.primary} disabled={saving || !image} onClick={apply}>
-          <CropIcon />{saving ? "Memproses…" : "Terapkan"}
+          <CropIcon />{saving ? "Processing…" : "Apply"}
         </button>
       </div>
     </dialog>

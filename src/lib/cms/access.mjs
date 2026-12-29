@@ -23,15 +23,15 @@ export function findSession(state, digest, now = Date.now()) {
 }
 
 export function changeAccess(state, actor, intent, address, secret) {
-  if (actor !== owner) throw new ContentError("Hanya pemilik yang dapat mengubah akses.");
+  if (actor !== owner) throw new ContentError("Only the owner can manage access.");
   const email = normalize(address);
-  if (!isEmail(email) || email === owner) throw new ContentError("Masukkan alamat Google lain yang valid.");
+  if (!isEmail(email) || email === owner) throw new ContentError("Enter a different, valid Google email address.");
   const exists = state.accounts.some(a => a.email === email);
   if (intent === "add" && secret) {
-    if (exists) throw new ContentError("Akun ini sudah terdaftar.");
+    if (exists) throw new ContentError("This account is already registered.");
     return { ...state, accounts: [...state.accounts, { email, secret }] };
   }
-  if (intent !== "remove" || !exists) throw new ContentError("Akun tidak ditemukan.");
+  if (intent !== "remove" || !exists) throw new ContentError("Account not found.");
   const keep = item => item.email !== email;
   return { ...state, accounts: state.accounts.filter(keep), sessions: state.sessions.filter(keep),
     pending: state.pending.filter(keep) };
@@ -39,7 +39,7 @@ export function changeAccess(state, actor, intent, address, secret) {
 
 // Only called after a successful, server-side Turnstile check. The OTP identifies
 // a single account. Ambiguous matches must wait for the next time step.
-export function openChallenge(raw, { code, ownerSecret, digest, nonce, source }, now = Date.now()) {
+export function openChallenge(raw, { code, ownerSecret, digest, nonce, source, flow }, now = Date.now()) {
   const state = currentAccess(raw, now);
   const limit = state.limits.find(entry => entry.source === source);
   if (limit?.count >= 5) return { state, status: "blocked" };
@@ -56,7 +56,7 @@ export function openChallenge(raw, { code, ownerSecret, digest, nonce, source },
     return { state: { ...state, limits }, status: count >= 5 ? "blocked" : "invalid" };
   }
   const accounts = state.accounts.map(a => a === match.account ? { ...a, lastCounter: match.counter } : a);
-  const pending = [...state.pending, { email: match.account.email, digest, nonce, expires: now + cooldown }];
+  const pending = [...state.pending, { email: match.account.email, digest, nonce, flow, expires: now + cooldown }];
   return { state: { ...state, accounts, pending, limits }, status: "ready" };
 }
 

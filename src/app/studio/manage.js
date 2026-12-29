@@ -11,11 +11,11 @@ import { StorageError } from "@/lib/storage";
 function failure(error) {
   if (error instanceof ContentError || error instanceof StorageError) return { error: error.message };
   console.error("CMS write failed", error.name);
-  return { error: "Perubahan gagal disimpan. Coba lagi." };
+  return { error: "Could not save your changes. Try again." };
 }
 
 export async function manageContent(change) {
-  if (!await isAdmin()) return { error: "Sesi berakhir. Masuk kembali di tab baru." };
+  if (!await isAdmin()) return { error: "Your session expired. Sign in again in a new tab." };
   try {
     const result = await savePortfolio(change);
     revalidatePath("/");
@@ -31,7 +31,7 @@ export async function manageContent(change) {
 }
 
 export async function manageMessage(id, intent) {
-  if (!await isAdmin()) return { error: "Sesi berakhir. Silakan masuk kembali." };
+  if (!await isAdmin()) return { error: "Your session expired. Sign in again." };
   try {
     await updateMessage(id, intent);
     revalidatePath("/studio");
@@ -50,7 +50,7 @@ export async function updateAccess(intent, email) {
 }
 
 export async function restore(group, key) {
-  if (!await isAdmin()) return { error: "Silakan masuk kembali." };
+  if (!await isAdmin()) return { error: "Please sign in again." };
   try {
     await restoreItem(group, key);
     revalidatePath("/", "layout");

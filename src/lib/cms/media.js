@@ -18,13 +18,13 @@ function extension(bytes) {
 }
 
 export async function uploadMedia(request) {
-  if (!writable) throw new ContentError("Penyimpanan belum terhubung.");
-  if (Number(request.headers.get("content-length")) > maxBytes) throw new ContentError("Ukuran maksimal 4 MB.");
+  if (!writable) throw new ContentError("Storage is not connected.");
+  if (Number(request.headers.get("content-length")) > maxBytes) throw new ContentError("The file size limit is 4 MB.");
   const bytes = Buffer.from(await request.arrayBuffer());
-  if (!bytes.length || bytes.length > maxBytes) throw new ContentError("Unggah berkas hingga 4 MB.");
+  if (!bytes.length || bytes.length > maxBytes) throw new ContentError("Upload a file up to 4 MB.");
   const ext = extension(bytes);
   if (!ext || types[ext] !== request.headers.get("content-type")) {
-    throw new ContentError("Gunakan JPG, PNG, WebP, atau PDF yang valid.");
+    throw new ContentError("Choose a valid JPG, PNG, WebP, or PDF file.");
   }
   const name = `${randomUUID()}.${ext}`;
   if (remote) {

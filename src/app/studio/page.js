@@ -5,7 +5,9 @@ import Link from "next/link";
 import { ArrowTopRightIcon, PlusIcon, DashboardIcon, EnvelopeClosedIcon, PersonIcon, BackpackIcon,
   LayersIcon, IdCardIcon, CheckCircledIcon, CodeIcon, FileTextIcon, ReaderIcon, MixerHorizontalIcon, TrashIcon,
   QuestionMarkCircledIcon, LockClosedIcon, ChevronRightIcon, Pencil1Icon } from "@radix-ui/react-icons";
-import { studioUser, loginStep, listAccounts } from "@/lib/blog/auth";
+import { redirect } from "next/navigation";
+import { defaultPortfolio } from "@/data/portfolio";
+import { studioUser, listAccounts } from "@/lib/blog/auth";
 import { getAllPosts } from "@/lib/blog/store";
 import { local, writable } from "@/lib/storage";
 import { getCv } from "@/lib/cv/store";
@@ -14,7 +16,6 @@ import { getPortfolio } from "@/lib/cms/portfolio";
 import { groups } from "@/lib/cms/model.mjs";
 import { ConfirmationProvider, SignOut } from "./Confirm";
 import CvEditor from "./CvEditor";
-import Login from "./Login";
 import Dashboard from "./Dashboard";
 import Editor from "./Editor";
 import ContentManager from "./ContentManager";
@@ -23,8 +24,6 @@ import Thumbnail from "./Thumbnail";
 import { Inbox, Security } from "./Account";
 import styles from "./controls.module.css";
 import ui from "./studio.module.css";
-
-export const metadata = { title: "Studio | Nur Hadi Imamuddin", robots: { index: false, follow: false } };
 
 const icons = {
   overview: DashboardIcon, messages: EnvelopeClosedIcon, profile: PersonIcon, education: BackpackIcon,
@@ -39,43 +38,43 @@ function SectionIcon({ section }) {
 }
 
 const navigation = [
-  ["Ruang kerja", [
-    ["overview", "Ringkasan"], ["messages", "Pesan"],
+  ["Workspace", [
+    ["overview", "Overview"], ["messages", "Inbox"],
   ]],
-  ["Portofolio", [
-    ["profile", "Profil & tampilan"], ["education", "Pendidikan"],
-    ["projects", "Proyek"], ["careers", "Karier"],
-    ["certifications", "Sertifikasi"], ["technologies", "Teknologi"],
+  ["Portfolio", [
+    ["profile", "Profile & appearance"], ["education", "Education"],
+    ["projects", "Projects"], ["careers", "Experience"],
+    ["certifications", "Certifications"], ["technologies", "Technologies"],
     ["cv", "Curriculum Vitae"],
   ]],
   ["Blog", [
-    ["blog", "Artikel"], ["blogSettings", "Tampilan blog"],
+    ["blog", "Articles"], ["blogSettings", "Blog settings"],
   ]],
-  ["Pengelolaan", [["trash", "Sampah"], ["guide", "Panduan"], ["security", "Keamanan"]]],
+  ["Management", [["trash", "Trash"], ["guide", "Guide"], ["security", "Security"]]],
 ];
 const sections = navigation.flatMap(([, items]) => items);
 const urlFor = (key) => key === "overview" ? "/studio" : key === "cv" ? "/studio?edit=cv" : `/studio?tab=${key}`;
 
 function Overview({ site, posts, messages, user }) {
   const cards = [
-    ["projects", "Proyek", site.projects.length],
-    ["certifications", "Sertifikasi", site.certifications.length],
-    ["blog", "Artikel terbit", posts.filter((post) => post.status === "published").length],
-    ["messages", "Pesan baru", messages.filter((item) => !item.read).length],
+    ["projects", "Projects", site.projects.length],
+    ["certifications", "Certifications", site.certifications.length],
+    ["blog", "Published articles", posts.filter((post) => post.status === "published").length],
+    ["messages", "Unread messages", messages.filter((item) => !item.read).length],
   ];
   return (
     <>
       <section className={ui.welcome}>
         <div>
-          <h1>{user.isOwner ? <>Halo, <span>{site.profile.accent}.</span></> : "Selamat datang."}</h1>
-          <p>Kelola portofolio, artikel, dan pesan Anda.</p>
+          <h1>{user.isOwner ? <>Hello, <span>{site.profile.accent}.</span></> : "Welcome back."}</h1>
+          <p>Manage your portfolio, articles, and messages.</p>
         </div>
         <div className={styles.controls}>
-          <Link href={urlFor("profile")} className={styles.secondary}><Pencil1Icon aria-hidden />Edit profil</Link>
-          <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> Tulis artikel</Link>
+          <Link href={urlFor("profile")} className={styles.secondary}><Pencil1Icon aria-hidden />Edit profile</Link>
+          <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> New article</Link>
         </div>
       </section>
-      {!local && !process.env.CRON_SECRET && <p role="alert" className={styles.error}>Atur CRON_SECRET di Vercel dan deploy ulang agar Sampah dibersihkan otomatis.</p>}
+      {!local && !process.env.CRON_SECRET && <p role="alert" className={styles.error}>Set CRON_SECRET in Vercel and redeploy to empty the trash automatically.</p>}
       <div className={ui.stats}>
         {cards.map(([key, title, total]) => (
           <Link href={urlFor(key)} key={key} prefetch={false}>
@@ -89,8 +88,8 @@ function Overview({ site, posts, messages, user }) {
       <div className={ui.columns}>
         <section>
           <div className={ui.blockHeading}>
-            <h2>Proyek pilihan</h2>
-            <Link href={urlFor("projects")}>Kelola proyek</Link>
+            <h2>Featured projects</h2>
+            <Link href={urlFor("projects")}>Manage projects</Link>
           </div>
           <div className={ui.worklist}>
             {site.projects.slice(0, 3).map((project) => (
@@ -100,29 +99,29 @@ function Overview({ site, posts, messages, user }) {
                 <span>{project.year}</span>
               </Link>
             ))}
-            {!site.projects.length && <p className={styles.hint}>Proyek yang ditambahkan akan tampil di sini.</p>}
+            {!site.projects.length && <p className={styles.hint}>Your projects will appear here.</p>}
           </div>
         </section>
         <section>
           <div className={ui.blockHeading}>
-            <h2>Artikel terakhir</h2>
-            <Link href={urlFor("blog")}>Semua artikel</Link>
+            <h2>Recent articles</h2>
+            <Link href={urlFor("blog")}>All articles</Link>
           </div>
           <div className={ui.writing}>
             {posts.slice(0, 3).map(post => (
               <Link key={post.id} href={`/studio?edit=${post.id}`} prefetch={false}>
                 <Thumbnail src={post.cover} width="96" height="70" />
-                <div><small data-published={post.status === "published"}>{post.status === "published" ? "Terbit" : "Draf"}</small>
+                <div><small data-published={post.status === "published"}>{post.status === "published" ? "Published" : "Draft"}</small>
                   <strong>{post.title}</strong></div>
               </Link>
             ))}
-            {!posts.length && <p className={styles.hint}>Belum ada artikel.</p>}
+            {!posts.length && <p className={styles.hint}>No articles yet.</p>}
           </div>
         </section>
         {messages.length > 0 && <section className={ui.recent}>
           <div className={ui.blockHeading}>
-            <h2>Pesan terbaru</h2>
-            <Link href={urlFor("messages")}>Lihat semua</Link>
+            <h2>Recent messages</h2>
+            <Link href={urlFor("messages")}>View all</Link>
           </div>
           <div className={ui.writing}>
             {messages.slice(0, 3).map(item => (
@@ -139,7 +138,7 @@ function Overview({ site, posts, messages, user }) {
 
 async function Workspace({ query, section, user }) {
   if (section === "guide") return <Guide />;
-  if (!writable) return <p role="alert">Hubungkan Vercel Blob privat dan atur BLOB_READ_WRITE_TOKEN untuk menggunakan CMS.</p>;
+  if (!writable) return <p role="alert">Connect a private Vercel Blob store and set BLOB_READ_WRITE_TOKEN to use Hadverse.</p>;
   if (section === "trash") return <Trash items={await getTrash()} />;
   const { edit, saved } = query;
   if (section === "security") return <Security user={user} initial={user.isOwner ? await listAccounts() : []} />;
@@ -159,7 +158,7 @@ async function Workspace({ query, section, user }) {
   const posts = await getAllPosts();
   if (edit) {
     const post = posts.find((item) => item.id === edit);
-    if (!post && edit !== "new") return <p>Artikel tidak ditemukan. <Link href="/studio?tab=blog">Kembali ke artikel</Link></p>;
+    if (!post && edit !== "new") return <p>Article not found. <Link href="/studio?tab=blog">Back to articles</Link></p>;
     return <Editor key={edit} post={post} />;
   }
   const rows = posts.map(({ id, title, status, slug, cover }) => ({ id, title, status, slug, cover }));
@@ -168,16 +167,9 @@ async function Workspace({ query, section, user }) {
 
 export default async function Admin({ searchParams }) {
   const query = await searchParams;
-  let user;
-  try {
-    user = await studioUser();
-    if (!user) {
-      const step = await loginStep();
-      return <Login key={step.nonce || "otp"} step={step} reason={query.login} />;
-    }
-  } catch {
-    return <Login step={{ unavailable: true }} />;
-  }
+  const user = await studioUser().catch(() => null);
+  if (!user) redirect("/studio?login=expired");
+  const { profile } = await getPortfolio().catch(() => defaultPortfolio);
   const selected = query.edit ? (query.edit === "cv" ? "cv" : "blog") : query.tab;
   const [section, label] = sections.find(([key]) => key === selected) || sections[0];
   let content;
@@ -185,14 +177,14 @@ export default async function Admin({ searchParams }) {
     content = await Workspace({ query, section, user });
   } catch (error) {
     console.error("CMS unavailable", error.name);
-    content = <p role="alert">Data belum dapat dimuat. Periksa penyimpanan dan muat ulang halaman.</p>;
+    content = <p role="alert">Could not load your data. Check the storage connection and reload the page.</p>;
   }
   return (
-    <div className={`${styles.shell} ${ui.studio}`} data-section={section} lang="id">
+    <div className={`${styles.shell} ${ui.studio}`} data-section={section} lang="en">
       <ConfirmationProvider>
         <aside className={ui.side}>
-          <Link className={ui.brand} prefetch={false} href="/studio"><span className={ui.mark} aria-hidden>H</span>Hadi Studio</Link>
-          <Link className={ui.mobileSite} prefetch={false} href="/" target="_blank" rel="noopener noreferrer">Lihat situs <ArrowTopRightIcon aria-hidden /></Link>
+          <Link className={ui.brand} prefetch={false} href="/studio"><img className={ui.mark} alt="" width="40" height="40" src={profile.logo} />Hadverse</Link>
+          <Link className={ui.mobileSite} prefetch={false} href="/" target="_blank" rel="noopener noreferrer">View site <ArrowTopRightIcon aria-hidden /></Link>
           <StudioNav key={section} label={label}>
             {navigation.map(([group, items]) => (
               <div key={group}>
@@ -209,8 +201,8 @@ export default async function Admin({ searchParams }) {
         </aside>
         <div className={ui.body}>
           <header className={ui.top}>
-            <div><Link href="/studio" prefetch={false}>Studio</Link><ChevronRightIcon aria-hidden />{label}{local && <small>Lokal</small>}</div>
-            <Link href="/" prefetch={false} target="_blank" rel="noopener noreferrer">Lihat situs <ArrowTopRightIcon aria-hidden /></Link>
+            <div><Link href="/studio" prefetch={false}>Hadverse</Link><ChevronRightIcon aria-hidden />{label}{local && <small>Local</small>}</div>
+            <Link href="/" prefetch={false} target="_blank" rel="noopener noreferrer">View site <ArrowTopRightIcon aria-hidden /></Link>
           </header>
           <main className={styles.main}>{content}</main>
         </div>

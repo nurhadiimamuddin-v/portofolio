@@ -6,18 +6,18 @@ export const emptyCv = { name: "", headline: "", email: "", phone: "", address: 
 
 function clean(value, max = 240, required = false) {
   if (typeof value !== "string" || value.length > max || (required && !value.trim())) {
-    throw new CvError(`Periksa isian wajib dan batas ${max} karakter.`);
+    throw new CvError(`Check the required fields and the ${max}-character limit.`);
   }
   return value.trim().normalize("NFC").replace(/\r\n?/g, "\n").replace(/\t/g, " ");
 }
 
 function list(value, limit) {
-  if (!Array.isArray(value) || value.length > limit) throw new CvError(`Maksimal ${limit} bagian atau entri.`);
+  if (!Array.isArray(value) || value.length > limit) throw new CvError(`Use up to ${limit} sections or entries.`);
   return value;
 }
 
 export function validateCv(input) {
-  if (!input || JSON.stringify(input).length > 85000) throw new CvError("Isi CV terlalu panjang.");
+  if (!input || JSON.stringify(input).length > 85000) throw new CvError("Your CV is too long.");
   return {
     name: clean(input.name, 100, true),
     headline: clean(input.headline, 200),

@@ -34,7 +34,7 @@ export function jsonStore(name, initialValue) {
   }
 
   async function commit(change) {
-    if (!writable) throw new StorageError("Hubungkan penyimpanan privat terlebih dahulu.");
+    if (!writable) throw new StorageError("Connect private storage first.");
     const { value, etag } = await snapshot();
     const next = change(value);
     const content = JSON.stringify(next, null, 2);
@@ -46,7 +46,7 @@ export function jsonStore(name, initialValue) {
         });
       } catch (error) {
         if (error instanceof BlobPreconditionFailedError) {
-          throw new StorageConflict("Versi yang lebih baru sudah disimpan. Muat ulang sebelum mengubahnya.");
+          throw new StorageConflict("A newer version has been saved. Reload the page before editing.");
         }
         throw error;
       }

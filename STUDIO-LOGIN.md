@@ -1,6 +1,6 @@
-# Mengaktifkan login Hadi Studio
+# Mengaktifkan login Hadverse
 
-Buka Studio di [komputer lokal](http://localhost:3000/studio) atau [situs publik](https://www.nurhadiimamuddin.my.id/studio) setelah konfigurasi selesai. Isi enam kotak dengan kode Google Authenticator. Studio memeriksa kode otomatis setelah Cloudflare Turnstile selesai. Selanjutnya, pilih **Masuk dengan Google**. Gunakan akun yang dipasangkan dengan OTP tadi.
+Buka Studio di [komputer lokal](http://localhost:3000/studio) atau [situs publik](https://www.nurhadiimamuddin.my.id/studio) setelah konfigurasi selesai. Saat belum masuk, `/studio` mengarahkan ke `/studio/{code}` dengan 250 karakter acak dan cookie HttpOnly yang berlaku 10 menit. Gunakan tab yang sama. Membuka `/studio` lagi akan memulai verifikasi baru. URL saja tidak memberikan akses. Isi enam kotak dengan kode Google Authenticator. Studio memeriksa kode otomatis setelah Cloudflare Turnstile selesai. Selanjutnya, pilih **Sign in with Google**. Gunakan akun yang dipasangkan dengan OTP tadi.
 
 Hanya **nurhadiimamuddin@gmail.com** yang mendapat akses awal sebagai pemilik. Tidak ada pendaftaran publik. Pemilik dapat menambah dan mencabut akses melalui **Keamanan**. Akun tambahan bisa mengubah konten dan CV, mengunggah media, membaca pesan, serta mengelola Sampah. Tambahkan hanya orang yang Anda percayai.
 
@@ -27,17 +27,17 @@ Contoh produksi di bawah memakai `www.nurhadiimamuddin.my.id`. Periksa alamat ak
    ```
 
 2. Skrip melengkapi `CMS_SESSION_SECRET`, `CMS_TOTP_SECRET`, dan `CRON_SECRET` yang belum ada di `.env.local`. Nilai lama tetap dipakai. Simpan salinan aman di pengelola kata sandi.
-3. Jika Google Authenticator sudah terpasang untuk kunci yang sama, gunakan entri Hadi Studio yang lama. Untuk ponsel baru jalankan `npm run cms:qr` di terminal pribadi. Di aplikasi Google Authenticator tekan **+ → Pindai kode QR**. Pilihan manual memakai nilai Base32 `CMS_TOTP_SECRET` dengan jenis berdasarkan waktu. Aktifkan pengaturan waktu otomatis ponsel.
-4. Untuk server publik, pertahankan kunci produksi yang sudah dipasangkan. Jika belum ada, buat kunci terpisah di salinan lokal privat tanpa `.env.local` menggunakan dua perintah di atas. Pindai QR di salinan tersebut dan beri nama **Hadi Studio Produksi** agar mudah dibedakan dari akun lokal. Simpan kuncinya untuk langkah 5.
+3. Jika Google Authenticator sudah terpasang untuk kunci yang sama, gunakan entri lama tanpa perlu memindai ulang. Untuk ponsel baru jalankan `npm run cms:qr` di terminal pribadi. Di aplikasi Google Authenticator tekan **+ → Pindai kode QR**. Pilihan manual memakai nilai Base32 `CMS_TOTP_SECRET` dengan jenis berdasarkan waktu. Aktifkan pengaturan waktu otomatis ponsel.
+4. Untuk server publik, pertahankan kunci produksi yang sudah dipasangkan. Jika belum ada, buat kunci terpisah di salinan lokal privat tanpa `.env.local` menggunakan dua perintah di atas. Pindai QR di salinan tersebut dan beri nama **Hadverse Produksi** agar mudah dibedakan dari akun lokal. Simpan kuncinya untuk langkah 5.
 
 Jangan kirimkan QR, OTP, token, atau isi `.env.local` lewat chat. Hindari membagikan layar saat QR tampil. Jangan menaruh rahasia di variabel berawalan `NEXT_PUBLIC_`.
 
 ## 2. Buat Client ID Google
 
 1. Buka [Google Cloud Console](https://console.cloud.google.com/) dengan akun pemilik. Pilih proyek yang akan digunakan atau buat proyek baru.
-2. Buka **Google Auth Platform → Branding**. Bila diminta, pilih **Get started**. Isi nama aplikasi **Hadi Studio**, alamat dukungan dan kontak pengembang. Jika perlu, cantumkan domain resmi `nurhadiimamuddin.my.id`. Lengkapi informasi yang diminta konsol dan simpan.
+2. Buka **Google Auth Platform → Branding**. Bila diminta, pilih **Get started**. Isi nama aplikasi **Hadverse**, alamat dukungan dan kontak pengembang. Jika perlu, cantumkan domain resmi `nurhadiimamuddin.my.id`. Lengkapi informasi yang diminta konsol dan simpan.
 3. Pada **Audience**, pilih **External** agar akun Gmail pribadi bisa digunakan. Saat aplikasi masih dalam mode **Testing**, tambahkan email pemilik dan akun penguji melalui **Test users** bila tersedia. Daftar pengguna Google ini terpisah dari izin yang dikelola Studio. Lihat [petunjuk penyiapan layar persetujuan](https://developers.google.com/workspace/guides/configure-oauth-consent).
-4. Di **Clients → Create client**, pilih **Web application**. Beri nama misalnya **Hadi Studio Web**.
+4. Di **Clients → Create client**, pilih **Web application**. Beri nama misalnya **Hadverse Web**.
 5. Masukkan alamat berikut di **Authorized JavaScript origins**. Buat satu entri per baris, tanpa `/studio` dan tanpa garis miring di akhir.
 
    ```text
@@ -54,9 +54,9 @@ Ikuti [petunjuk Google Identity Services](https://developers.google.com/identity
 ## 3. Buat widget Cloudflare Turnstile
 
 1. Masuk ke [Cloudflare Dashboard](https://dash.cloudflare.com/) lalu cari **Turnstile** di akun Anda. Pilih **Add widget**.
-2. Beri nama **Hadi Studio Production**. Di **Hostname management** tambahkan `www.nurhadiimamuddin.my.id`. Masukkan nama host saja. Hilangkan protokol, port dan path.
+2. Beri nama **Hadverse Production**. Di **Hostname management** tambahkan `www.nurhadiimamuddin.my.id`. Masukkan nama host saja. Hilangkan protokol, port dan path.
 3. Pilih **Managed**. Biarkan **Pre-clearance** nonaktif. Buat widget dan simpan **Sitekey** serta **Secret key** sebagai satu pasangan.
-4. Buat widget kedua bernama **Hadi Studio Local** untuk hostname `localhost`. Gunakan pasangan lokal di `.env.local`. Cloudflare mendukung [hostname lokal untuk pengembangan](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Kunci contoh pengujian otomatis dari Cloudflare sengaja ditolak oleh aplikasi ini.
+4. Buat widget kedua bernama **Hadverse Local** untuk hostname `localhost`. Gunakan pasangan lokal di `.env.local`. Cloudflare mendukung [hostname lokal untuk pengembangan](https://developers.cloudflare.com/turnstile/troubleshooting/testing/). Kunci contoh pengujian otomatis dari Cloudflare sengaja ditolak oleh aplikasi ini.
 5. Jika halaman punya aturan CSP atau pemblokir konten, pastikan skrip dan frame dari `https://challenges.cloudflare.com` serta Google Identity Services dapat dimuat. Widget Managed dapat menyelesaikan pemeriksaan otomatis tanpa kotak centang.
 
 Rujuk [pembuatan widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) dan [pengaturan hostname](https://developers.cloudflare.com/turnstile/additional-configuration/hostname-management/). Studio memeriksa token melalui [Siteverify di server](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) dengan hostname yang sesuai dan aksi `studio_otp`. Token sekali pakai berlaku hingga lima menit.
@@ -102,7 +102,7 @@ Lengkapi pengaturan produksi sebelum menerbitkan kode baru agar Studio dapat dia
 
 3. Biarkan `CMS_LOCAL_PROFILE` kosong. Pertahankan konfigurasi notifikasi email yang sudah ada. Untuk Preview, gunakan penyimpanan dan kunci terpisah. Akses Studio dibatasi pada satu origin yang ditentukan untuk tiap lingkungan.
 4. Simpan variabel dan buat deployment baru dengan kode pembaruan ini. Jika kode sudah terpasang, pilih **Deployments → Redeploy**. Lihat [pengaturan variabel Vercel](https://vercel.com/docs/environment-variables/managing-environment-variables).
-5. Buka [Studio produksi](https://www.nurhadiimamuddin.my.id/studio) di jendela privat, masuk dengan akun pemilik dan pastikan label Lokal tidak muncul. Tambahkan akun pengelola di Studio produksi bila diperlukan. Perubahan akun lokal tidak tersinkron otomatis.
+5. Buka [Studio produksi](https://www.nurhadiimamuddin.my.id/studio) di jendela privat, masuk dengan akun pemilik dan pastikan label Local tidak muncul. Tambahkan akun pengelola di Studio produksi bila diperlukan. Perubahan akun lokal tidak tersinkron otomatis.
 
 ### Migrasi dari login lama
 
@@ -110,7 +110,7 @@ Sesi lama tidak berlaku. Kode baru mengabaikan `CMS_PASSWORD`, `credentials.json
 
 ## 6. Menambah dan mencabut akun
 
-1. Masuk sebagai pemilik. Pilih **Keamanan → Alamat email Google**. Di ponsel, ketuk nama bagian di bawah Hadi Studio untuk membuka menu.
+1. Masuk sebagai pemilik. Pilih **Security → Google email address**. Di ponsel, ketuk nama bagian di bawah Hadverse untuk membuka menu.
 2. Isi alamat akun Google yang ingin diberi akses, lalu pilih **Tambah akun**. Jika Google masih membatasi pengguna uji, periksa **Audience** di Google Auth Platform.
 3. Minta pengelola memindai QR yang muncul dengan Google Authenticator pada perangkatnya sendiri. Pastikan hanya orang tersebut yang melihatnya. Pilih **Tutup kode QR** setelah selesai. Studio tidak mengirim email undangan otomatis.
 4. Pengelola membuka `/studio`, menggunakan kode OTP pribadinya, lalu masuk dengan email yang didaftarkan. Setiap orang memiliki QR terpisah. Sesi aktif selama delapan jam.

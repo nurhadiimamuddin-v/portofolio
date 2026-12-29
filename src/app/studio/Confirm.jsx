@@ -44,11 +44,11 @@ export function ConfirmationProvider({ children }) {
         }}>
         {prompt && <form method="dialog" data-kind={prompt.kind}>
           <div className={ui.confirmIcon}><Icon aria-hidden /></div>
-          <button className={ui.close} value="dismiss" aria-label="Tutup"><Cross2Icon /></button>
+          <button className={ui.close} value="dismiss" aria-label="Close"><Cross2Icon /></button>
           <h2 id="confirm-title">{prompt.title}</h2>
           <p id="confirm-detail">{prompt.message}</p>
           <footer>
-            <button className={controls.secondary} value="cancel">Batal</button>
+            <button className={controls.secondary} value="cancel">Cancel</button>
             <button className={controls.primary} value="accept">{prompt.action}</button>
           </footer>
         </form>}
@@ -63,12 +63,12 @@ export function SignOut({ email, isOwner }) {
   return (
     <div className={ui.account}>
       <span aria-hidden="true">{email[0].toUpperCase()}</span>
-      <div><strong>{isOwner ? "Pemilik" : "Pengelola"}</strong><small title={email}>{email}</small></div>
-      <button type="button" title="Keluar" aria-label="Keluar" disabled={pending} onClick={async () => {
-        if (await confirm("Keluar dari Studio?", "Sesi di perangkat ini akan berakhir. Perubahan yang belum disimpan akan hilang.", "Keluar", "exit")) {
+      <div><strong>{isOwner ? "Owner" : "Editor"}</strong><small title={email}>{email}</small></div>
+      <button type="button" title="Sign out" aria-label="Sign out" disabled={pending} onClick={async () => {
+        if (await confirm("Sign out of Hadverse?", "This will end your session on this device. You’ll lose any unsaved changes.", "Sign out", "exit")) {
           start(logout);
         }
-      }}><ExitIcon aria-hidden /><span>Keluar</span></button>
+      }}><ExitIcon aria-hidden /><span>Sign out</span></button>
     </div>
   );
 }

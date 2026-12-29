@@ -14,7 +14,7 @@ function pack(current, trash) {
 function archive(current, group, id) {
   const list = group === "cv" ? [current.data] : Array.isArray(current) ? current : current[group];
   const index = group === "cv" ? 0 : list.findIndex(row => row.id === id);
-  if (index < 0) throw new ContentError("Data tidak ditemukan.");
+  if (index < 0) throw new ContentError("Item not found.");
   return { key: randomUUID(), group, index, row: list[index], expires: Date.now() + lifetime };
 }
 
@@ -40,7 +40,7 @@ export function recycledStore(store) {
         const { current, trash } = unpack(value);
         const kept = active(trash);
         const item = kept.find(entry => entry.key === key);
-        if (!item) throw new ContentError("Masa pemulihan berakhir atau data sudah dipulihkan.");
+        if (!item) throw new ContentError("This item has expired or was already restored.");
         const { group, index, row } = item;
         const rest = kept.filter(entry => entry !== item);
         if (group === "cv") {
@@ -49,9 +49,9 @@ export function recycledStore(store) {
         }
         const simple = Array.isArray(current);
         const rows = [...(simple ? current : current[group])];
-        if (rows.some(entry => entry.id === row.id)) throw new ContentError("Data sudah ada.");
+        if (rows.some(entry => entry.id === row.id)) throw new ContentError("This item already exists.");
         if (group === "blog" && rows.some(entry => entry.slug === row.slug)) {
-          throw new ContentError("Slug sudah dipakai. Ubah slug artikel yang aktif terlebih dahulu.");
+          throw new ContentError("Slug already in use. Change the active article’s slug first.");
         }
         rows.splice(index, 0, group === "blog" ? { ...row, updatedAt: new Date().toISOString() } : row);
         return pack(simple ? rows : { ...current, [group]: rows, revision: randomUUID() }, rest);

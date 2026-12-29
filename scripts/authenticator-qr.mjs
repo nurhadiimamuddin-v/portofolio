@@ -8,5 +8,5 @@ if (!process.stdout.isTTY) throw new Error("Buka terminal pribadi tanpa pengalih
 const env = parseEnv(await readFile(new URL("../.env.local", import.meta.url), "utf8"));
 const totp = authenticator(env.CMS_TOTP_SECRET);
 if (!totp) throw new Error("Periksa CMS_TOTP_SECRET di .env.local atau jalankan npm run cms:setup untuk instalasi baru.");
-console.log("Google Authenticator — Hadi Studio. Pilih + lalu Pindai kode QR. Jangan bagikan kode ini.");
+console.log("Google Authenticator — Hadverse. Pilih + lalu Pindai kode QR. Jangan bagikan kode ini.");
 console.log(await QRCode.toString(totp.toString(), { type: "terminal", small: true, margin: 4 }));

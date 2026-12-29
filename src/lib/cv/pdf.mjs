@@ -66,13 +66,13 @@ export async function createPdf(cv) {
   const characters = new Set(regular.getCharacterSet());
   for (const c of JSON.stringify(cv)) {
     if (!characters.has(c.codePointAt(0))) {
-      throw new CvError(`Karakter “${c}” tidak didukung font PDF. Ganti karakter tersebut sebelum menyimpan.`);
+      throw new CvError(`The PDF font cannot display “${c}”. Replace this character before saving.`);
     }
   }
 
   let page, y;
   function addPage() {
-    if (doc.getPageCount() >= 12) throw new CvError("CV melebihi 12 halaman. Persingkat isinya.");
+    if (doc.getPageCount() >= 12) throw new CvError("Shorten your CV to 12 pages or fewer.");
     page = doc.addPage([width, height]);
     decorate(page, doc.getPageCount() === 1);
     y = 59;

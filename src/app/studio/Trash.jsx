@@ -14,30 +14,30 @@ export default function Trash({ items }) {
   const [status, setStatus] = useState(null);
   async function recover(item) {
     const prompt = item.group === "cv"
-      ? "Ganti seluruh CV publik dengan versi ini? Versi sekarang akan disimpan di Sampah."
-      : "Pulihkan data ini? Konten yang sebelumnya terbit akan kembali terlihat oleh publik.";
-    if (!await confirm("Pulihkan konten?", prompt, "Pulihkan")) return;
+      ? "Replace your entire public CV with this version? The current version will move to Trash."
+      : "Previously published content will be visible to everyone again.";
+    if (!await confirm("Restore content?", prompt, "Restore")) return;
     setStatus(null);
     start(async () => {
       try { setStatus(await restore(item.group, item.key)); }
-      catch { setStatus({ error: "Gagal memulihkan data. Coba lagi." }); }
+      catch { setStatus({ error: "Could not restore this item. Try again." }); }
     });
   }
   return <>
-    <h1>Sampah</h1>
+    <h1>Trash</h1>
     <div className={ui.restore}>
       <ClockIcon aria-hidden />
-      <p><strong>Waktu pemulihan 30 hari</strong>Setelah batas waktu, data dihapus permanen pada pembersihan berikutnya. Memulihkan CV mengganti seluruh CV publik dan menyimpan versi sekarang di sini.</p>
+      <p><strong>Restore items within 30 days</strong>After 30 days, the next cleanup permanently deletes expired items. Restoring a CV replaces the public version and moves the current version here.</p>
     </div>
-    {status && <p role={status.error ? "alert" : "status"} className={status.error ? styles.error : styles.success}>{status.error || "Data dipulihkan."}</p>}
-    {!items.length && <div className={ui.emptyPanel}><TrashIcon aria-hidden /><strong>Sampah kosong</strong><p>Entri yang dihapus dan versi CV sebelumnya akan muncul di sini.</p></div>}
+    {status && <p role={status.error ? "alert" : "status"} className={status.error ? styles.error : styles.success}>{status.error || "Item restored."}</p>}
+    {!items.length && <div className={ui.emptyPanel}><TrashIcon aria-hidden /><strong>Trash is empty</strong><p>Deleted items and previous CV versions will appear here.</p></div>}
     {items.map(item => <div key={item.key} className={ui.row}>
       <div>
-        <div><span className={ui.sectionTag}>{groups[item.group]?.label || ({ messages: "Pesan", blog: "Artikel", cv: "Versi CV" })[item.group]}</span></div>
+        <div><span className={ui.sectionTag}>{groups[item.group]?.label || ({ messages: "Messages", blog: "Articles", cv: "CV version" })[item.group]}</span></div>
         <strong>{item.title}</strong>
-        <small>Pulihkan sebelum {new Date(item.expires).toLocaleString("id-ID", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} WIB</small>
+        <small>Restore before {new Date(item.expires).toLocaleString("en-GB", { timeZone: "Asia/Jakarta", dateStyle: "medium", timeStyle: "short" })} (UTC+7)</small>
       </div>
-      <button disabled={pending} className={`${styles.secondary} ${ui.restoreButton}`} onClick={() => recover(item)}><ResetIcon />Pulihkan</button>
+      <button disabled={pending} className={`${styles.secondary} ${ui.restoreButton}`} onClick={() => recover(item)}><ResetIcon />Restore</button>
     </div>)}
   </>;
 }

@@ -15,7 +15,7 @@ export async function getTrash() {
 export function restoreItem(group, key) {
   const store = Object.hasOwn(groups, group) ? portfolio :
     group === "messages" ? inbox : group === "blog" ? articles : group === "cv" ? resumes : null;
-  if (!store) throw new ContentError("Bagian tidak valid.");
+  if (!store) throw new ContentError("Invalid section.");
   return store.restore(key);
 }
 export const emptyExpired = () => Promise.all(stores.map(store => store.clean()));

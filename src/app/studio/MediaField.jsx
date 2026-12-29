@@ -17,7 +17,7 @@ export default function MediaField({ label, value, onChange, document = false, r
     event.target.value = "";
     if (!file) return;
     setUploaded("");
-    if (file.size > 4 * 1024 * 1024) return setError("Ukuran maksimum 4 MB.");
+    if (file.size > 4 * 1024 * 1024) return setError("The file size limit is 4 MB.");
     setError("");
     if (crop) setSource(file);
     else upload(file);
@@ -38,7 +38,7 @@ export default function MediaField({ label, value, onChange, document = false, r
       onChange(data.url);
       setUploaded(data.url);
     } catch {
-      setError("Unggahan gagal. Periksa koneksi dan coba lagi.");
+      setError("Upload failed. Check your connection and try again.");
     } finally {
       setBusy(false);
       onBusy(false);
@@ -53,17 +53,17 @@ export default function MediaField({ label, value, onChange, document = false, r
       </label>
       <div>
         {showImage && <Thumbnail src={value} />}
-        <label className={ui.upload}><UploadIcon aria-hidden />{busy ? "Mengunggah…" : "Unggah berkas"}
+        <label className={ui.upload}><UploadIcon aria-hidden />{busy ? "Uploading…" : "Upload file"}
           <input type="file" onChange={selectFile} disabled={busy}
             accept={document ? "application/pdf,image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp"} />
         </label>
         {crop && value && validCover(value) && <button type="button" className={ui.crop} disabled={busy}
-          onClick={() => setSource(value)}><CropIcon />Potong</button>}
-        <small>{document && "PDF, "}JPG, PNG, WebP · maks. 4 MB</small>
+          onClick={() => setSource(value)}><CropIcon />Crop</button>}
+        <small>{document && "PDF, "}JPG, PNG, WebP · up to 4 MB</small>
       </div>
       {error && <p role="alert">{error}</p>}
       {source && <ImageCrop source={source} mode={crop} onCancel={() => setSource(null)} onApply={upload} />}
-      {uploaded && value === uploaded && <p role="status">Berkas berhasil diunggah.</p>}
+      {uploaded && value === uploaded && <p role="status">File uploaded.</p>}
     </div>
   );
 }

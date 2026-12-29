@@ -11,7 +11,7 @@ export const getCv = resumes.read;
 export async function publishCv(data, revision) {
   return resumes.update((current) => {
     if (current.revision !== revision) {
-      throw new CvError("CV sudah diperbarui di tab lain. Salin perubahan Anda dan muat ulang halaman.");
+      throw new CvError("Your CV was updated in another tab. Copy your changes and reload the page.");
     }
     return { data, revision: randomUUID() };
   }, "cv");

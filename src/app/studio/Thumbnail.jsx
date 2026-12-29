@@ -8,8 +8,8 @@ export default function Thumbnail({ src, ...attributes }) {
   return (
     <img {...attributes} loading="lazy" referrerPolicy="no-referrer"
       src={unavailable ? "/image-unavailable.svg" : src}
-      alt={unavailable ? "Gambar tidak tersedia" : ""}
-      title={unavailable ? "Gambar tidak tersedia" : undefined}
+      alt={unavailable ? "Image unavailable" : ""}
+      title={unavailable ? "Image unavailable" : undefined}
       onError={unavailable ? undefined : () => setFailed(src)} />
   );
 }

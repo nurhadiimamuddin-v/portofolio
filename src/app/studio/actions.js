@@ -7,26 +7,27 @@ import { savePosts } from "@/lib/blog/store";
 import { PostError } from "@/lib/blog/posts.mjs";
 import { StorageError } from "@/lib/storage";
 
-export async function verifyOtp(_, form) {
+export async function verifyOtp(path, _, form) {
   let status;
   try {
-    status = await verifyCode(form.get("otp"), form.get("turnstile"));
+    status = await verifyCode(path, form.get("otp"), form.get("turnstile"));
   } catch {
-    return "Verifikasi belum berhasil. Muat ulang halaman dan coba lagi.";
+    return "Verification failed. Reload the page and try again.";
   }
-  if (status === "blocked") return "Terlalu banyak percobaan. Tunggu lima menit.";
-  if (status === "cloudflare") return "Verifikasi Cloudflare gagal atau kedaluwarsa. Coba lagi.";
-  if (status === "unavailable") return "Login belum tersedia di alamat ini.";
-  if (status !== "ready") return "Kode salah atau sudah dipakai. Masukkan kode terbaru.";
-  redirect("/studio");
+  if (status === "expired") redirect("/studio?login=expired");
+  if (status === "blocked") return "Too many attempts. Wait five minutes before trying again.";
+  if (status === "cloudflare") return "Cloudflare verification failed or expired. Try again.";
+  if (status === "unavailable") return "Sign-in is unavailable at this address.";
+  if (status !== "ready") return "That code is incorrect or already used. Enter a new code.";
+  redirect(`/studio/${path}`);
 }
 
-export async function googleLogin(credential) {
+export async function googleLogin(path, credential) {
   let status;
   try {
-    status = await signInWithGoogle(credential);
+    status = await signInWithGoogle(path, credential);
   } catch {
-    return "Login belum berhasil. Muat ulang halaman dan coba lagi.";
+    return "Sign-in failed. Reload the page and try again.";
   }
   if (status === "ok") redirect("/studio");
   redirect(status === "denied" ? "/studio?login=denied" : "/studio?login=expired");
@@ -38,13 +39,13 @@ export async function logout() {
 }
 
 export async function save(_, form) {
-  if (!(await isAdmin())) return "Sesi berakhir. Masuk lagi di tab baru, lalu simpan ulang.";
+  if (!(await isAdmin())) return "Your session expired. Sign in again in a new tab, then save your changes.";
   try {
     await savePosts(form);
   } catch (error) {
     if (error instanceof PostError || error instanceof StorageError) return error.message;
     console.error("Blog write failed", error.name);
-    return "Penyimpanan gagal. Periksa koneksi penyimpanan dan coba lagi.";
+    return "Could not save the article. Check the storage connection and try again.";
   }
   revalidatePath("/");
   revalidatePath("/blog", "layout");

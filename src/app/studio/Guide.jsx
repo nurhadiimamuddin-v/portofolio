@@ -3,80 +3,79 @@ import { ChevronDownIcon } from "@radix-ui/react-icons";
 import styles from "./studio.module.css";
 
 const topics = [
-  ["awal", "Mulai dari ringkasan", "/studio", [
-    "Pilih angka di Ringkasan untuk membuka proyek, sertifikasi, artikel terbit atau kotak masuk. Di ponsel, ketuk nama bagian di bawah Hadi Studio untuk membuka menu.",
-    "Label Lokal berarti perubahan tersimpan di komputer ini. Versi di Vercel punya penyimpanan sendiri. Lihat situs membuka tab baru untuk memeriksa hasil setelah menyimpan.",
-    "Ikon Daftar dan Galeri di samping pencarian mengubah tampilan artikel atau entri portofolio. Setiap halaman memuat hingga sembilan entri. Gunakan panah di bagian bawah untuk berpindah halaman.",
-    "Pesan hijau menandakan berhasil. Jika ada pesan merah, perbaiki kolom yang disebutkan lalu coba lagi. Simpan perubahan sebelum berpindah menu.",
+  ["overview", "Getting started with Hadverse", "/studio", [
+    "Choose a number on the overview to open your projects, certifications, articles, or inbox. On a phone, tap the section name below Hadverse to open the menu.",
+    "The Local label means changes are saved on this computer. Your Vercel deployment uses separate storage. Choose View site to check your changes in a new tab.",
+    "Use List or Gallery beside the search box to change the layout. The arrows at the bottom let you move between pages. Save your work before switching sections.",
   ]],
-  ["profil", "Profil, judul, menu dan kontak", "/studio?tab=profile", [
-    "Gunakan tautan di atas formulir untuk berpindah bagian. Atur nama, sapaan, logo, perkenalan, judul, label menu dan deskripsi untuk mesin pencari. Nama dan kata sorotan pada beranda memakai latar biru.",
-    "Isi email tujuan, foto dan tautan media sosial HTTPS. Periksa semua kolom bertanda bintang, lalu pilih Simpan perubahan. Batal mengembalikan isian ke versi tersimpan. Teks halaman blog diatur di Tampilan blog.",
+  ["profile", "Profile, headings, navigation, and contact details", "/studio?tab=profile", [
+    "Use the shortcuts above the form to jump between sections. Edit your name, greeting, logo, introduction, headings, menu labels, and search description. The homepage and Hadverse share the same logo.",
+    "Add a contact email, photo, and HTTPS links to your social profiles. Complete the required fields marked with an asterisk and choose Save changes. Cancel restores the last saved values. Edit the blog header in Blog settings.",
   ]],
-  ["portofolio", "Pendidikan, proyek, karier, sertifikasi dan teknologi", "/studio?tab=projects", [
-    "Pilih menu sesuai konten dan tekan Tambah. Gunakan pensil untuk mengedit, panah untuk mengubah urutan, dan tempat sampah untuk menghapus. Pencarian hanya menyaring daftar di editor. Panah mengubah urutan daftar lengkap.",
-    "Masukkan sekolah, program studi, periode dan logo untuk pendidikan. Pada karier, isi jabatan, organisasi dan periode. Untuk teknologi, pilih baris pertama atau kedua dan gunakan ikon persegi.",
-    "Proyek memakai bingkai 4:3. Isi nama, tahun, deskripsi singkat dan tautan bila ada. Sertifikasi memakai gambar pratinjau dan bisa disertai PDF atau tautan kredensial. Teks yang panjang diringkas pada kartu, data lengkap tetap tersimpan.",
+  ["portfolio", "Education, projects, experience, certifications, and technologies", "/studio?tab=projects", [
+    "Open a section and choose Add to create an entry. Use the pencil to edit, the arrows to reorder, or the trash icon to delete. Search filters the list you see. The arrows move entries in the complete portfolio.",
+    "For education, enter your school, program, dates, and logo. For experience, add your position, company, and dates. Choose the first or second row for each technology and use a square icon.",
+    "For projects, add a name, year, short description, and optional link. Images appear in a 4:3 frame. Certificates can include a preview image and a PDF or credential link. Cards shorten long descriptions without changing the saved text.",
   ]],
-  ["media", "Mengunggah gambar dan PDF", "/studio?tab=certifications", [
-    "Pilih Unggah berkas atau tempel URL HTTPS langsung. Gunakan JPG, PNG atau WebP hingga 4 MB per berkas. PDF hanya untuk dokumen sertifikasi. Tunggu unggahan selesai, lalu simpan formulir.",
-    "Gunakan gambar horizontal 16:9 untuk sampul blog agar bagian penting tidak terpotong. Gambar proyek, logo sekolah dan sertifikat ditampilkan utuh di dalam bingkai.",
-    "Siapa pun yang memiliki URL dapat membuka unggahan, termasuk gambar draf. Hindari berkas rahasia. Menghapus entri tidak menghapus berkas yang mungkin dipakai di tempat lain.",
+  ["media", "Uploading images and PDFs", "/studio?tab=certifications", [
+    "Choose Upload file or paste a direct HTTPS URL. Use JPG, PNG, or WebP files up to 4 MB each. You can also upload PDFs for certifications. Wait for the upload to finish before saving.",
+    "Use a landscape 16:9 image for article covers. Project images, school logos, and certificates fit inside their frames without cropping.",
+    "Anyone with the URL can open an uploaded file, including images in drafts. Keep private files off the site. Deleting an entry leaves its files available for other entries.",
   ]],
-  ["artikel", "Menulis, menyimpan dan menerbitkan artikel", "/studio?edit=new", [
-    "Pilih Tulis artikel. Isi judul lalu Simpan draf untuk menyimpan secara privat. Slug adalah alamat di belakang /blog/. Kosongkan untuk membuatnya dari judul atau isi dengan huruf kecil, angka dan tanda hubung. Mengubah slug memutus tautan lama.",
-    "Lengkapi ringkasan dan isi sebelum terbit. Pilih ilustrasi atau unggah sampul. Isi teks alternatif jika gambar menyampaikan informasi. Pratinjau menampilkan hasil dengan gaya artikel publik. Pilih Lanjut menulis untuk mengedit lagi.",
-    "Terbitkan membuat artikel terlihat di blog dan sitemap. Perbarui menyimpan revisi. Tarik ke draf menyembunyikannya. Urutan mengikuti penerbitan pertama. Hapus artikel memindahkannya ke Sampah.",
+  ["articles", "Writing, saving, and publishing articles", "/studio?edit=new", [
+    "Choose New article, enter a title, and select Save draft to keep it private. The slug is the part of the address after /blog/. Leave it blank to generate it from the title, or use lowercase letters, numbers, and hyphens. Changing the slug breaks existing links.",
+    "Add a summary and body before publishing. Choose a cover or upload your own. Add alt text if the image conveys information. Choose Preview to see the public layout, then Continue writing to return to the editor.",
+    "Publish adds the article to your blog and sitemap. Update saves revisions. Move to drafts hides it from readers. Articles follow their original publication dates. Delete article moves it to Trash.",
   ]],
-  ["format", "Format, warna, perataan dan spasi", "/studio?edit=new", [
-    "Blok kata dalam isi artikel dan pilih Tebal (Ctrl+B), Miring (Ctrl+I), Garis bawah atau Coret. Di Mac gunakan tombol Command. Editor menampilkan penanda Markdown. Contohnya **penting** akan menjadi tebal di pratinjau.",
-    "Arahkan penunjuk ke ikon untuk melihat fungsinya. Blok kata atau frasa, buka ikon warna dan tekan Warnai pilihan. Gunakan warna gelap di latar putih. Ikon perataan mengatur posisi paragraf. Ikon jarak baris membuka pengaturan spasi.",
-    "Ikon H membuat subjudul. Gunakan daftar untuk beberapa baris. Ikon rantai menambahkan tautan ke teks terpilih. Menu tiga titik berisi kutipan, daftar bernomor, coretan, kode dan pemisah.",
-    "Tekan Enter dua kali untuk paragraf baru. Dua spasi di akhir baris lalu Enter membuat baris baru. Jarak baris 1,5× berarti tinggi baris satu setengah kali ukuran huruf. Jarak paragraf 1 em menambah sela sebesar ukuran huruf. Keduanya berlaku untuk seluruh isi artikel.",
+  ["format", "Formatting, colors, alignment, and spacing", "/studio?edit=new", [
+    "Select text and choose Bold (Ctrl+B), Italic (Ctrl+I), Underline, or Strikethrough. On a Mac, use Command. The editor shows Markdown marks. For example, **important** appears in bold in the preview.",
+    "Hover over a tool to see its name. For colored text, select a phrase, open Text color, and choose Apply color. Use a dark color on white. Text alignment controls paragraph alignment.",
+    "Use Heading for subheadings, the list icon for bullets, and Link for a selected phrase. More formatting includes quotes, numbered lists, strikethrough, code, and dividers.",
+    "Press Enter twice for a new paragraph. End a line with two spaces and press Enter for a line break. Line spacing of 1.5× sets the line height to one and a half times the font size. Paragraph spacing of 1 em adds a gap equal to the font size. Both apply to the entire article.",
   ]],
-  ["foto", "Menyisipkan foto di tengah tulisan", "/studio?edit=new", [
-    "Letakkan kursor di dalam isi artikel, lalu pilih ikon gambar. Unggah gambar atau tempel URL HTTPS, isi deskripsi alternatif, pilih posisi dan lebar 25%, 50%, 75% atau 100% dari kolom tulisan.",
-    "Saat memilih berkas, geser foto di bingkai dan gunakan Zoom. Sampul memakai rasio 16:9. Foto isi bisa memakai rasio asli, persegi, lanskap atau potret. Tekan Terapkan untuk mengunggah potongan baru atau Gunakan asli untuk mengunggah tanpa memotong.",
-    "Untuk memotong ulang, tekan Potong di bawah alamat gambar. Pada foto yang sudah disisipkan, klik di baris Markdown gambar lalu buka ikon gambar dan pilih Perbarui foto setelah mengedit. Jika situs lain membatasi pemotongan, unggah berkas dari perangkat.",
-    "Tekan Sisipkan foto. Gambar mendapat baris sendiri di antara teks sebelum dan sesudah kursor. Periksa Pratinjau. Untuk memindahkan foto, potong dan tempel seluruh baris gambar. Hapus baris itu untuk mengeluarkannya dari artikel.",
+  ["images", "Adding and cropping images in an article", "/studio?edit=new", [
+    "Place the cursor in the article and open the image tool. Upload a file or paste an HTTPS URL. Add alt text, choose a position, and set the width to 25%, 50%, 75%, or 100% of the column.",
+    "Drag the image inside the frame and adjust Zoom. Covers use a 16:9 frame. Inline images support original, square, landscape, and portrait proportions. Choose Apply to upload the crop or Use original to keep the full image.",
+    "To crop again, select Crop below the image URL. To edit an existing image, click its Markdown line, open the image tool, and choose Update image after editing. If the host blocks cropping, upload a local file.",
+    "Insert image places the image on its own line. Check the result in Preview. Cut and paste the entire image line to move it, or delete the line to remove it.",
   ]],
-  ["blog", "Tampilan blog dan arti Read next", "/studio?tab=blogSettings", [
-    "Susun awal judul, kata yang disorot dan akhir judul. Misalnya isi masing-masing dengan Catatan, teknologi dan saya. Hanya teknologi yang memperoleh warna latar pilihan Anda. Kosongkan sorotan untuk judul polos. Deskripsi muncul di bawah judul.",
-    "Beranda menampilkan hingga 3 artikel terbaru secara bawaan (0–12). Halaman /blog menampilkan semua artikel terbit. Pencarian muncul jika ada lebih dari satu artikel.",
-    "Read next berarti bacaan berikutnya. Bawaannya 1 artikel lain (0–6). Setelah artikel paling lama, urutan kembali ke yang terbaru. Artikel aktif dan draf tidak ikut. Ubah label sesuai selera atau isi jumlah 0 untuk menyembunyikan bagian tersebut.",
+  ["blog", "Blog settings and Read next", "/studio?tab=blogSettings", [
+    "Build your title from an opening, highlighted text, and an ending. For example, in Notes on design and code, highlight just design. Leave the highlight blank for a plain title. The description appears below it.",
+    "The homepage shows three recent articles by default. Choose any number from 0 to 12. The blog lists all published articles and shows search when more than one is available.",
+    "Read next suggests one other article by default. Set a count from 0 to 6 and customize the heading. The list wraps from the oldest article to the newest and skips drafts and the current article. Set the count to 0 to hide it.",
   ]],
-  ["cv", "Mengisi dan menerbitkan CV", "/studio?edit=cv", [
-    "CV disunting terpisah dari beranda. Isi identitas lalu buka bagian yang ingin diubah. Gunakan Teks saja untuk ringkasan dan keahlian. Gunakan Daftar entri untuk pendidikan, pengalaman dan sertifikasi. Hanya jenis daftar yang memiliki tombol Tambah entri.",
-    "Pindahkan urutan dengan panah. Untuk kembali ke teks saja, hapus entri di bagian tersebut. Maksimal 20 bagian, 30 entri per bagian dan 12 halaman PDF. Gunakan huruf Latin yang bisa ditampilkan Helvetica.",
-    "Buat CV baru mengosongkan editor. Periksa Pratinjau PDF lalu pilih Terbitkan CV. Semua isian akan terlihat di /cv dan /cv/pdf. Perubahan yang belum terbit hanya ada di tab ini. Versi publik sebelumnya bisa dipulihkan dari Sampah.",
+  ["cv", "Editing and publishing your CV", "/studio?edit=cv", [
+    "Your CV is separate from the homepage. Enter your personal details, then open a section. Use Text only for a summary or skills. Use List for education, experience, and certifications. Choose Add entry to expand a list.",
+    "Use the arrows to reorder sections and entries. Remove all entries to switch back to text only. You can have up to 20 sections, 30 entries per section, and 12 PDF pages. Use characters supported by Helvetica.",
+    "New CV clears the editor. Choose Preview PDF, then Publish CV. All fields will appear at /cv and /cv/pdf. Unpublished changes stay in this tab. You can restore the previous public version from Trash.",
   ]],
-  ["pesan", "Membaca dan membalas pesan", "/studio?tab=messages", [
-    "Cari nama, email atau isi pesan. Buka pesan untuk menandainya dibaca. Pilih Tandai belum dibaca jika masih perlu ditindaklanjuti. Balas via email membuka aplikasi email dan Anda sendiri yang mengirim balasan.",
-    "Notifikasi Gmail bersifat opsional. Pesan tetap tersimpan di kotak masuk jika penyimpanan terhubung meski notifikasi email gagal.",
+  ["messages", "Reading and replying to messages", "/studio?tab=messages", [
+    "Search by name, email, or message. Opening a message marks it as read. Choose Mark as unread for follow-up. Reply by email opens your email app, where you can write and send your reply.",
+    "Gmail notifications are optional. With storage connected, messages reach your inbox even if an email notification fails.",
   ]],
-  ["sampah", "Memulihkan sebelum 30 hari", "/studio?tab=trash", [
-    "Cari entri di Sampah dan pilih Pulihkan sebelum batas waktu WIB. Artikel kembali dengan status sebelumnya. Jika slug sudah terpakai, ubah slug artikel aktif lebih dahulu. Pemulihan CV mengganti seluruh CV publik dan menyimpan versi yang diganti.",
-    "Setelah 30 hari data tidak bisa dipulihkan. Pembersihan harian menghapus rekaman kedaluwarsa dari penyimpanan. Berkas unggahan terpisah dan salinan cadangan tidak ikut dibersihkan.",
+  ["trash", "Restoring items within 30 days", "/studio?tab=trash", [
+    "Choose Restore before the deadline shown in Jakarta time (UTC+7). Articles return with their previous status. If another article uses the same slug, change that article’s slug first. Restoring a CV replaces the entire public CV and saves the version it replaces.",
+    "Items cannot be restored after 30 days. Scheduled cleanup removes expired records from storage. Uploaded files and backups are kept separately.",
   ]],
-  ["akun", "Kode OTP, Cloudflare dan akun Google", "/studio?tab=security", [
-    "Masukkan enam digit dari Google Authenticator. Setelah verifikasi Cloudflare selesai, Studio memeriksa kode secara otomatis. Masuk dengan akun Google yang sesuai dalam lima menit.",
-    "Kode berubah setiap 30 detik. Jika ditolak, periksa pengaturan waktu otomatis di ponsel. Setelah lima kesalahan, tunggu lima menit.",
-    "Pemilik dapat membuka Keamanan, mengisi email Google, lalu memilih Tambah akun. Minta pengelola memindai QR dengan Google Authenticator secara pribadi. QR hanya muncul satu kali.",
-    "Jika pengelola kehilangan perangkat atau melewatkan QR, cabut akses lalu tambahkan lagi. Pencabutan langsung menutup sesi akun tersebut. Pemulihan akun pemilik dijelaskan di STUDIO-LOGIN.md.",
-    "Sesi berlaku delapan jam. Gunakan Keluar saat selesai. Bila sesi habis saat menyunting, masuk kembali di tab baru sebelum menyimpan perubahan.",
+  ["security", "Verification codes, Cloudflare, and Google accounts", "/studio?tab=security", [
+    "Open /studio and stay in the same browser. Each visit while signed out starts a new sign-in. Enter six digits from Google Authenticator. Hadverse checks the code automatically after Cloudflare verification. Sign in with the matching Google account within five minutes.",
+    "Codes change every 30 seconds. If a code fails, check that your phone sets the time automatically. After five failed attempts, wait five minutes.",
+    "The owner can open Security, enter a Google email address, and choose Add account. Ask the editor to scan the QR code privately with Google Authenticator. It appears only once.",
+    "If an editor loses a device or misses the QR code, revoke access and add the account again. Revoking access ends that account’s sessions immediately. See STUDIO-LOGIN.md for owner recovery instructions.",
+    "Sessions last eight hours. Sign out when you finish. If your session expires while editing, sign in again in a new tab before saving your work.",
   ]],
 ];
 
 export default function Guide() {
   return (
     <div className={styles.guide}>
-      <h1>Panduan CMS</h1>
-      <p>Pilih topik untuk melihat langkahnya. Tautan ke editor terbuka di tab baru.</p>
+      <h1>Hadverse guide</h1>
+      <p>Choose a topic for instructions. Editor links open in a new tab.</p>
       {topics.map(([id, title, href, paragraphs]) => (
-        <details key={id} id={id} open={id === "artikel"}>
+        <details key={id} id={id} open={id === "articles"}>
           <summary>{title}<ChevronDownIcon aria-hidden /></summary>
           {paragraphs.map(text => <p key={text}>{text}</p>)}
-          <Link href={href} prefetch={false} target="_blank" rel="noopener noreferrer">Buka di Studio ↗</Link>
+          <Link href={href} prefetch={false} target="_blank" rel="noopener noreferrer">Open in Hadverse ↗</Link>
         </details>
       ))}
     </div>

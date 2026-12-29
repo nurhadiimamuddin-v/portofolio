@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { PauseIcon, PlayIcon } from "@radix-ui/react-icons";
+import { OpenInNewWindowIcon, PauseIcon, PlayIcon } from "@radix-ui/react-icons";
 import rows from "@/data/globe.json";
 import styles from "./login.module.css";
 
@@ -17,7 +17,7 @@ const land = rows.map(spans => {
 const radians = Math.PI / 180;
 const tilt = 3 * radians;
 const roll = -6 * radians;
-const initialLongitude = -20 * radians;
+const initialLongitude = 110 * radians;
 
 // Cast rays from a fixed grid onto the sphere. As the Earth turns, each square
 // stays aligned with the screen while the coastline moves across it.
@@ -26,8 +26,8 @@ function projectGrid(width, height) {
   const radius = 635 * scale;
   const centerX = width * 0.74;
   const centerY = height * 0.5 + 134 * scale;
-  const step = Math.max(4.2, 7.5 * scale);
-  const size = step * 0.64;
+  const step = Math.max(6, 9.5 * scale);
+  const size = step * 0.52;
   const pixels = [];
   for (let y = step / 2; y < height; y += step) {
     for (let x = step / 2; x < width; x += step) {
@@ -121,8 +121,14 @@ export default function StudioGlobe() {
   return (
     <div className={styles.globe}>
       <canvas ref={canvas} aria-hidden="true" width="600" height="600" />
+      <div className={styles.caption}>
+        <span>Hadverse</span>
+        <h2>Your work,<br />in one place.</h2>
+        <p>Showcase your projects, publish articles, and keep your portfolio up to date.</p>
+        <a href="/" target="_blank" rel="noopener noreferrer"><OpenInNewWindowIcon aria-hidden />View portfolio</a>
+      </div>
       <button type="button" onClick={() => setPaused(value => !value)}
-        aria-label={paused ? "Putar animasi bumi" : "Jeda animasi bumi"}>
+        aria-label={paused ? "Play globe animation" : "Pause globe animation"}>
         {paused ? <PlayIcon aria-hidden /> : <PauseIcon aria-hidden />}
       </button>
     </div>

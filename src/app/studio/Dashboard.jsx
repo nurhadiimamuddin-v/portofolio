@@ -8,8 +8,8 @@ import { Records } from "./Records";
 import Thumbnail from "./Thumbnail";
 import table from "./records.module.css";
 
-const labels = { all: "Semua", published: "Terbit", draft: "Draf" };
-const messages = { published: "Artikel sudah terbit.", draft: "Draf tersimpan.", delete: "Artikel dipindahkan ke Sampah selama 30 hari." };
+const labels = { all: "All", published: "Published", draft: "Draft" };
+const messages = { published: "Article published.", draft: "Draft saved.", delete: "Article moved to Trash for 30 days." };
 
 export default function Dashboard({ posts, saved }) {
   const [filter, setFilter] = useState("all");
@@ -22,16 +22,16 @@ export default function Dashboard({ posts, saved }) {
   return (
     <>
       <div className={styles.heading}>
-        <h1>Artikel<sup className={table.count}>{posts.length}</sup></h1>
+        <h1>Articles<sup className={table.count}>{posts.length}</sup></h1>
         <div className={styles.controls}>
-          <Link href="/studio?tab=blogSettings" className={styles.secondary}>Tampilan blog</Link>
-          <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> Tulis artikel</Link>
+          <Link href="/studio?tab=blogSettings" className={styles.secondary}>Blog settings</Link>
+          <Link href="/studio?edit=new" className={styles.primary}><PlusIcon aria-hidden /> New article</Link>
         </div>
       </div>
       {Object.hasOwn(messages, saved) && <p className={styles.success} role="status">{messages[saved]}</p>}
-      <Records title="Judul artikel" detail="Status" empty={!visible.length && "Belum ada artikel yang sesuai."}
-        query={query} onSearch={setQuery} searchLabel="Cari judul artikel" filter={filter} toolbar={
-        <div className={table.filters} role="group" aria-label="Filter status">
+      <Records title="Article title" detail="Status" empty={!visible.length && "No matching articles."}
+        query={query} onSearch={setQuery} searchLabel="Search article titles" filter={filter} toolbar={
+        <div className={table.filters} role="group" aria-label="Filter by status">
           {Object.entries(labels).map(([key, label]) => (
             <button key={key} aria-pressed={filter === key} onClick={() => setFilter(key)}>
               {label} <span>{key === "all" ? posts.length : posts.filter((post) => post.status === key).length}</span>
@@ -50,9 +50,9 @@ export default function Dashboard({ posts, saved }) {
             <td><div className={table.actions}>
               {post.status === "published" && (
                 <Link prefetch={false} href={`/blog/${post.slug}`} target="_blank" rel="noopener noreferrer"
-                  aria-label={`Lihat ${post.title}`} title="Lihat artikel"><ArrowTopRightIcon aria-hidden /></Link>
+                  aria-label={`View ${post.title}`} title="View article"><ArrowTopRightIcon aria-hidden /></Link>
               )}
-              <Link prefetch={false} href={`/studio?edit=${post.id}`} className={table.edit} aria-label={`Edit ${post.title}`} title="Edit artikel"><Pencil1Icon aria-hidden />Edit</Link>
+              <Link prefetch={false} href={`/studio?edit=${post.id}`} className={table.edit} aria-label={`Edit ${post.title}`} title="Edit article"><Pencil1Icon aria-hidden />Edit</Link>
             </div></td>
           </tr>
         ))}

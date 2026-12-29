@@ -1,76 +1,76 @@
 export class ContentError extends Error {}
 
 const text = (key, label, type = "text", optional = false) => ({ key, label, type, optional });
-const year = text("year", "Tahun atau periode");
+const year = text("year", "Year or period");
 const image = (label, optional) => text("image", label, "image", optional);
 
 export const groups = {
-  education: { label: "Pendidikan", fields: [
-    text("name", "Nama sekolah atau kampus"), text("description", "Program studi atau deskripsi", "textarea"),
-    year, image("Logo sekolah"),
+  education: { label: "Education", entry: "Education record", fields: [
+    text("name", "School or university"), text("description", "Program or description", "textarea"),
+    year, image("School logo"),
   ] },
-  projects: { label: "Proyek", fields: [
-    text("name", "Nama proyek"), text("role", "Deskripsi proyek", "textarea"), year,
-    text("link", "Tautan proyek", "url", true), image("Gambar proyek"),
+  projects: { label: "Projects", entry: "Project", fields: [
+    text("name", "Project name"), text("role", "Project description", "textarea"), year,
+    text("link", "Project URL", "url", true), image("Project image"),
   ] },
-  careers: { label: "Karier", fields: [
-    text("title", "Jabatan atau deskripsi", "textarea"), text("org", "Nama perusahaan"), year,
-    image("Logo atau gambar", true),
+  careers: { label: "Experience", entry: "Position", fields: [
+    text("title", "Role or description", "textarea"), text("org", "Company name"), year,
+    image("Logo or image", true),
   ] },
-  certifications: { label: "Sertifikasi", fields: [
-    text("title", "Nama sertifikasi"), text("org", "Penerbit dan keterangan", "textarea"),
-    year, image("Gambar sertifikat"), text("pdf", "Dokumen atau tautan kredensial", "document", true),
+  certifications: { label: "Certifications", entry: "Certification", fields: [
+    text("title", "Certification name"), text("org", "Issuer and details", "textarea"),
+    year, image("Certificate image"), text("pdf", "Document or credential URL", "document", true),
   ] },
-  technologies: { label: "Teknologi", fields: [
-    text("name", "Nama teknologi"), text("row", "Baris", "row"), image("Ikon"),
+  technologies: { label: "Technologies", entry: "Technology", fields: [
+    text("name", "Technology name"), text("row", "Row", "row"), image("Icon"),
   ] },
 };
 
 export const profileGroups = [
-  ["Identitas", [
-    text("name", "Nama lengkap"), text("label", "Label portofolio"), text("intro", "Sapaan"),
-    text("accent", "Nama dengan latar biru"), text("surname", "Akhir nama", "text", true),
-    text("birthday", "Tanggal lahir", "text", true), text("location", "Lokasi"), text("logo", "Logo", "image"),
-    text("heading", "Judul perkenalan"), text("description", "Deskripsi", "textarea"),
-    text("contactLabel", "Teks tautan kontak"), text("blogLabel", "Teks tautan blog"),
+  ["Personal details", [
+    text("name", "Full name"), text("label", "Portfolio label"), text("intro", "Greeting"),
+    text("accent", "Highlighted name"), text("surname", "Last name", "text", true),
+    text("birthday", "Date of birth", "text", true), text("location", "Location"), text("logo", "Logo", "image"),
+    text("heading", "Introduction heading"), text("description", "Description", "textarea"),
+    text("contactLabel", "Contact link text"), text("blogLabel", "Blog link text"),
   ]],
-  ["Judul bagian", [
-    text("projectIntro", "Proyek · baris pertama"), text("projectAccent", "Proyek · sorotan biru"),
-    text("projectEnd", "Proyek · akhir judul"), text("careerTitle", "Karier"),
-    text("certificationTitle", "Sertifikasi"), text("certificationButton", "Teks lihat sertifikat"),
-    text("articleIntro", "Artikel · awal judul"), text("articleAccent", "Artikel · sorotan biru"),
-    text("articleButton", "Teks lihat semua artikel"),
+  ["Section headings", [
+    text("projectIntro", "Projects · first line"), text("projectAccent", "Projects · highlighted text"),
+    text("projectEnd", "Projects · title ending"), text("careerTitle", "Experience"),
+    text("certificationTitle", "Certifications"), text("certificationButton", "View certificates button"),
+    text("articleIntro", "Articles · title opening"), text("articleAccent", "Articles · highlighted text"),
+    text("articleButton", "View all articles button"),
   ]],
-  ["Menu navigasi", [
-    text("navHome", "Beranda"), text("navCv", "CV"), text("navProjects", "Proyek"), text("navCareers", "Karier"),
-    text("navCertifications", "Sertifikasi"), text("navBlog", "Blog"), text("navContact", "Kontak"),
+  ["Navigation menu", [
+    text("navHome", "Home"), text("navCv", "CV"), text("navProjects", "Projects"), text("navCareers", "Experience"),
+    text("navCertifications", "Certifications"), text("navBlog", "Blog"), text("navContact", "Contact"),
   ]],
-  ["Hasil pencarian dan pratinjau tautan", [
-    text("profession", "Profesi di judul halaman"),
-    text("metaDescription", "Deskripsi beranda", "textarea"),
-    text("shareDescription", "Deskripsi saat tautan dibagikan", "textarea"),
+  ["Search results and link previews", [
+    text("profession", "Profession in the page title"),
+    text("metaDescription", "Homepage description", "textarea"),
+    text("shareDescription", "Link preview description", "textarea"),
   ]],
-  ["Kontak dan media sosial", [
-    text("contactTitle", "Judul kontak · baris pertama"), text("contactEnd", "Judul kontak · baris kedua"),
-    text("photo", "Foto kontak", "image"), text("email", "Email kontak dan notifikasi", "email"),
+  ["Contact and social links", [
+    text("contactTitle", "Contact heading · first line"), text("contactEnd", "Contact heading · second line"),
+    text("photo", "Contact photo", "image"), text("email", "Contact and notification email", "email"),
     text("linkedin", "LinkedIn", "url"), text("github", "GitHub", "url"), text("instagram", "Instagram", "url"),
-    text("namePlaceholder", "Petunjuk nama"), text("emailPlaceholder", "Petunjuk email"),
-    text("messagePlaceholder", "Petunjuk pesan"), text("sendLabel", "Teks tombol kirim"),
+    text("namePlaceholder", "Name placeholder"), text("emailPlaceholder", "Email placeholder"),
+    text("messagePlaceholder", "Message placeholder"), text("sendLabel", "Send button text"),
   ]],
 ];
 
 export const blogGroups = [
-  ["Judul dan deskripsi", [
-    text("blogTitle", "Awal judul", "text", true),
-    text("blogAccent", "Kata yang disorot", "text", true),
-    text("blogEnd", "Akhir judul", "text", true),
-    text("blogColor", "Warna latar sorotan", "color"),
-    text("blogDescription", "Deskripsi blog", "textarea"),
+  ["Title and description", [
+    text("blogTitle", "Title opening", "text", true),
+    text("blogAccent", "Highlighted text", "text", true),
+    text("blogEnd", "Title ending", "text", true),
+    text("blogColor", "Highlight color", "color"),
+    text("blogDescription", "Blog description", "textarea"),
   ]],
-  ["Jumlah artikel", [
-    text("latestCount", "Artikel terbaru di beranda (0–12)", "number"),
-    text("nextCount", "Bacaan berikutnya di akhir artikel (0–6)", "number"),
-    text("nextLabel", "Judul bagian bacaan berikutnya"),
+  ["Article counts", [
+    text("latestCount", "Recent articles on the homepage (0–12)", "number"),
+    text("nextCount", "Read next suggestions per article (0–6)", "number"),
+    text("nextLabel", "Read next heading"),
   ]],
 ];
 
@@ -100,15 +100,15 @@ export function validateFields(fields, input) {
   for (const { key, label, type, optional } of fields) {
     const value = typeof input?.[key] === "string" ? input[key].trim() : "";
     const max = ["image", "document", "url"].includes(type) ? 2048 : type === "textarea" ? 1500 : 254;
-    if (!optional && !value) throw new ContentError(`Isi ${label.toLowerCase()} terlebih dahulu.`);
-    if (value.length > max) throw new ContentError(`${label} maksimal ${max} karakter.`);
+    if (!optional && !value) throw new ContentError(`${label} is required.`);
+    if (value.length > max) throw new ContentError(`${label} cannot exceed ${max} characters.`);
     if (value && ["image", "document", "url"].includes(type) && !validLink(value, type)) {
-      throw new ContentError(`Periksa ${label.toLowerCase()}. Gunakan unggahan atau tautan HTTPS.`);
+      throw new ContentError(`Check the ${label.toLowerCase()} field. Use an uploaded file or an HTTPS URL.`);
     }
-    if (type === "email" && !isEmail(value)) throw new ContentError("Alamat email tidak valid.");
-    if (type === "color" && !/^#[a-f\d]{6}$/i.test(value)) throw new ContentError("Warna tidak valid.");
-    if (type === "number" && (!/^\d+$/.test(value) || Number(value) > (key === "latestCount" ? 12 : 6))) throw new ContentError("Periksa jumlah artikel.");
-    if (type === "row" && !["1", "2"].includes(value)) throw new ContentError("Baris tidak valid.");
+    if (type === "email" && !isEmail(value)) throw new ContentError("Enter a valid email address.");
+    if (type === "color" && !/^#[a-f\d]{6}$/i.test(value)) throw new ContentError("Choose a valid color.");
+    if (type === "number" && (!/^\d+$/.test(value) || Number(value) > (key === "latestCount" ? 12 : 6))) throw new ContentError("Check the article count.");
+    if (type === "row" && !["1", "2"].includes(value)) throw new ContentError("Choose a valid row.");
     result[key] = value;
   }
   return result;
@@ -116,19 +116,19 @@ export function validateFields(fields, input) {
 
 export function editPortfolio(state, change, newId) {
   const { group, intent, id, values, revision } = change;
-  if (revision !== state.revision) throw new ContentError("Data sudah berubah. Muat ulang halaman untuk melihat versi terbaru.");
+  if (revision !== state.revision) throw new ContentError("The data has changed. Reload the page to see the latest version.");
   if ((group === "profile" || group === "blogSettings") && intent === "save") {
     const sections = group === "profile" ? profileGroups : blogGroups;
     const patch = validateFields(sections.flatMap(([, fields]) => fields), values);
     if (group === "blogSettings" && ![patch.blogTitle, patch.blogAccent, patch.blogEnd].some(Boolean)) {
-      throw new ContentError("Isi setidaknya satu bagian judul blog.");
+      throw new ContentError("Fill in at least one part of the blog title.");
     }
     return { ...state, revision: newId, profile: { ...state.profile, ...patch } };
   }
-  if (!Object.hasOwn(groups, group)) throw new ContentError("Bagian tidak valid.");
+  if (!Object.hasOwn(groups, group)) throw new ContentError("Invalid section.");
   const items = [...state[group]];
   const index = items.findIndex((item) => item.id === id);
-  if ((id || intent !== "save") && index < 0) throw new ContentError("Entri tidak ditemukan.");
+  if ((id || intent !== "save") && index < 0) throw new ContentError("Entry not found.");
   if (intent === "save") {
     const entry = { id: id || newId, ...validateFields(groups[group].fields, values) };
     if (index === -1) items.push(entry);
@@ -137,9 +137,9 @@ export function editPortfolio(state, change, newId) {
     items.splice(index, 1);
   } else if (intent === "up" || intent === "down") {
     const target = index + (intent === "up" ? -1 : 1);
-    if (!items[target]) throw new ContentError("Urutan tidak valid.");
+    if (!items[target]) throw new ContentError("Invalid position.");
     [items[index], items[target]] = [items[target], items[index]];
-  } else throw new ContentError("Tindakan tidak valid.");
+  } else throw new ContentError("Invalid action.");
   return { ...state, revision: newId, [group]: items };
 }
 
@@ -153,8 +153,8 @@ export function contactMessage(body, id, createdAt) {
 }
 
 export function editMessages(items, id, intent) {
-  if (!items.some((item) => item.id === id)) throw new ContentError("Pesan tidak ditemukan.");
+  if (!items.some((item) => item.id === id)) throw new ContentError("Message not found.");
   if (intent === "delete") return items.filter((item) => item.id !== id);
-  if (!["read", "unread"].includes(intent)) throw new ContentError("Tindakan tidak valid.");
+  if (!["read", "unread"].includes(intent)) throw new ContentError("Invalid action.");
   return items.map((item) => item.id === id ? { ...item, read: intent === "read" } : item);
 }

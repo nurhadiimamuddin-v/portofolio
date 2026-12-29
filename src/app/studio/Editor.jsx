@@ -59,7 +59,7 @@ export default function Editor({ post }) {
     }
     if (after.startsWith("](http")) selection = selection.replace(/\]/g, "\\]");
     const next = value.slice(0, start) + prefix + selection + after + value.slice(insert && !replacement ? start : end);
-    if (next.length > 100000) return window.alert("Isi artikel maksimal 100.000 karakter.");
+    if (next.length > 100000) return window.alert("Articles can contain up to 100,000 characters.");
     change("body", next);
     const from = start + prefix.length;
     cursor.current = [from, from + selection.length];
@@ -80,7 +80,7 @@ export default function Editor({ post }) {
     if (mark) {
       event.preventDefault();
       rememberCursor(event);
-      format(mark, mark, "teks");
+      format(mark, mark, "text");
     }
   }
 
@@ -101,8 +101,8 @@ export default function Editor({ post }) {
     event.preventDefault();
     const data = new FormData(event.currentTarget, submitter);
     const accepted = removing
-      ? await confirm("Hapus artikel?", `“${post.title}” bisa dipulihkan dari Sampah selama 30 hari.`, "Hapus", "delete")
-      : await confirm("Tarik artikel ke draf?", "Artikel ini akan disembunyikan dari blog sampai diterbitkan lagi.", "Tarik ke draf");
+      ? await confirm("Delete article?", `“${post.title}” can be restored from Trash for 30 days.`, "Delete", "delete")
+      : await confirm("Move article to drafts?", "This article will disappear from the blog until you publish it again.", "Move to drafts");
     if (accepted) startTransition(() => action(data));
   }
 
@@ -115,40 +115,40 @@ export default function Editor({ post }) {
         <Link href="/studio?tab=blog" onNavigate={async event => {
           if (!dirty) return;
           event.preventDefault();
-          if (await confirm("Tinggalkan editor?", "Perubahan yang belum disimpan akan hilang.", "Tinggalkan")) router.push("/studio?tab=blog");
-        }}><ArrowLeftIcon aria-hidden /> Semua artikel</Link>
+          if (await confirm("Leave the editor?", "You’ll lose any unsaved changes.", "Leave")) router.push("/studio?tab=blog");
+        }}><ArrowLeftIcon aria-hidden /> All articles</Link>
         <button type="button" className={styles.secondary} onClick={() => setPreview(!preview)}>
-          {preview ? <><Pencil1Icon aria-hidden /> Lanjut menulis</> : <><EyeOpenIcon aria-hidden /> Pratinjau</>}
+          {preview ? <><Pencil1Icon aria-hidden /> Continue writing</> : <><EyeOpenIcon aria-hidden /> Preview</>}
         </button>
       </div>
       <div hidden={preview}>
-        <h1>{post ? "Edit artikel" : "Artikel baru"}</h1>
+        <h1>{post ? "Edit article" : "New article"}</h1>
         <div className={styles.columns}>
           <div className={styles.fields}>
-            <h2>Konten artikel</h2>
-            <label>Judul<input {...field("title")} maxLength={150} placeholder="Judul artikel" /></label>
-            <label>Ringkasan
-              <textarea {...field("excerpt")} rows={3} maxLength={300} placeholder="Jelaskan inti tulisan dalam satu atau dua kalimat." />
+            <h2>Article content</h2>
+            <label>Title<input {...field("title")} maxLength={150} placeholder="Article title" /></label>
+            <label>Summary
+              <textarea {...field("excerpt")} rows={3} maxLength={300} placeholder="Summarize your article in one or two sentences." />
             </label>
             <div>
-              <label htmlFor="body">Isi artikel</label>
+              <label htmlFor="body">Body</label>
               <Formatting format={format} fields={fields} currentPhoto={currentPhoto}
                 change={change} onBusy={setUploading} busy={uploading} />
               <textarea ref={text} id="body" {...field("body")} className={styles.body}
                 onSelect={rememberCursor} onBlur={rememberCursor} onKeyDown={shortcut}
-                placeholder="Mulai menulis di sini…" rows={17} maxLength={100000} />
-              <p className={styles.hint}>{fields.body.trim().split(/\s+/).filter(Boolean).length} kata · {fields.body.length.toLocaleString("id-ID")} / 100.000 karakter</p>
+                placeholder="Start writing here…" rows={17} maxLength={100000} />
+              <p className={styles.hint}>{fields.body.trim().split(/\s+/).filter(Boolean).length} words · {fields.body.length.toLocaleString("en-US")} / 100,000 characters</p>
             </div>
           </div>
           <div className={styles.fields}>
-            <h2>Pengaturan artikel</h2>
+            <h2>Article settings</h2>
             <label>Slug
-              <input {...field("slug")} maxLength={100} placeholder={slugify(fields.title) || "judul-artikel"} />
+              <input {...field("slug")} maxLength={100} placeholder={slugify(fields.title) || "article-title"} />
               <small>/blog/{fields.slug || slugify(fields.title)}</small>
             </label>
             <div>
-              <span>Sampul</span>
-              <div className={styles.covers} role="group" aria-label="Pilih sampul">
+              <span>Cover</span>
+              <div className={styles.covers} role="group" aria-label="Choose a cover">
                 {covers.map(({ src, label }) => (
                   <button key={src} type="button" aria-label={label} aria-pressed={fields.cover === src}
                     onClick={() => change("cover", src)}>
@@ -157,14 +157,14 @@ export default function Editor({ post }) {
                 ))}
               </div>
               <input type="hidden" name="cover" value={fields.cover} />
-              <MediaField crop="cover" label="Sampul khusus · 16:9" value={isPreset ? "" : fields.cover}
+              <MediaField crop="cover" label="Custom cover · 16:9" value={isPreset ? "" : fields.cover}
                 onBusy={setUploading} onChange={(value) => change("cover", value || covers[0].src)} />
-              {!isPreset && !validCover(fields.cover) && <small>Gunakan alamat gambar HTTPS.</small>}
+              {!isPreset && !validCover(fields.cover) && <small>Use an HTTPS image URL.</small>}
             </div>
-            <label>Teks alternatif
-              <input {...field("coverAlt")} maxLength={180} placeholder="Kosongkan untuk ilustrasi dekoratif" />
+            <label>Alt text
+              <input {...field("coverAlt")} maxLength={180} placeholder="Leave blank for decorative images" />
             </label>
-            <Link href="/studio?tab=guide#artikel" target="_blank" className={styles.secondary}>Panduan menulis ↗</Link>
+            <Link href="/studio?tab=guide#articles" target="_blank" className={styles.secondary}>Writing guide ↗</Link>
           </div>
         </div>
       </div>
@@ -173,13 +173,13 @@ export default function Editor({ post }) {
         {error && <p role="alert" className={styles.error}>{error}</p>}
         <div>
           <button type="submit" name="intent" value="draft" className={styles.secondary} disabled={pending || uploading}>
-            {isPublished ? "Tarik ke draf" : "Simpan draf"}
+            {isPublished ? "Move to drafts" : "Save draft"}
           </button>
           <button type="submit" name="intent" value="published" className={styles.primary} disabled={pending || uploading}>
-            {pending ? "Memproses…" : isPublished ? "Perbarui" : "Terbitkan"}
+            {pending ? "Processing…" : isPublished ? "Update" : "Publish"}
           </button>
         </div>
-        {post && <button type="submit" name="intent" value="delete" className={styles.danger} disabled={pending || uploading}><TrashIcon />Hapus artikel</button>}
+        {post && <button type="submit" name="intent" value="delete" className={styles.danger} disabled={pending || uploading}><TrashIcon />Delete article</button>}
       </div>
     </form>
   );

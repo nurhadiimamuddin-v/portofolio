@@ -1,5 +1,5 @@
 .login {
-  --unit: clamp(16px, 1.043vw, 20px);
+  --unit: clamp(16px, 1.043vw, 18px);
   min-height: 100dvh;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -9,26 +9,26 @@
   font: 400 var(--unit)/1.5 "Satoshi", "Inter", sans-serif;
 }
 .login section {
-  grid-area: 1 / 2;
-  width: min(calc(100% - 64px), 28.75em);
+  grid-area: 1 / 1;
+  width: min(calc(100% - 64px), 25em);
   min-width: 0;
   text-align: center;
-  padding-block: 2em 5.6em;
+  padding-block: 3em;
 }
 .logo { display: block; margin: 0 auto 1.43em; width: 5.25em; height: auto; }
 .logo[width="144"] { width: 7.2em; margin-block: -1em .46em; }
 .login h1 { font-size: 1.99em; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
 .intro { color: #434343; margin: .75em auto 2em; }
-.digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .75em; }
+.digits { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .625em; max-width: 23em; margin: 0 auto; }
 .digits input {
   appearance: none;
   min-width: 0;
   width: 100%;
   min-height: 44px;
-  aspect-ratio: 1.05;
+  aspect-ratio: .96;
   border: 1px solid #c7cbd3;
-  border-radius: .36em;
-  font: 500 1.65em/1 "Satoshi", "Inter", sans-serif;
+  border-radius: .4em;
+  font: 500 1.45em/1 "Satoshi", "Inter", sans-serif;
   text-align: center;
   font-variant-numeric: tabular-nums;
   color: #111;
@@ -72,8 +72,31 @@
 .note svg { width: 1.55em; height: 1.55em; margin: .18em; flex: none; color: var(--color-blue); }
 .note strong { display: block; margin-bottom: .55em; font-size: .905em; font-weight: 700; line-height: 1.2; }
 .note p { color: #191a1b; font-size: .875em; overflow-wrap: anywhere; }
-.globe { grid-area: 1 / 1; place-self: stretch; position: relative; background: var(--color-blue); overflow: hidden; }
-.globe canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.globe {
+  grid-area: 1 / 2; place-self: stretch; position: relative; overflow: hidden;
+  display: flex; align-items: center; padding: 10%; isolation: isolate;
+  background: var(--color-blue); color: white;
+}
+.globe::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, #263ec9ed, #3148d7aa 46%, transparent 91%);
+}
+.caption { width: min(100%, 26em); }
+.caption span { font: 600 1em/1.5 ui-monospace, monospace; }
+.caption h2 {
+  font-size: clamp(40px, 3.7vw, 72px); font-weight: 700; line-height: 1.07;
+  letter-spacing: -.04em; margin-block: .36em;
+}
+.caption p { font-size: 1.1em; max-width: 34ch; text-wrap: pretty; }
+.caption a {
+  display: inline-flex; gap: 10px; align-items: center; margin-top: 1.5em; min-height: 46px;
+  border-radius: 9px; background: white; color: #191b25; font-weight: 700; text-decoration: none;
+  padding: .65em 1em; box-shadow: 0 2px 6px #0c1e8426;
+}
+.caption a:hover { background: #f1f3ff; }
+.caption a:focus-visible { outline-color: white; }
+.caption a svg { width: 18px; height: 18px; }
+.globe canvas { z-index: -2; display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .globe button {
   position: absolute; right: 20px; bottom: 20px; display: grid; place-items: center;
   width: 44px; height: 44px; background: white; color: var(--color-blue); border-radius: 50%;
@@ -82,10 +105,13 @@
 .globe button:hover { background: #f4f4f5; }
 .globe button svg { height: 20px; width: 20px; }
 @media (max-width: 900px) {
-  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(200px, 1fr); }
-  .login section { grid-area: 1 / 1; width: min(calc(100% - 40px), 460px); padding-block: 52px; }
+  .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(300px, 1fr); }
+  .login section { grid-area: 1 / 1; width: min(calc(100% - 40px), 400px); padding-block: 52px; }
   .login h1 { font-size: clamp(26px, 7.4vw, 32px); }
-  .globe { grid-area: 2 / 1; }
+  .globe { grid-area: 2 / 1; padding: 38px max(24px, 7%); }
+  .caption h2 { font-size: clamp(32px, 7vw, 44px); }
+  .caption p { font-size: 1em; }
+  .caption a { margin-top: 1em; }
   .digits { gap: 8px; }
   .logo { font-size: .9em; }
   .note { margin-top: 2.5em; }

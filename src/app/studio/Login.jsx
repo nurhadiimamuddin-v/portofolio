@@ -8,8 +8,8 @@ import styles from "./login.module.css";
 
 const emptyDigits = Array(6).fill("");
 
-function OtpStep({ siteKey, notice }) {
-  const [error, action, pending] = useActionState(verifyOtp, "");
+function OtpStep({ path, siteKey, notice }) {
+  const [error, action, pending] = useActionState(verifyOtp.bind(null, path), "");
   const [digits, setDigits] = useState(emptyDigits);
   const code = digits.join("");
   const [token, setToken] = useState("");
@@ -59,8 +59,8 @@ function OtpStep({ siteKey, notice }) {
     const failed = errorCode => {
       clear();
       setProblem(String(errorCode) === "110200"
-        ? "Domain ini belum terdaftar di Cloudflare Turnstile."
-        : "Cloudflare belum dapat memverifikasi perangkat ini.");
+        ? "This domain is not registered with Cloudflare Turnstile."
+        : "Cloudflare could not verify this device.");
       return true;
     };
     // Flexible Turnstile widgets need 300px. Only remount when crossing that limit.
@@ -76,7 +76,7 @@ function OtpStep({ siteKey, notice }) {
       size = nextSize;
       try {
         widget.current = turnstile.render(node, {
-          sitekey: siteKey, action: "studio_otp", theme: "light", language: "id",
+          sitekey: siteKey, action: "studio_otp", theme: "light", language: "en",
           appearance: "always", size, "response-field": false,
           callback(value) { setToken(value); setProblem(""); },
           "expired-callback": clear, "error-callback": failed, "timeout-callback": failed,
@@ -115,11 +115,11 @@ function OtpStep({ siteKey, notice }) {
         if (!complete || pending || submitting.current) event.preventDefault();
         else submitting.current = true;
       }}>
-      <div className={styles.digits} role="group" aria-label="Kode verifikasi enam digit" aria-describedby="login-intro">
+      <div className={styles.digits} role="group" aria-label="Six-digit verification code" aria-describedby="login-intro">
         {digits.map((digit, index) => (
           <input key={index} ref={node => { inputs.current[index] = node; }}
             id={index === 0 ? "otp" : `otp-${index + 1}`} type="text" inputMode="numeric"
-            aria-label={`Digit ${index + 1} dari 6`} autoComplete={index === 0 ? "one-time-code" : "off"}
+            aria-label={`Digit ${index + 1} of 6`} autoComplete={index === 0 ? "one-time-code" : "off"}
             required pattern="[0-9]" value={digit} readOnly={pending} disabled={!siteKey}
             onFocus={event => event.target.select()} onClick={event => event.target.select()}
             onKeyDown={event => navigate(event, index)}
@@ -133,19 +133,19 @@ function OtpStep({ siteKey, notice }) {
       <input type="hidden" name="otp" value={code} />
       {siteKey && <>
         <Script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
-          onReady={() => setReady(true)} onError={() => setProblem("Cloudflare tidak dapat dimuat. Periksa koneksi Anda.")} />
-        <div className={styles.challenge} role="group" aria-label="Verifikasi Cloudflare Turnstile" ref={container} />
+          onReady={() => setReady(true)} onError={() => setProblem("Could not load Cloudflare. Check your connection.")} />
+        <div className={styles.challenge} role="group" aria-label="Cloudflare Turnstile verification" ref={container} />
         <input type="hidden" name="turnstile" value={token} />
       </>}
-      {message && <p className={styles.error} role="alert">{message} {problem && <a href="/studio">Muat ulang</a>}</p>}
+      {message && <p className={styles.error} role="alert">{message} {problem && <a href="/studio">Start over</a>}</p>}
       {!message && (pending || code.length === 6) && (
-        <p role="status">{pending ? "Memeriksa kode…" : "Menunggu verifikasi Cloudflare…"}</p>
+        <p role="status">{pending ? "Checking your code…" : "Waiting for Cloudflare verification…"}</p>
       )}
     </form>
   );
 }
 
-function GoogleStep({ googleId, nonce, expires }) {
+function GoogleStep({ path, googleId, nonce, expires }) {
   const slot = useRef(null);
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
@@ -168,8 +168,8 @@ function GoogleStep({ googleId, nonce, expires }) {
         client_id: googleId, nonce, auto_select: false, ux_mode: "popup",
         callback: ({ credential }) => {
           if (active && credential) start(async () => {
-            try { setError(await googleLogin(credential)); }
-            catch { setError("Google belum dapat dihubungi. Coba lagi."); }
+            try { setError(await googleLogin(path, credential)); }
+            catch { setError("Could not reach Google. Try again."); }
           });
         },
       });
@@ -184,59 +184,62 @@ function GoogleStep({ googleId, nonce, expires }) {
         node.style.zoom = String(available / width);
         node.replaceChildren();
         google.renderButton(node, { type: "standard", theme: "outline", size: "large", shape: "pill",
-          text: "signin_with", logo_alignment: "center", locale: "id", width });
+          text: "signin_with", logo_alignment: "center", locale: "en", width });
       };
       render();
       observer = new ResizeObserver(render);
       observer.observe(frame);
-    } catch { setError("Tombol Google tidak dapat dimuat. Coba muat ulang."); }
+    } catch { setError("Could not load the Google button. Reload the page."); }
     return () => { active = false; observer?.disconnect(); node.replaceChildren(); };
-  }, [googleId, nonce, ready, expired]);
+  }, [path, googleId, nonce, ready, expired]);
 
   return (
     <div className={styles.google}>
       <Script src="https://accounts.google.com/gsi/client" onReady={() => setReady(true)}
-        onError={() => setError("Google tidak dapat dimuat. Periksa koneksi Anda.")} />
+        onError={() => setError("Could not load Google. Check your connection.")} />
       <div ref={slot} hidden={expired || pending} />
-      {(!ready || pending) && !error && <p role="status">{pending ? "Memeriksa akun…" : "Memuat Google…"}</p>}
+      {(!ready || pending) && !error && <p role="status">{pending ? "Checking your account…" : "Loading Google…"}</p>}
       {(expired || error) && <p role="alert" className={styles.error}>
-        {expired ? "Waktu verifikasi habis." : error} <a href="/studio">Muat ulang</a>
+        {expired ? "Verification expired." : error} <a href="/studio">Start over</a>
       </p>}
     </div>
   );
 }
 
-export default function Login({ step, reason }) {
+export default function Login({ path, step, reason }) {
   const google = Boolean(step.nonce);
-  const notice = reason === "denied" ? "Akun belum diizinkan atau tidak sesuai dengan kode OTP. Coba lagi."
-    : reason === "expired" ? "Waktu masuk habis. Masukkan kode baru." : "";
+  const notice = reason === "denied" ? "That account does not match the verification code or has no access. Try again."
+    : reason === "expired" ? "Your session expired. Enter a new code." : "";
   return (
-    <main className={styles.login} lang="id">
+    <main className={styles.login} lang="en">
       <section aria-labelledby="login-title">
         <img className={styles.logo} alt={google ? "Google" : "Google Authenticator"}
           src={google ? "/studio/google.svg" : "/studio/authenticator.png"} width={google ? 105 : 144}
           height={google ? 105 : 144} />
-        <h1 id="login-title">{google ? "Masuk ke Hadi Studio" : "Verifikasi akun Anda"}</h1>
+        <h1 id="login-title">{google ? "Sign in to Hadverse" : "Verify your account"}</h1>
         <p className={styles.intro} id="login-intro">
-          {google ? "Masuk dengan akun Google yang terdaftar untuk mengelola portofolio Anda."
-            : "Masukkan enam digit dari Google Authenticator untuk masuk ke Hadi Studio."}
+          {google ? "Use the Google account linked to your verification code."
+            : "Enter the six-digit code from Google Authenticator to sign in to Hadverse."}
         </p>
-        {google ? <GoogleStep {...step} /> : <OtpStep siteKey={step.siteKey} notice={notice} />}
+        {google ? <GoogleStep path={path} {...step} /> : <OtpStep path={path} siteKey={step.siteKey} notice={notice} />}
         <div className={styles.note}>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none">
             <circle cx="12" cy="12" r="12" fill="currentColor" />
             <path d="M12 11v6" stroke="white" strokeWidth="2.25" strokeLinecap="round" />
             <circle cx="12" cy="7" r="1.35" fill="white" />
           </svg>
-          {step.unavailable ? <div role="alert">
-            <strong>Login belum tersedia</strong>
-            <p>Periksa pengaturan Google dan Cloudflare untuk alamat situs ini.</p>
+          {step.expired ? <div role="alert">
+            <strong>This sign-in link is no longer active</strong>
+            <p>Enable cookies and <a href="/studio">start again</a> in this browser.</p>
+          </div> : step.unavailable ? <div role="alert">
+            <strong>Sign-in unavailable</strong>
+            <p>Check the Google and Cloudflare settings for this site.</p>
           </div> : google ? <div>
-            <strong>Gunakan akun Google yang sesuai dengan kode Anda</strong>
-            <p>Masuk dari perangkat pribadi. Anda punya waktu lima menit setelah kode diterima.</p>
+            <strong>Your code has been verified</strong>
+            <p>You have five minutes to sign in with Google. Use a device you trust.</p>
           </div> : <div>
-            <strong>Kode berubah setiap 30 detik</strong>
-            <p>Setelah verifikasi Cloudflare selesai, kode akan diperiksa secara otomatis.</p>
+            <strong>Your code changes every 30 seconds</strong>
+            <p>We’ll check your code automatically once Cloudflare finishes verifying your device.</p>
           </div>}
         </div>
       </section>

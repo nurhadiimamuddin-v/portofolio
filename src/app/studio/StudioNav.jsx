@@ -20,7 +20,7 @@ export default function StudioNav({ label, children }) {
         onClick={() => setOpen(!open)}>
         <HamburgerMenuIcon aria-hidden />{label}<ChevronDownIcon aria-hidden />
       </button>
-      <nav ref={menu} id="studio-navigation" aria-label="Menu CMS" data-open={open}
+      <nav ref={menu} id="studio-navigation" aria-label="Hadverse navigation" data-open={open}
         onKeyDown={e => { if (e.key === "Escape" && open) { setOpen(false); menu.current.previousElementSibling.focus(); } }}
         onClick={(event) => { if (event.target.closest("a")) setOpen(false); }}>
         {children}
