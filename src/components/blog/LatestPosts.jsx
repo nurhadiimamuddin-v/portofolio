@@ -2,10 +2,11 @@ import Link from "next/link";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 import { getPublished } from "@/lib/blog/store";
 import { summary } from "@/lib/blog/posts.mjs";
+import PortfolioFlow from "./PortfolioFlow";
 import PostGrid from "./PostGrid";
 import styles from "./blog.module.css";
 
-export default async function LatestPosts({ profile }) {
+export default async function LatestPosts({ profile, hasCertifications }) {
   let posts;
   try {
     posts = await getPublished();
@@ -16,14 +17,17 @@ export default async function LatestPosts({ profile }) {
   }
   if (!posts.length || !Number(profile.latestCount)) return null;
   return (
-    <section className={`container ${styles.latest}`} id="blog">
-      <div className={styles.row}>
-        <h2 className="works-title">{profile.articleIntro} <span className={styles.highlight}>{profile.articleAccent}</span></h2>
-        <Link className="works-view-all-btn" href="/blog">
+    <>
+      {hasCertifications && !profile.articleTitle && <PortfolioFlow profile={profile} />}
+      <section className={`container portfolio-section ${styles.latest}`} id="blog" aria-labelledby="articles-title">
+        <h2 id="articles-title" className={profile.articleTitle ? "portfolio-heading" : "visually-hidden"}>
+          {profile.articleTitle || profile.blogLabel}
+        </h2>
+        <PostGrid posts={posts.slice(0, Number(profile.latestCount)).map(summary)} />
+        <Link className={styles.allArticles} href="/blog">
           {profile.articleButton} <ArrowRightIcon aria-hidden />
         </Link>
-      </div>
-      <PostGrid posts={posts.slice(0, Number(profile.latestCount)).map(summary)} />
-    </section>
+      </section>
+    </>
   );
 }

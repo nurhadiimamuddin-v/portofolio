@@ -4,23 +4,24 @@ import Image from "next/image";
 import ScrollReveal from "./ScrollReveal";
 
 export default function Works({ projects, profile }) {
+  if (!projects.length) return null;
+  const { projectIntro, projectAccent, projectEnd } = profile;
 
   return (
-    <section className="works-section" id="works">
+    <section className="portfolio-section" id="works" aria-labelledby="projects-title">
       <div className="container">
-        {/* Section Header */}
-        <ScrollReveal>
-          <div className="works-header">
-            <div className="works-header-left">
-              <h2 className="works-title">
-                {profile.projectIntro}
-                <br />
-                <span style={{ backgroundColor: "var(--color-blue)", color: "white", padding: "0 12px" }}>{profile.projectAccent}</span>{` ${profile.projectEnd}`}
-              </h2>
-            </div>
-            {/* View All Projects button removed as per user request */}
-          </div>
-        </ScrollReveal>
+        {projectIntro || projectAccent || projectEnd ? (
+          <ScrollReveal>
+            <h2 id="projects-title" className="works-title">
+              {projectIntro}
+              {projectIntro && (projectAccent || projectEnd) && <br />}
+              {projectAccent && <span>{projectAccent}</span>}
+              {projectEnd && ` ${projectEnd}`}
+            </h2>
+          </ScrollReveal>
+        ) : (
+          <h2 id="projects-title" className="visually-hidden">{profile.navProjects}</h2>
+        )}
 
         {/* Projects Grid */}
         <div className="works-grid">

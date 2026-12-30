@@ -16,11 +16,14 @@ export const groups = {
   ] },
   careers: { label: "Experience", entry: "Position", fields: [
     text("title", "Role or description", "textarea"), text("org", "Company name"), year,
-    image("Logo or image", true),
+    text("companyLogo", "Company logo", "image", true),
+    image("Preview image", true), text("pdf", "Document or credential URL", "document", true),
   ] },
   certifications: { label: "Certifications", entry: "Certification", fields: [
     text("title", "Certification name"), text("org", "Issuer and details", "textarea"),
     year, image("Certificate image"), text("pdf", "Document or credential URL", "document", true),
+    text("issuerLogo", "Issuer logo", "image", true),
+    text("gradientColor", "Card gradient", "color", true),
   ] },
   technologies: { label: "Technologies", entry: "Technology", fields: [
     text("name", "Technology name"), text("row", "Row", "row"), image("Icon"),
@@ -36,10 +39,11 @@ export const profileGroups = [
     text("contactLabel", "Contact link text"), text("blogLabel", "Blog link text"),
   ]],
   ["Section headings", [
-    text("projectIntro", "Projects · first line"), text("projectAccent", "Projects · highlighted text"),
-    text("projectEnd", "Projects · title ending"), text("careerTitle", "Experience"),
+    text("projectIntro", "Projects · first line", "text", true),
+    text("projectAccent", "Projects · highlighted text", "text", true),
+    text("projectEnd", "Projects · title ending", "text", true), text("careerTitle", "Career"),
     text("certificationTitle", "Certifications"), text("certificationButton", "View certificates button"),
-    text("articleIntro", "Articles · title opening"), text("articleAccent", "Articles · highlighted text"),
+    text("articleTitle", "Recent articles", "text", true),
     text("articleButton", "View all articles button"),
   ]],
   ["Navigation menu", [
@@ -52,13 +56,30 @@ export const profileGroups = [
     text("shareDescription", "Link preview description", "textarea"),
   ]],
   ["Contact and social links", [
-    text("contactTitle", "Contact heading · first line"), text("contactEnd", "Contact heading · second line"),
+    text("contactHeading", "Contact heading"),
     text("photo", "Contact photo", "image"), text("email", "Contact and notification email", "email"),
     text("linkedin", "LinkedIn", "url"), text("github", "GitHub", "url"), text("instagram", "Instagram", "url"),
     text("namePlaceholder", "Name placeholder"), text("emailPlaceholder", "Email placeholder"),
     text("messagePlaceholder", "Message placeholder"), text("sendLabel", "Send button text"),
   ]],
 ];
+
+export function portfolioProfile({ projectTitle, ...profile }, defaults) {
+  // Keep custom or intentionally hidden titles saved by the single-field editor.
+  if (projectTitle != null && projectTitle !== "Projects") {
+    profile.projectIntro = projectTitle;
+    profile.projectAccent = "";
+    profile.projectEnd = "";
+  }
+  const articles = [profile.articleIntro, profile.articleAccent].filter(Boolean).join(" ");
+  const contact = [profile.contactTitle, profile.contactEnd].filter(Boolean).join(" ");
+  return {
+    ...defaults,
+    ...profile,
+    articleTitle: profile.articleTitle ?? (articles && articles !== "From my blog." ? articles : defaults.articleTitle),
+    contactHeading: profile.contactHeading ?? (contact || defaults.contactHeading),
+  };
+}
 
 export const blogGroups = [
   ["Title and description", [
@@ -107,7 +128,7 @@ export function validateFields(fields, input) {
       throw new ContentError(`Check the ${label.toLowerCase()} field. Use an uploaded file or an HTTPS URL.`);
     }
     if (type === "email" && !isEmail(value)) throw new ContentError("Enter a valid email address.");
-    if (type === "color" && !/^#[a-f\d]{6}$/i.test(value)) throw new ContentError("Choose a valid color.");
+    if (type === "color" && value && !/^#[a-f\d]{6}$/i.test(value)) throw new ContentError("Choose a valid color.");
     if (type === "number" && (!/^\d+$/.test(value) || Number(value) > (key === "latestCount" ? 12 : 6))) throw new ContentError("Check the article count.");
     if (type === "row" && !["1", "2"].includes(value)) throw new ContentError("Choose a valid row.");
     result[key] = value;

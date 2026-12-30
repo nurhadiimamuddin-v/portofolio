@@ -437,7 +437,7 @@ export default function Hero({ profile }) {
 
         <div className="hero__info">
           <div className="hero__info-left">
-            <p className="heading-h4">{profile.intro} <span style={{ backgroundColor: "var(--color-blue)", color: "white", padding: "0 8px" }}>{profile.accent}</span> {profile.surname}</p>
+            <h1 className="heading-h4">{profile.intro} <span style={{ backgroundColor: "var(--color-blue)", color: "white", padding: "0 8px" }}>{profile.accent}</span> {profile.surname}</h1>
             <p className="body-text-m">{profile.birthday}</p>
             <p className="body-text-m">{profile.location}</p>
           </div>

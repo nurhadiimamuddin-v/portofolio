@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { gradientColors, publicCertification } from "../src/lib/certifications.mjs";
 import {
-  groups, editPortfolio, contactMessage, editMessages, validateFields, ContentError, OrderConflict,
+  groups, editPortfolio, portfolioProfile, contactMessage, editMessages, validateFields, ContentError, OrderConflict,
 } from "../src/lib/cms/model.mjs";
 import { BlobPreconditionFailedError } from "@vercel/blob";
 import { readJsonBlob, writeJsonBlob } from "../src/lib/cms/blob.mjs";
@@ -130,6 +131,35 @@ test("Google signature, issuer, audience, expiration, nonce and verified email a
   await assert.rejects(check(token, (await generateKeyPair("RS256")).publicKey));
 });
 
+test("homepage preserves split project headings, custom text and intentionally hidden titles", () => {
+  const defaults = {
+    projectIntro: "Some of my", projectAccent: "favorite", projectEnd: "projects.",
+    articleTitle: "", contactHeading: "Let's work together",
+  };
+  const old = {
+    projectIntro: "Some of my", projectAccent: "favorite", projectEnd: "projects.",
+    articleIntro: "From my", articleAccent: "blog.", contactTitle: "Let's work", contactEnd: "together",
+  };
+  assert.deepEqual(portfolioProfile(old, defaults), { ...old, ...defaults });
+  assert.deepEqual(portfolioProfile({ projectTitle: "Projects" }, defaults), defaults);
+  const custom = { ...old, projectIntro: "My", articleAccent: "journal", contactTitle: "Let's build" };
+  const current = portfolioProfile(custom, defaults);
+  assert.equal(current.projectIntro, "My");
+  assert.equal(current.projectAccent, "favorite");
+  assert.equal(current.projectEnd, "projects.");
+  assert.equal(current.articleTitle, "From my journal");
+  assert.equal(current.contactHeading, "Let's build together");
+  for (const projectTitle of ["Selected work", ""]) {
+    const edited = portfolioProfile({ ...custom, projectTitle, articleTitle: "", contactHeading: "Say hello" }, defaults);
+    assert.equal(edited.projectIntro, projectTitle);
+    assert.equal(edited.projectAccent, "");
+    assert.equal(edited.projectEnd, "");
+    assert.equal(edited.articleTitle, "");
+    assert.equal(edited.contactHeading, "Say hello");
+    assert.deepEqual(portfolioProfile(edited, defaults), edited);
+  }
+});
+
 test("blog settings validate counts and color without overwriting other profile fields", () => {
   const state = { revision: "a", profile: { name: "Hadi" } };
   const fields = { blogTitle: "", blogAccent: "Catatan", blogEnd: "saya", blogColor: "#455ce9",
@@ -200,10 +230,54 @@ test("restoring a CV archives the version it replaces", async () => {
 const values = {
   education: { name: "Kampus", description: "Teknik Komputer", year: "2023–2026", image: logo },
   projects: { name: "Proyek A", role: "Pengembang", year: "2026", image: "/images/project.jpg", link: "https://example.org" },
-  careers: { title: "Pengembang", org: "Perusahaan", year: "2026", image: "" },
-  certifications: { title: "Sertifikat", org: "Penerbit", year: "2026", image: logo, pdf: "/api/media/" + randomUUID() + ".pdf" },
+  careers: { title: "Pengembang", org: "Perusahaan", year: "2026", companyLogo: "", image: "", pdf: "" },
+  certifications: { title: "Sertifikat", org: "Penerbit", year: "2026", image: logo, pdf: "/api/media/" + randomUUID() + ".pdf", issuerLogo: "/images/bnsp.png", gradientColor: gradientColors.Jade },
   technologies: { name: "TypeScript", row: "2", image: "https://example.org/icon.svg" },
 };
+
+test("public certifications omit credential IDs and keep dates and the original issuer data", () => {
+  const cert = { org: "Authority (BNSP). Valid: September 2026 - 2029. Credential ID: 123 456" };
+  const card = publicCertification(cert);
+  assert.equal(card.org, "Authority (BNSP). Valid: September 2026 - 2029");
+  assert.equal(card.issuer, "Authority (BNSP)");
+  assert.equal(card.valid, "September 2026 – 2029");
+  assert.equal(card.gradientColor, gradientColors.Glacier);
+  assert.match(cert.org, /Credential ID: 123 456$/);
+  assert.equal(publicCertification({ org: "Ministry\nCredential ID: A-25/44" }).org, "Ministry");
+});
+
+test("card gradients accept presets, custom hex colors and the issuer default", () => {
+  const save = gradientColor => validateFields(groups.certifications.fields, {
+    ...values.certifications, org: "Ministry (KOMDIGI)", gradientColor,
+  });
+  for (const color of [...Object.values(gradientColors), "#103eda"]) {
+    assert.equal(publicCertification(save(color)).gradientColor, color);
+  }
+  assert.equal(publicCertification(save(undefined)).gradientColor, gradientColors.Lagoon);
+  assert.equal(publicCertification(save("")).gradientColor, gradientColors.Lagoon);
+  for (const color of ["#abcd", "red", "url(example)", "#zzzzzz"]) {
+    assert.throws(() => save(color), ContentError);
+  }
+});
+
+test("career entries keep their preview image separate from a logo and original document", () => {
+  const legacy = { title: "Intern", org: "Company", year: "2025", image: "/images/telkom.png" };
+  const save = fields => validateFields(groups.careers.fields, { ...legacy, ...fields });
+  const pdf = values.certifications.pdf;
+  assert.deepEqual(save({}), { ...legacy, companyLogo: "", pdf: "" });
+  assert.deepEqual(save({ companyLogo: logo, pdf }), { ...legacy, companyLogo: logo, pdf });
+  assert.throws(() => save({ companyLogo: pdf }), ContentError);
+});
+
+test("certifications accept existing entries without an issuer logo and validate uploaded logos", () => {
+  const original = { revision: "r1", certifications: [] };
+  const save = issuerLogo => editPortfolio(original, {
+    group: "certifications", revision: "r1", intent: "save", values: { ...values.certifications, issuerLogo },
+  }, "r2");
+  assert.equal(save(undefined).certifications[0].issuerLogo, "");
+  assert.equal(save(logo).certifications[0].issuerLogo, logo);
+  assert.throws(() => save(values.certifications.pdf), ContentError);
+});
 
 for (const group of Object.keys(groups)) {
   test(group + " supports creation, reading, editing, ordering and deletion", () => {

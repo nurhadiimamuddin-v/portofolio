@@ -8,6 +8,7 @@ import admin from "./controls.module.css";
 const center = { x: .5, y: .5, zoom: 1 };
 const clamp = n => Math.max(0, Math.min(1, n));
 const ratios = { "16:9": 16 / 9, "4:3": 4 / 3, "1:1": 1, "3:4": .75, "9:16": 9 / 16 };
+const logoRatios = { "1:1": 1, "2:1": 2, "3:1": 3 };
 
 // Coordinates are in source pixels. Both the preview and the export use this rectangle.
 function rectangle(image, ratio, { x, y, zoom }) {
@@ -44,7 +45,8 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
     };
   }, [source, local]);
 
-  const ratio = ratios[shape] || (image && image.naturalWidth / image.naturalHeight);
+  const options = mode === "logo" ? logoRatios : ratios;
+  const ratio = options[shape] || (image && image.naturalWidth / image.naturalHeight);
   const box = image && rectangle(image, ratio, position);
 
   function move(event) {
@@ -82,13 +84,13 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
     <dialog className={styles.dialog} ref={dialog} aria-label="Crop image"
       onCancel={e => { e.preventDefault(); if (!saving) onCancel(); }}>
       <div className={styles.row}>
-        <h2>{mode === "cover" ? "Crop cover" : "Crop photo"}</h2>
+        <h2>{mode === "cover" ? "Crop cover" : mode === "logo" ? "Crop logo" : "Crop photo"}</h2>
         <button type="button" disabled={saving} onClick={onCancel} aria-label="Close crop tool"><Cross2Icon /></button>
       </div>
       {error && <p className={admin.error} role="alert">{error}</p>}
       {!image && !error && <p role="status">Loading image…</p>}
       {image && <>
-        <p>Drag the photo or select the frame and use the arrow keys.</p>
+        <p>Drag the image or select the frame and use the arrow keys.</p>
         <div className={styles.stage}>
           <div className={styles.frame} tabIndex={0} role="group" aria-label="Image position"
             style={{ aspectRatio: ratio, width: `min(100%, ${44 * ratio}svh)` }}
@@ -112,7 +114,7 @@ export default function ImageCrop({ source, mode, onCancel, onApply }) {
         <div className={styles.row}>
           {mode === "cover" ? <strong>16:9 cover</strong> :
             <label>Aspect ratio<select value={shape} onChange={e => { setShape(e.target.value); setPosition(center); }}>
-              {["Original", ...Object.keys(ratios)].map(key => <option key={key}>{key}</option>)}
+              {["Original", ...Object.keys(options)].map(key => <option key={key}>{key}</option>)}
             </select></label>}
           <label className={styles.zoom}>Zoom {Math.round(position.zoom * 100)}%
             <input type="range" min="1" max="5" step=".01" value={position.zoom}

@@ -220,6 +220,49 @@
 .studio select { display: block; margin-top: 8px; max-width: 100%; }
 .edit select { width: 100%; }
 .studio .edit input[type=color] { width: 100%; padding: 5px; cursor: pointer; }
+.gradient {
+  display: grid;
+  gap: 14px;
+  container-type: inline-size;
+  min-width: 0;
+  border-top: var(--rule);
+  padding-top: 12px;
+}
+.gradientHeading, .customColor { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.gradientHeading { justify-content: space-between; }
+.gradientHeading button { color: var(--color-blue-dark); font-size: 14px; }
+.gradient .gradientPreview {
+  grid-template-columns: minmax(0, 1fr) 38%;
+  align-items: center;
+  padding: 16px;
+  min-height: 142px;
+  border-radius: 14px;
+  font-family: "Inter", sans-serif;
+}
+.gradientPreview > div { display: grid; gap: 7px; line-height: 1.3; }
+.gradientPreview span, .gradient small { color: var(--muted); font-size: 13px; }
+.gradientPreview > img { width: 100%; height: 112px; object-fit: contain; }
+.swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.swatches button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: linear-gradient(35deg, color-mix(in srgb, var(--accent) 46%, white), white);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 550;
+  gap: 4px;
+}
+.swatches button:hover, .swatches button[aria-pressed=true] { border-color: var(--blue); }
+.swatches button[aria-pressed=true] { box-shadow: inset 0 0 0 1px var(--blue); }
+.swatches button svg { color: var(--color-blue-dark); width: 16px; height: 16px; }
+.customColor label { margin-right: auto; }
+.customColor input[type=color] { max-width: 54px; }
+.customColor input[type=text] { max-width: 124px; }
+@container (max-width: 420px) {
+  .swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .customColor label { flex-basis: 100%; }
+  .customColor input[type=text] { flex: 1; max-width: none; }
+}
 .studio .edit section:target { border-color: var(--blue); }
 .shortcuts { display: flex; gap: 4px; flex-wrap: wrap; margin: 24px 0 0; padding: 5px; border-radius: 12px; background: var(--soft); border: var(--rule); }
 .studio .shortcuts a { padding-inline: 12px; font-size: 14px; font-weight: 500; border-radius: 8px; }
@@ -240,7 +283,17 @@
 .media > div > img { width: 88px; height: 64px; object-fit: contain; background: white; border: var(--rule); border-radius: 7px; padding: 4px; }
 .attachments .media > div > img, .media[data-crop=cover] > div > img { width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 225px; }
 .media[data-crop=cover] > div > img { object-fit: cover; padding: 0; }
-.edit:is([data-group=technologies],[data-group=education],[data-group=careers]) .attachments img { padding: 22px; }
+.media[data-crop=logo] > div > img {
+  width: min(100%, 100px);
+  aspect-ratio: 2 / 1;
+  object-position: left center;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.edit[data-group=careers] .media[data-crop=logo] > div > img { width: min(100%, 88px); }
+.edit:is([data-group=technologies],[data-group=education]) .attachments img { padding: 22px; }
 .studio .upload, .studio .crop {
   display: inline-flex; gap: 8px; align-items: center; position: relative; min-height: 44px; padding: 0 14px;
   border: 1px solid #d5d6db; background: white; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; overflow: hidden;

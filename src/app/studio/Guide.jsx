@@ -14,11 +14,12 @@ const topics = [
   ]],
   ["portfolio", "Education, projects, experience, certifications, and technologies", "/studio?tab=projects", [
     "Open a section and choose Add to create an entry. Use the pencil to edit, the arrows to reorder, or the trash icon to delete. Search filters the list you see. The arrows move entries in the complete portfolio.",
-    "For education, enter your school, program, dates, and logo. For experience, add your position, company, and dates. Choose the first or second row for each technology and use a square icon.",
+    "For education, enter your school, program, dates, and logo. In Experience, add your position, company, and dates. Use a square or wide company logo and a separate image for the certificate preview. Choose the first or second row for each technology and use a square icon.",
     "For projects, add a name, year, short description, and optional link. Images appear in a 4:3 frame. Certificates can include a preview image and a PDF or credential link. Cards shorten long descriptions without changing the saved text.",
+    "In Certifications, choose a card gradient or set a custom color with the picker or a six-digit hex code. Select Use default to restore the issuer color. Choose Save changes to apply it to that certificate.",
   ]],
   ["media", "Uploading images and PDFs", "/studio?tab=certifications", [
-    "Choose Upload file or paste a direct HTTPS URL. Use JPG, PNG, or WebP files up to 4 MB each. You can also upload PDFs for certifications. Wait for the upload to finish before saving.",
+    "Choose Upload file or paste a direct HTTPS URL. Use JPG, PNG, or WebP files up to 4 MB each. You can also upload PDFs in Experience and Certifications. Wait for the upload to finish before saving.",
     "Use a landscape 16:9 image for article covers. Project images, school logos, and certificates fit inside their frames without cropping.",
     "Anyone with the URL can open an uploaded file, including images in drafts. Keep private files off the site. Deleting an entry leaves its files available for other entries.",
   ]],

@@ -8,6 +8,7 @@ import BlogIntro from "@/components/blog/BlogIntro";
 import Link from "next/link";
 import { manageContent } from "./manage";
 import MediaField from "./MediaField";
+import CertificationGradient from "./CertificationGradient";
 import Thumbnail from "./Thumbnail";
 import { MoveButtons, Records } from "./Records";
 import table from "./records.module.css";
@@ -18,7 +19,8 @@ function Input({ field, value = "", onChange, onBusy }) {
   const { key, type, label, optional } = field;
   const props = { name: key, value, onChange: (event) => onChange(event.target.value), required: !optional };
   if (["image", "document"].includes(type)) {
-    return <MediaField label={label} value={value} onChange={onChange} onBusy={onBusy} document={type === "document"} required={!optional} />;
+    return <MediaField label={label} value={value} onChange={onChange} onBusy={onBusy}
+      crop={["issuerLogo", "companyLogo"].includes(key) ? "logo" : undefined} document={type === "document"} required={!optional} />;
   }
   return (
     <label className={type === "textarea" || type === "color" ? ui.full : undefined}>{label}{!optional && <span className={ui.required}> *</span>}
@@ -87,13 +89,17 @@ export default function ContentManager({ group, initial, version }) {
   }
 
   function input(field) {
+    const onChange = (value) => {
+      setDirty(true);
+      setNotice("");
+      setDraft((row) => ({ ...row, [field.key]: value }));
+    };
+    if (field.key === "gradientColor") {
+      return <CertificationGradient key={field.key} draft={draft} onChange={onChange} />;
+    }
     return <Input key={field.key} field={field} value={draft[field.key]}
       onBusy={(active) => setUploads((n) => n + (active ? 1 : -1))}
-      onChange={(value) => {
-        setDirty(true);
-        setNotice("");
-        setDraft((row) => ({ ...row, [field.key]: value }));
-      }} />;
+      onChange={onChange} />;
   }
 
   const message = notice && <p role="status" className={admin.success}>{notice}</p>;
@@ -123,8 +129,12 @@ export default function ContentManager({ group, initial, version }) {
                 {blog && <p className={admin.hint}>{i === 0
                   ? "Fill in at least one part of the title. Leave the highlight blank for plain text. Text color adjusts automatically for contrast."
                   : "Use the arrows in Articles to set the order on the homepage and blog. Read next follows that order and wraps back to the first article. Set a count to 0 to hide that section."}</p>}
+                {profile && !blog && fields.some(field => field.key === "projectIntro") && (
+                  <p className={admin.hint}>Leave all three Projects fields or Recent articles blank to hide that heading. Career and Certifications share one heading when both have entries.</p>
+                )}
                 {!profile && <h2>{config.entry} details</h2>}
                 {group === "projects" && <p className={admin.hint}>Cards show the full image in a 4:3 frame and the first two lines of your description.</p>}
+                {group === "careers" && <p className={admin.hint}>The company logo fits within 88 × 44 px. Add a separate preview image for visitors to open.</p>}
                 {group === "certifications" && <p className={admin.hint}>Visitors can open the full-size certificate.</p>}
                 {profile ? <div className={ui.inputs}>{fields.map(input)}</div> : (
                   <div className={ui.entryGrid}>
@@ -171,7 +181,7 @@ export default function ContentManager({ group, initial, version }) {
           <tr key={item.id}>
             <td>{String(index + 1).padStart(2, "0")}</td>
             <td><div className={table.identity}>
-              {item.image && <Thumbnail src={item.image}
+              {(item.companyLogo || item.image) && <Thumbnail src={item.companyLogo || item.image}
                 className={["technologies", "education", "careers"].includes(group) ? table.logo : undefined} />}
               <div><strong>{name}</strong><small>{item.org || item.role || item.description}</small></div>
             </div></td>

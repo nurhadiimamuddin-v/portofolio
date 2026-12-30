@@ -126,15 +126,14 @@ export default function TechMarquee({ education, technologies }) {
         <MarqueeRow items={row1} />
         <MarqueeRow items={row2} reverse={true} />
 
-        {/* Two Col Cards */}
+        {education.length > 0 && <h2 className="visually-hidden">Education</h2>}
         <div
           className="edu-grid-responsive"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(2, 1fr)",
             gap: "24px",
-            marginTop: "140px",
-            marginBottom: "40px",
+            marginTop: education.length ? "var(--portfolio-gap)" : 0,
           }}
         >
           {education.map((school) => (

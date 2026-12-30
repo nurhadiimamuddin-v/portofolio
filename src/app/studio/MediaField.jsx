@@ -59,7 +59,10 @@ export default function MediaField({ label, value, onChange, document = false, r
         </label>
         {crop && value && validCover(value) && <button type="button" className={ui.crop} disabled={busy}
           onClick={() => setSource(value)}><CropIcon />Crop</button>}
-        <small>{document && "PDF, "}JPG, PNG, WebP · up to 4 MB</small>
+        <small>
+          {document && "PDF, "}JPG, PNG, WebP · up to 4 MB
+          {crop === "logo" && " · Use a transparent PNG or WebP. Choose a square or wide crop."}
+        </small>
       </div>
       {error && <p role="alert">{error}</p>}
       {source && <ImageCrop source={source} mode={crop} onCancel={() => setSource(null)} onApply={upload} />}

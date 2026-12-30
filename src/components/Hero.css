@@ -7,7 +7,7 @@
 
 .hero { 
   position: relative; 
-  padding-bottom: 40px; 
+  padding-bottom: var(--portfolio-heading-gap);
   padding-top: 94px; 
   overflow: hidden; 
   width: 100%;
@@ -114,12 +114,13 @@
 /* Hero Info */
 .hero__info {
   position: relative; margin: 0 auto; display: flex; max-width: 1234px;
-  flex-direction: column; gap: 32px; padding-top: 260px; text-align: left;
+  flex-direction: column; gap: 48px; padding-top: 260px; text-align: left;
 }
 @media (min-width: 768px) { .hero__info { padding-top: 370px; text-align: center; } }
 @media (min-width: 1000px) {
   .hero__info { flex-direction: row; justify-content: space-between; padding-top: 0; text-align: left; }
 }
+.hero__info .heading-h4 { margin-bottom: clamp(10px, 1vw, 16px); }
 .hero__info-left { display: flex; flex-direction: column; gap: 8px; }
 @media (min-width: 1000px) { .hero__info-left { max-width: 369px; gap: 14px; } }
 .hero__info-left .body-text-m + .body-text-m { margin-top: -6px; }

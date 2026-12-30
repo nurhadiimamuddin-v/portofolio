@@ -1,5 +1,6 @@
 import { connection } from "next/server";
 import { getPortfolio } from "@/lib/cms/portfolio";
+import { publicCertification } from "@/lib/certifications.mjs";
 import SmoothScroll from "@/components/SmoothScroll";
 import LatestPosts from "@/components/blog/LatestPosts";
 import Navbar from "@/components/Navbar";
@@ -37,8 +38,8 @@ export default async function Home() {
 
         <TechMarquee education={education} technologies={technologies} />
         <Works projects={projects} profile={profile} />
-        <Experience career={careers} certifications={certifications} profile={profile} />
-        <LatestPosts profile={profile} />
+        <Experience career={careers} certifications={certifications.map(publicCertification)} profile={profile} />
+        <LatestPosts profile={profile} hasCertifications={certifications.length > 0} />
         <Contact profile={profile} />
       </main>
     </SmoothScroll>

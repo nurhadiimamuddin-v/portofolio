@@ -68,7 +68,6 @@ export default function CertificatesPage({ certifications, profile }) {
                   border: "1px solid rgba(0,0,0,0.05)",
                   borderRadius: "16px",
                   overflow: "hidden",
-                  boxShadow: "0 10px 30px rgba(0,0,0,0.02)",
                 }}
               >
                 {/* Image Section */}
@@ -220,7 +219,6 @@ export default function CertificatesPage({ certifications, profile }) {
               left: 0,
               width: "100%",
               height: "100vh",
-              background: "rgba(0,0,0,0.8)",
               zIndex: 9999,
               display: "flex",
               justifyContent: "center",
@@ -240,7 +238,6 @@ export default function CertificatesPage({ certifications, profile }) {
                 overflow: "hidden",
                 position: "relative",
                 flexDirection: "row",
-                boxShadow: "0 20px 40px rgba(0,0,0,0.1)",
               }}
             >
               <button
@@ -250,7 +247,7 @@ export default function CertificatesPage({ certifications, profile }) {
                   position: "absolute",
                   top: "15px",
                   right: "15px",
-                  background: "rgba(0,0,0,0.05)",
+                  background: "#fff",
                   border: "none",
                   color: "#232323",
                   fontSize: "20px",
@@ -271,7 +268,6 @@ export default function CertificatesPage({ certifications, profile }) {
               <div
                 style={{
                   flex: "1 1 60%",
-                  background: "#f4f4f4",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -293,7 +289,6 @@ export default function CertificatesPage({ certifications, profile }) {
                       borderRadius: "8px",
                       objectFit: "contain",
                       maxHeight: "70vh",
-                      boxShadow: "0 4px 12px rgba(0,0,0,0.05)",
                     }}
                   />
                 </a>
