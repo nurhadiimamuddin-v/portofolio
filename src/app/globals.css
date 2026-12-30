@@ -653,94 +653,6 @@ ul {
   }
 }
 
-/* -------------- Contact -------------- */
-.contact-section {
-  padding-bottom: clamp(40px, 5vw, 80px);
-}
-.contact-layout {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(32px, 5vw, 80px);
-  border-top: 1px solid var(--color-border);
-  padding-top: var(--portfolio-heading-gap);
-}
-.contact-top {
-  display: flex;
-  align-items: center;
-  gap: clamp(12px, 1.2vw, 20px);
-}
-.contact-top .portfolio-heading { margin: 0; }
-.contact-avatar {
-  flex: none;
-  width: clamp(44px, 5vw, 64px);
-  height: auto;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  object-fit: cover;
-  object-position: center top;
-}
-.contact-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 clamp(16px, 2vw, 32px);
-  margin-top: calc(var(--portfolio-heading-gap) / 2);
-}
-.contact-links a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--color-dark);
-  text-decoration: none;
-}
-.contact-links a:hover {
-  color: var(--color-blue-dark);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.contact-form .input-group {
-  padding: 24px 0 15px;
-  margin-bottom: 30px;
-  border-bottom: 1px solid rgb(0 0 0 / 20%);
-  display: flex;
-  align-items: center;
-}
-
-.input-num {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.4);
-}
-
-.contact-form input,
-.contact-form textarea {
-  flex: 1;
-  background: transparent;
-  border: none;
-  color: #232323;
-  font-size: clamp(16px, 1.3vw, 19px);
-  outline: none;
-  resize: none;
-}
-
-.contact-form input::placeholder,
-.contact-form textarea::placeholder {
-  color: #686c76;
-}
-.contact-form .input-group:focus-within { border-color: var(--color-blue); }
-
-/* Fix browser autofill background */
-.contact-form input:-webkit-autofill,
-.contact-form input:-webkit-autofill:hover,
-.contact-form input:-webkit-autofill:focus,
-.contact-form textarea:-webkit-autofill,
-.contact-form textarea:-webkit-autofill:hover,
-.contact-form textarea:-webkit-autofill:focus {
-  transition: background-color 5000s ease-in-out 0s;
-  -webkit-text-fill-color: #232323 !important;
-}
-
 /* -------------- Footer -------------- */
 .footer-row {
   display: flex;
@@ -814,10 +726,6 @@ ul {
   }
   .fixed-nav {
     width: 100%;
-  }
-  .contact-layout {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
   }
   .edu-grid-responsive {
     grid-template-columns: 1fr !important;
@@ -1050,14 +958,13 @@ ul {
 .works-card-info p { -webkit-line-clamp: 1; }
 .pdf-modal-overlay { background: var(--certificate-backdrop); }
 .certificate-list, .certificate-detail, .certificate-preview { overflow-wrap: anywhere; }
-.certificate-tile, .certificate-tile span, .certificate-preview > div, .contact-layout > *, .contact-layout a { min-width: 0; max-width: 100%; }
+.certificate-tile, .certificate-tile span, .certificate-preview > div { min-width: 0; max-width: 100%; }
 .certificate-tile h3, .certificate-tile span:first-child {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
 }
 .certificate-tile span:last-child { margin-left: 10px; flex-shrink: 0; max-width: 35%; }
 .certificate-preview { max-height: 90dvh; overflow-y: auto !important; }
 .certificate-preview > div { flex-shrink: 0 !important; }
-.contact-form input, .contact-form textarea { min-width: 0; }
 @media (max-width: 768px) {
   .certificate-preview { flex-direction: column !important; }
   .certificate-preview > div { padding: 24px !important; flex-basis: auto !important; }

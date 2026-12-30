@@ -1,9 +1,37 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import ScrollReveal from "./ScrollReveal";
-import Magnetic from "./Magnetic";
+import { useId, useState } from "react";
+import { GitHubLogoIcon, InstagramLogoIcon, LinkedInLogoIcon } from "@radix-ui/react-icons";
+import { googleSans } from "./fonts";
+import { ThreadsLogoIcon, XLogoIcon } from "./SocialIcons";
+import styles from "./Contact.module.css";
+
+const socialLinks = [
+  ["linkedin", "LinkedIn", LinkedInLogoIcon],
+  ["github", "GitHub", GitHubLogoIcon],
+  ["instagram", "Instagram", InstagramLogoIcon],
+  ["threads", "Threads", ThreadsLogoIcon],
+  ["x", "X", XLogoIcon],
+];
+
+function FormLight() {
+  const gradient = useId();
+  return (
+    <span className={styles.light} aria-hidden="true">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id={gradient} gradientUnits="userSpaceOnUse" x1="0" x2="100">
+            <stop stopColor="#4f7cff" />
+            <stop offset=".5" stopColor="#22c7d9" />
+            <stop offset="1" stopColor="#0bc980" />
+          </linearGradient>
+        </defs>
+        <path d="M-38 33 C3 4 28 78 60 50 S108 17 138 40"
+          stroke={`url(#${gradient})`} strokeWidth="12" fill="none" />
+      </svg>
+    </span>
+  );
+}
 
 export default function Contact({ profile }) {
   const [formData, setFormData] = useState({
@@ -13,6 +41,7 @@ export default function Contact({ profile }) {
   });
   const [status, setStatus] = useState("idle"); // idle | loading | success | error
   const [statusMsg, setStatusMsg] = useState("");
+  const heading = profile.contactHeading.trim();
 
   const handleChange = (e) => {
     if (status === "success" || status === "error") {
@@ -49,7 +78,7 @@ export default function Contact({ profile }) {
         setStatus("error");
         setStatusMsg(res.status === 400 ? "Please check your name, email address and message."
           : res.status === 429 ? "Please wait a minute before sending another message."
-          : "Your message could not be sent. Try again or use the email link.");
+          : "Your message could not be sent. Please try again later.");
       }
     } catch {
       setStatus("error");
@@ -58,150 +87,90 @@ export default function Contact({ profile }) {
   };
 
   return (
-    <section className="container portfolio-section contact-section" id="contact" aria-labelledby="contact-title">
-      <div className="contact-layout">
-        <ScrollReveal>
-          <div className="contact-top">
-            <Image
-              className="contact-avatar"
-              src={profile.photo}
-              unoptimized={profile.photo.startsWith("https:") || profile.photo.startsWith("/api/media/")}
-              alt={profile.name}
-              width={64}
-              height={64}
-            />
-            <h2 id="contact-title" className="portfolio-heading">{profile.contactHeading}</h2>
-          </div>
-          <div className="contact-links">
-            <a href={`mailto:${profile.email}`}>Email</a>
-            <a href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-            <a href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href={profile.instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
-          </div>
-        </ScrollReveal>
-        <ScrollReveal className="contact-form" delay={0.1}>
-          <form onSubmit={handleSubmit}>
-            <div className="input-group">
-              <label className="visually-hidden" htmlFor="name">
-                Name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                autoComplete="name"
-                readOnly={status === "loading"}
-                required
-                maxLength={100} placeholder={profile.namePlaceholder}
-                value={formData.name}
-                onChange={handleChange}
-                suppressHydrationWarning
-              />
-            </div>
-            <div className="input-group">
-              <label className="visually-hidden" htmlFor="email">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                autoComplete="email"
-                required
-                readOnly={status === "loading"}
-                maxLength={254} placeholder={profile.emailPlaceholder}
-                value={formData.email}
-                onChange={handleChange}
-                suppressHydrationWarning
-              />
-            </div>
-
-            <div className="input-group">
-              <label className="visually-hidden" htmlFor="message">
-                Message
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                readOnly={status === "loading"}
-                required
-                maxLength={5000} placeholder={profile.messagePlaceholder}
-                rows="2"
-                value={formData.message}
-                onChange={handleChange}
-                suppressHydrationWarning
-              />
-            </div>
-
-            {/* Send Message Button */}
-            <div
-              style={{
-                marginTop: "40px",
-                display: "flex",
-                alignItems: "center",
-                gap: "20px",
-              }}
-            >
-              <Magnetic>
-                <button
-                  type="submit"
-                  disabled={status === "loading"}
-                  suppressHydrationWarning
-                  style={{
-                    padding: "18px 40px",
-                    borderRadius: "50px",
-                    border: "none",
-                    backgroundColor:
-                      status === "loading"
-                        ? "rgba(0,0,0,0.6)"
-                        : "#232323",
-                    color: "#fff",
-                    fontSize: "16px",
-                    fontWeight: 500,
-                    cursor:
-                      status === "loading" ? "not-allowed" : "pointer",
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: "10px",
-                    transition: "background-color 0.3s ease",
-                  }}
-                >
-                  {status === "loading" && (
-                    <>
-                      <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        style={{ animation: "spin 1s linear infinite" }}
-                      >
-                        <circle
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="#fff"
-                          strokeWidth="2"
-                          strokeDasharray="31.4"
-                          strokeDashoffset="10"
-                          strokeLinecap="round"
-                        />
-                      </svg>
-                      Sending...
-                    </>
-                  )}
-                  {status !== "loading" && profile.sendLabel}
-                </button>
-              </Magnetic>
-            </div>
-            {statusMsg && (
-              <p role={status === "error" ? "alert" : "status"}
-                style={{ marginTop: "14px", color: status === "error" ? "#ad1d33" : "#106743", fontSize: "15px" }}>
-                {statusMsg}
-              </p>
+    <section className={`container portfolio-section ${styles.section}`} id="contact" aria-labelledby="contact-title">
+      <div className={styles.layout}>
+        <header className={styles.header}>
+          <h2 id="contact-title" className={`portfolio-heading ${styles.heading}`} aria-label={heading}>
+            {heading.split(/(i)/).map((part, index) =>
+              part === "i" ? <span key={index} className={styles.dottedI}>{part}</span> : part
             )}
-          </form>
-        </ScrollReveal>
+          </h2>
+          <div className={styles.socials}>
+            {socialLinks.map(([key, label, Icon]) => (
+              <a key={key} href={profile[key]} aria-label={label} title={label} target="_blank" rel="noopener noreferrer">
+                <Icon width={20} height={20} aria-hidden />
+              </a>
+            ))}
+          </div>
+        </header>
+
+        <form className={styles.form} onSubmit={handleSubmit} aria-labelledby="contact-form-title">
+          <FormLight />
+          <header className={styles.formHeader}>
+            <h3 id="contact-form-title" className={googleSans.className}>{profile.contactFormTitle}</h3>
+            <p>{profile.contactFormSubtitle}</p>
+          </header>
+          <div className={styles.field}>
+            <label htmlFor="name">{profile.namePlaceholder}</label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              autoComplete="name"
+              readOnly={status === "loading"}
+              required
+              maxLength={100}
+              value={formData.name}
+              onChange={handleChange}
+              suppressHydrationWarning
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="email">{profile.emailPlaceholder}</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              required
+              readOnly={status === "loading"}
+              maxLength={254}
+              value={formData.email}
+              onChange={handleChange}
+              suppressHydrationWarning
+            />
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="message">{profile.messagePlaceholder}</label>
+            <textarea
+              id="message"
+              name="message"
+              readOnly={status === "loading"}
+              required
+              maxLength={5000}
+              rows={3}
+              value={formData.message}
+              onChange={handleChange}
+              data-lenis-prevent=""
+              suppressHydrationWarning
+            />
+          </div>
+          <button
+            className={`${styles.send} ${googleSans.className}`}
+            type="submit"
+            disabled={status === "loading"}
+            suppressHydrationWarning
+          >
+            {status === "loading" ? "Sending…" : profile.sendLabel}
+          </button>
+          {statusMsg && (
+            <p className={styles.feedback} role={status === "error" ? "alert" : "status"}>
+              {statusMsg}
+            </p>
+          )}
+        </form>
       </div>
     </section>
   );

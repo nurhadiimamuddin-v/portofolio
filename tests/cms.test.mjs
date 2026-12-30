@@ -134,7 +134,7 @@ test("Google signature, issuer, audience, expiration, nonce and verified email a
 test("homepage preserves split project headings, custom text and intentionally hidden titles", () => {
   const defaults = {
     projectIntro: "Some of my", projectAccent: "favorite", projectEnd: "projects.",
-    articleTitle: "", contactHeading: "Let's work together",
+    articleTitle: "", contactHeading: "Get in touch.",
   };
   const old = {
     projectIntro: "Some of my", projectAccent: "favorite", projectEnd: "projects.",

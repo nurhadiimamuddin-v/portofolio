@@ -1,7 +1,6 @@
 "use client";
 
 import { getImageProps } from "next/image";
-import { ArrowTopRightIcon } from "@radix-ui/react-icons";
 import styles from "./Certifications.module.css";
 
 function CertificationCard({ cert, action, single, onOpen }) {
@@ -24,7 +23,7 @@ function CertificationCard({ cert, action, single, onOpen }) {
           type="button" className={styles.view} aria-haspopup="dialog"
           aria-label={`${action} — ${cert.title}`} onClick={onOpen}
         >
-          {action} <ArrowTopRightIcon width={15} height={15} aria-hidden />
+          {action}
         </button>
       </div>
       <div className={styles.thumbnail}>

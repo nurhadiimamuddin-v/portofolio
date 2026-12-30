@@ -10,7 +10,7 @@ const topics = [
   ]],
   ["profile", "Profile, headings, navigation, and contact details", "/studio?tab=profile", [
     "Use the shortcuts above the form to jump between sections. Edit your name, greeting, logo, introduction, headings, menu labels, and search description. The homepage and Hadverse share the same logo.",
-    "Add a contact email, photo, and HTTPS links to your social profiles. Complete the required fields marked with an asterisk and choose Save changes. Cancel restores the last saved values. Edit the blog header in Blog settings.",
+    "Add a contact email and HTTPS links to your social profiles. Customize the contact form labels and send button text. Complete the required fields marked with an asterisk and choose Save changes. Cancel restores the last saved values. Edit the blog header in Blog settings.",
   ]],
   ["portfolio", "Education, projects, experience, certifications, and technologies", "/studio?tab=projects", [
     "Open a section and choose Add to create an entry. Use the pencil to edit, the arrows to reorder, or the trash icon to delete. Search filters the list you see. The arrows move entries in the complete portfolio.",

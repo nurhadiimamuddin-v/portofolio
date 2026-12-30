@@ -1,57 +1,40 @@
 import { getImageProps } from "next/image";
-import localFont from "next/font/local";
+import { googleSans } from "../fonts";
 import styles from "./PortfolioFlow.module.css";
 
-const googleSans = localFont({
-  src: "./GoogleSans-latin.woff2",
-  weight: "400 700",
-  display: "swap",
-  preload: false,
-});
-
-// Each marker travels on the same curve as its visible connector.
 const routes = [
-  { path: "M212 115C272 251 391 346 529 346", seconds: 5.8, markers: [["square", 52], ["dash", 60.5], ["dot", 85.5]] },
-  { path: "M199 216C285 319 395 341 529 346", seconds: 5, markers: [["square", 67.7]] },
-  { path: "M236 345.5H529", seconds: 4.2, markers: [["dot", 37], ["diamond", 44]] },
-  { path: "M182 498C263 382 383 347 529 346", seconds: 5.5, markers: [["dot", 25.2], ["dash", 43.7], ["square", 51.4]] },
-  { path: "M208 582C277 445 367 351 529 346", seconds: 6, markers: [["dot", 13.2], ["dot", 45.6], ["dash", 73.5]] },
+  "M808 99C718 242 537 346 329 346",
+  "M821 208C693 314 528 341 329 346",
+  "M784 345.5H329",
+  "M838 506C719 385 543 347 329 346",
+  "M812 598C708 453 573 351 329 346",
 ];
 
 function Connectors() {
   return (
-    <g fill="#579fff" strokeWidth="1.5">
-      {routes.map(({ path, seconds, markers }) => (
-        <g key={path}>
-          <path d={path} fill="none" stroke="#65abff" />
-          {markers.map(([shape, start]) => (
-            <g key={start} className={styles.marker} style={{
-              offsetPath: `path("${path}")`,
-              offsetDistance: `${start}%`,
-              animationDuration: `${seconds}s`,
-              animationDelay: `${-seconds * start / 100}s`,
-            }}>
-              {shape === "dot" ? <circle r="3.2" /> :
-                shape === "dash" ? <rect x="-6" y="-3.2" width="12" height="6.4" rx="3.2" /> :
-                <rect x="-3.1" y="-3.1" width="6.2" height="6.2" rx=".8" transform={shape === "diamond" ? "rotate(45)" : undefined} />}
-            </g>
-          ))}
-        </g>
+    <g fill="none" strokeWidth="1.7">
+      <defs>
+        {/* Only the stroke changes color. Both ends extend in the original blue. */}
+        <linearGradient id="flow-glint" gradientUnits="userSpaceOnUse" x1="-82" x2="82" y1="0" y2="0">
+          <stop stopColor="#65abff" />
+          <stop offset=".24" stopColor="#287aff" />
+          <stop offset=".4" stopColor="#92d6ff" />
+          <stop offset=".5" stopColor="#f5fcff" />
+          <stop offset=".6" stopColor="#92d6ff" />
+          <stop offset=".76" stopColor="#287aff" />
+          <stop offset="1" stopColor="#65abff" />
+        </linearGradient>
+        {routes.map((path, index) => (
+          <linearGradient key={path} id={`flow-route-${index}`} href="#flow-glint">
+            <animateTransform attributeName="gradientTransform" type="translate"
+              values="920 0;245 0;245 0" keyTimes="0;.66;1" dur="6s"
+              begin={`${(index - routes.length) * 1.2}s`} repeatCount="indefinite" />
+          </linearGradient>
+        ))}
+      </defs>
+      {routes.map((path, index) => (
+        <path key={path} className={styles.connector} d={path} stroke={`url(#flow-route-${index}) #65abff`} />
       ))}
-    </g>
-  );
-}
-
-function Sheen({ id, delay, width, height, radius = 12 }) {
-  return (
-    <g>
-      <clipPath id={id}>
-        <rect width={width} height={height} rx={radius} />
-      </clipPath>
-      <g clipPath={`url(#${id})`}>
-        <rect className={styles.sheen} width={width * .5} height={height} fill="url(#flow-light)"
-          style={{ animationDelay: `${delay}s` }} />
-      </g>
     </g>
   );
 }
@@ -59,7 +42,7 @@ function Sheen({ id, delay, width, height, radius = 12 }) {
 function Sources() {
   return (
     <g fill="#f3f7fb">
-      <g transform="translate(89 40)">
+      <g transform="translate(786 24)">
         <rect width="145" height="101" rx="12" />
         <g transform="translate(12 11)" stroke="#1567ed" strokeWidth="1.6" fill="none">
           <rect x="1" y="4" width="14" height="10" rx="2" />
@@ -78,10 +61,9 @@ function Sources() {
           <circle cx="119" cy="48" r="4" />
         </g>
         <circle className={styles.milestone} cx="119" cy="48" r="7" fill="none" stroke="#3779f9" />
-        <Sheen id="career-sheen" delay={0} width={145} height={101} />
       </g>
 
-      <g transform="translate(141.5 153.5)">
+      <g transform="translate(683.5 145.5)">
         <rect width="195" height="100" rx="12" />
         <g fill="#3185ff" transform="translate(11 11)">
           <path d="M4 9h7l1 8-4.5-2.5L3 17Z" />
@@ -98,10 +80,9 @@ function Sources() {
           <path className={styles.check} d="m144 60 4 4 8-9" stroke="white" strokeWidth="2.5"
             pathLength="1" fill="none" />
         </g>
-        <Sheen id="certificate-sheen" delay={-5} width={195} height={100} />
       </g>
 
-      <g transform="translate(103 266)">
+      <g transform="translate(746 266)">
         <rect width="171" height="107.5" rx="12" fill="#e5ecf2" />
         <path d="M41 17H105" stroke="#c6cdd2" strokeWidth="3" />
         <path d="M12 13q0-3 3-3h5l2 2h6q3 0 3 3v6q0 2-3 2H15q-3 0-3-3Z" fill="#f03" />
@@ -113,10 +94,9 @@ function Sources() {
           <path className={styles.line} pathLength="1" d="M36 71H82M90 71H111" />
           <path className={styles.line} pathLength="1" d="M22 83H44" stroke="#c7d3e0" />
         </g>
-        <Sheen id="project-sheen" delay={-4} width={171} height={107.5} />
       </g>
 
-      <g transform="translate(25.5 386)">
+      <g transform="translate(804 394)">
         <rect width="190.5" height="157.5" rx="12" />
         <rect x="11" y="14.5" width="16.5" height="16.5" rx="1.5" fill="#ffcb00" />
         <path d="M13 19h4v8h-4zm5 0h7v3h-7zm0 4h7v4h-7z" fill="white" />
@@ -135,10 +115,9 @@ function Sources() {
         <circle cx="88" cy="138" r="6" fill="#4ac8ad" />
         <path d="M126 138H161" stroke="#dce5ef" strokeWidth="4" />
         <path className={styles.pointer} d="m36 138 2 18 4-5 4 7 4-2-4-7 7-1Z" stroke="white" strokeWidth="1.5" fill="#253758" />
-        <Sheen id="studio-sheen" delay={-3} width={190.5} height={157.5} />
       </g>
 
-      <g transform="translate(135 559)">
+      <g transform="translate(746 575)">
         <rect width="139" height="82" rx="11" fill="#e5ecf2" />
         <g fill="none" stroke="#ff4747" strokeWidth="1.6">
           <path d="M13 14h9l5 5v12H13ZM22 14v5h5" />
@@ -153,7 +132,6 @@ function Sources() {
           <path className={styles.download} d="M110 47v12m-5-5 5 5 5-5" />
           <path d="M102 61v4h16v-4" />
         </g>
-        <Sheen id="cv-sheen" delay={-2} width={139} height={82} radius={11} />
       </g>
     </g>
   );
@@ -163,13 +141,8 @@ export default function PortfolioFlow({ profile }) {
   const { props: mark } = getImageProps({ src: "/favicon.ico", alt: "", width: 27, height: 27 });
   return (
     <div className={styles.flow}>
-      <svg viewBox="0 0 858 702" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 1020 702" aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
         <defs>
-          <linearGradient id="flow-light" x1="0" x2="1" y1="0" y2=".3">
-            <stop stopColor="white" stopOpacity="0" />
-            <stop offset=".5" stopColor="white" stopOpacity=".87" />
-            <stop offset="1" stopColor="white" stopOpacity="0" />
-          </linearGradient>
           <linearGradient id="flow-spectrum">
             <stop stopColor="#86bbff" />
             <stop offset=".32" stopColor="#82acff" />
@@ -189,16 +162,13 @@ export default function PortfolioFlow({ profile }) {
         <Sources />
         <g className={styles.identity}>
           <g className={styles.glow} fill="url(#flow-spectrum)">
-            <rect x="517" y="310" width="268" height="67" rx="19" filter="url(#flow-halo)" opacity=".22" />
-            <rect x="518" y="313" width="266" height="58" rx="16" filter="url(#flow-rim)" opacity=".55" />
+            <rect x="73" y="310" width="268" height="67" rx="19" filter="url(#flow-halo)" opacity=".22" />
+            <rect x="74" y="313" width="266" height="58" rx="16" filter="url(#flow-rim)" opacity=".55" />
           </g>
-          <rect x="518.5" y="315.5" width="265.5" height="59.5" rx="15" fill="white" />
-          <circle cx="552.5" cy="345" r="22.5" fill="#f3f7fb" />
-          <image href={mark.src} x="539" y="331.5" width="27" height="27" />
-          <path d="M588 337H754M588 353.5H731" stroke="#dbe4ec" strokeWidth="5" />
-          <g transform="translate(518.5 315.5)">
-            <Sheen id="profile-sheen" delay={-1} width={265.5} height={59.5} radius={15} />
-          </g>
+          <rect x="74" y="315.5" width="265.5" height="59.5" rx="15" fill="white" />
+          <circle cx="108" cy="345" r="22.5" fill="#f3f7fb" />
+          <image href={mark.src} x="94.5" y="331.5" width="27" height="27" />
+          <path d="M144 337H310M144 353.5H287" stroke="#dbe4ec" strokeWidth="5" />
         </g>
       </svg>
       <p className={`${styles.intro} ${googleSans.className}`}>From code<br />to <span>stories.</span></p>

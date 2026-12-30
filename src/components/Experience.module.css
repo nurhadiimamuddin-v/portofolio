@@ -4,7 +4,7 @@
 .list:has(+ :global(#certifications))::after {
   content: "";
   display: block;
-  margin: var(--portfolio-heading-gap) calc(-.5 * var(--container-padding));
+  margin: var(--portfolio-heading-gap) 0;
   border-top: 1px solid var(--color-border);
 }
 .list > * + * {

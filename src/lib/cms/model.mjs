@@ -36,7 +36,7 @@ export const profileGroups = [
     text("accent", "Highlighted name"), text("surname", "Last name", "text", true),
     text("birthday", "Date of birth", "text", true), text("location", "Location"), text("logo", "Logo", "image"),
     text("heading", "Introduction heading"), text("description", "Description", "textarea"),
-    text("contactLabel", "Contact link text"), text("blogLabel", "Blog link text"),
+    text("blogLabel", "Blog section label for screen readers"),
   ]],
   ["Section headings", [
     text("projectIntro", "Projects · first line", "text", true),
@@ -57,10 +57,13 @@ export const profileGroups = [
   ]],
   ["Contact and social links", [
     text("contactHeading", "Contact heading"),
-    text("photo", "Contact photo", "image"), text("email", "Contact and notification email", "email"),
+    text("contactFormTitle", "Contact form title"),
+    text("contactFormSubtitle", "Contact form subtitle", "textarea"),
+    text("email", "Notification email", "email"),
     text("linkedin", "LinkedIn", "url"), text("github", "GitHub", "url"), text("instagram", "Instagram", "url"),
-    text("namePlaceholder", "Name placeholder"), text("emailPlaceholder", "Email placeholder"),
-    text("messagePlaceholder", "Message placeholder"), text("sendLabel", "Send button text"),
+    text("threads", "Threads", "url"), text("x", "X", "url"),
+    text("namePlaceholder", "Name field label"), text("emailPlaceholder", "Email field label"),
+    text("messagePlaceholder", "Message field label"), text("sendLabel", "Send button text"),
   ]],
 ];
 
@@ -77,7 +80,7 @@ export function portfolioProfile({ projectTitle, ...profile }, defaults) {
     ...defaults,
     ...profile,
     articleTitle: profile.articleTitle ?? (articles && articles !== "From my blog." ? articles : defaults.articleTitle),
-    contactHeading: profile.contactHeading ?? (contact || defaults.contactHeading),
+    contactHeading: profile.contactHeading ?? (contact && contact !== "Let's work together" ? contact : defaults.contactHeading),
   };
 }
 

@@ -21,7 +21,7 @@
   color: inherit;
   cursor: pointer;
 }
-.section svg, .preview svg { flex-shrink: 0; }
+.preview svg { flex-shrink: 0; }
 .section :focus-visible, .preview :focus-visible { outline: 2px solid var(--color-blue); outline-offset: 3px; }
 
 .meta, .preview header, .preview footer, .controls {
@@ -62,7 +62,7 @@
 }
 .logo {
   flex: none;
-  width: min(100px, 40%);
+  width: min(90px, 36%);
   aspect-ratio: 2 / 1;
   object-fit: contain;
   object-position: left center;
@@ -89,10 +89,10 @@
 }
 .section .view {
   margin-top: 22px;
-  min-height: 36px;
-  padding: 7px 14px;
-  gap: 6px;
-  font-size: 12.5px;
+  min-height: 26px;
+  padding: 4px 10px;
+  font-size: 11px;
+  line-height: 1.4;
   border-radius: 24px;
   color: var(--color-white);
   background: var(--color-blue);

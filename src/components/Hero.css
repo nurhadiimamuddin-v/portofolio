@@ -20,13 +20,6 @@
 }
 @media (min-width: 1000px) { .hero { padding-top: 494px; } }
 
-.hero a {
-  display: inline-block;
-  color: inherit;
-  text-decoration: none;
-  transition: color .2s;
-}
-
 .hero button {
   cursor: pointer;
   border: none;
@@ -57,7 +50,7 @@
 @media (min-width: 1000px) { .hero__wrapper { top: 0; } }
 
 .hero__label {
-  pointer-events: none; position: absolute; left: 50%; top: 44px; z-index: 8;
+  pointer-events: none; position: absolute; left: 50%; top: 24px; z-index: 8;
   display: flex; transform: translateX(-50%) scale(1.5); align-items: center; gap: 10px;
 }
 @media (min-width: 1000px) {
@@ -66,13 +59,14 @@
 .hero__label p { font-size: 14px; line-height: 140%; white-space: nowrap; }
 .hero__label img { width: 95px; height: 18px; object-fit: contain; }
 .hero__label p { overflow: hidden; max-width: min(310px, 58vw); text-overflow: ellipsis; }
-.hero__info > div, .hero__links a { min-width: 0; }
-.hero__links { max-width: 100%; overflow-wrap: anywhere; }
+.hero__info > div { min-width: 0; }
 
 /* WebGL canvas */
 .hero__clouds {
   pointer-events: none; position: absolute; left: 50%; top: -196px; z-index: 1;
   width: 1800px; height: 800px;
+  /* Keep the grid visible while the WebGL canvas starts up. */
+  background: radial-gradient(ellipse 570px 470px at 50% 92%, #345bfc, #9dcaff 58%, white);
   transform: translateX(-50%);
   -webkit-mask-image: radial-gradient(circle, black 250px, transparent 550px);
   mask-image: radial-gradient(circle, black 250px, transparent 550px);
@@ -89,6 +83,7 @@
 
 /* Grid squares */
 .grid-square {
+  fill-opacity: 0;
   opacity: 1 !important;
   pointer-events: all !important;
   cursor: pointer;
@@ -132,7 +127,6 @@
 @media (max-width: 768px) { .heading-h4 { font-size: 20px; } }
 @media (min-width: 1000px) { .heading-h4 { font-size: 32px; } }
 .body-text-m { font-size: 16px; line-height: 150%; }
-.body-text-s { font-size: 15px; line-height: 140%; }
 
 .hero__info-buttons { order: 9999; display: flex; gap: 8px; }
 @media (min-width: 768px) { .hero__info-buttons { justify-content: center; } }
@@ -152,13 +146,6 @@
 
 .hero__info-right { display: flex; flex-direction: column; gap: 8px; width: 100%; }
 @media (min-width: 1000px) { .hero__info-right { max-width: 338px; gap: 14px; } }
-.hero__info-right-inner { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-@media (min-width: 768px) { .hero__info-right-inner { align-items: center; } }
-@media (min-width: 1000px) { .hero__info-right-inner { align-items: flex-start; } }
-.more-link { font-size: 15px; line-height: 140%; transition: all .2s; }
-.hero__links { display: flex; gap: 24px; }
-.hero__links a { padding: 11px 0; margin: -11px 0; }
-.hero__links a:hover, .hero__links a:focus-visible { color: var(--color-blue-dark); }
 
 /* Pagination */
 .hero__pagination { margin-top: 24px; }
